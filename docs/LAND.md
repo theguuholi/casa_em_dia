@@ -10,10 +10,22 @@ escrita. As rotas ficam na sessão autenticada existente.
 1. Abra **Meus projetos**, escolha um projeto e clique em **Terreno**.
 2. Clique em **Cadastrar terreno**. A área é obrigatória; dados desconhecidos podem
    permanecer em branco ou em “A confirmar”.
-3. Informe preços, referência de mercado, declividade e estimativas de custos.
-4. Responda ao checklist e registre observações ou referências dos documentos.
-5. Confira a análise e clique em **Salvar terreno**. Alterar um campo atualiza a
-   prévia, mas não grava. **Editar terreno** permite continuar depois.
+3. Navegue por **Terreno → Valores → Documentos → Revisão**. O dashboard no topo
+   acompanha os dados; a composição dos custos fica em uma seção expansível.
+4. Responda ao checklist; abra as observações somente quando precisar registrar
+   referências. Na revisão, confira os valores e clique em **Salvar terreno**.
+5. A prévia indica **Sem alertas identificados** quando as regras forem atendidas.
+   Após salvar, a consulta mostra **Terreno seguro**, conforme a classificação do
+   modelo. Informações desconhecidas ou riscos continuam visíveis no diagnóstico.
+
+As etapas usam `?etapa=terreno|valores|documentos|revisao` e `handle_params`.
+A LiveView mantém um único changeset e compartilha o formulário com LiveComponents.
+Os botões de etapa submetem os dados antes do patch, incluindo dinheiro ainda em
+foco. As seções inativas continuam montadas e ocultas para preservar o formulário
+completo. Voltar/avançar no histórico dentro da edição mantém o rascunho.
+Somente **Salvar terreno** grava todas as etapas atomicamente; recarregar a página
+ou sair da edição descarta alterações ainda não salvas. Erros de gravação levam à
+primeira etapa com campos inválidos, preservando os valores digitados.
 
 Água e esgoto são informados separadamente. Quando as duas redes estão disponíveis,
 a solução adicional entra como zero no cálculo. Se uma rede estiver indisponível, entra a estimativa informada. Se a

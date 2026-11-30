@@ -73,6 +73,69 @@ defmodule CasaEmDia.Lands.Presentation do
 
   def money(value), do: Money.to_string(value)
 
+  @doc "Builds dashboard display values from a valid dossier or changeset; invalid input pauses the preview. Saved mode labels persisted results only."
+  @spec dashboard(ProjectLand.t() | Ecto.Changeset.t(), boolean()) :: map()
+  def dashboard(%Ecto.Changeset{valid?: false}, _saved?) do
+    %{
+      valid?: false,
+      tone: :pending,
+      status: "Diagnóstico pendente",
+      explanation: "Preencha a área e corrija os campos inválidos antes de salvar.",
+      total: "Aguardando informação",
+      difference: "—",
+      comparison: "Prévia pausada",
+      comparison_tone: :pending,
+      reference: "—",
+      slope: "A confirmar",
+      solar: "A confirmar",
+      documents: "A confirmar",
+      rows: []
+    }
+  end
+
+  def dashboard(%Ecto.Changeset{} = changeset, saved?),
+    do: changeset |> Ecto.Changeset.apply_changes() |> dashboard(saved?)
+
+  def dashboard(%ProjectLand{} = land, saved?) do
+    result = Analysis.calculate(land)
+    {tone, status} = status(result.verdict, saved?)
+    {difference, comparison, comparison_tone} = comparison(result.difference)
+
+    %{
+      valid?: true,
+      tone: tone,
+      status: status,
+      explanation: result.verdict,
+      total: money(result.total),
+      difference: difference,
+      comparison: comparison,
+      comparison_tone: comparison_tone,
+      reference: money(land.market_reference_price),
+      slope: result.slope,
+      solar: result.solar,
+      documents:
+        "#{length(land.checks) - result.negative - result.pending} de #{length(land.checks)} conferidos",
+      rows: analysis_rows(land)
+    }
+  end
+
+  defp status("Terreno seguro — classificação da planilha", true), do: {:good, "Terreno seguro"}
+
+  defp status("Terreno seguro — classificação da planilha", false),
+    do: {:good, "Sem alertas identificados"}
+
+  defp status("Diagnóstico incompleto" <> _, _saved?), do: {:pending, "Diagnóstico incompleto"}
+  defp status("Terreno inviável" <> _, _saved?), do: {:warning, "Terreno inviável pelo modelo"}
+  defp status(_verdict, _saved?), do: {:warning, "Risco investigável"}
+
+  defp comparison(nil), do: {"—", "Aguardando referência e custos", :pending}
+
+  defp comparison(difference) do
+    if Money.negative?(difference),
+      do: {money(Money.abs(difference)), "Acima da referência de mercado", :warning},
+      else: {money(difference), "Dentro da referência de mercado", :good}
+  end
+
   @doc "Formats the calculated analysis as labeled values for the existing list component."
   @spec analysis_rows(ProjectLand.t()) :: [{String.t(), String.t()}]
   def analysis_rows(land) do

@@ -1,171 +1,100 @@
-<section class="mx-auto max-w-xl" aria-labelledby="land-title">
-  <.back navigate={~p"/projects/#{@project}/land"} class="mb-6">Voltar ao terreno</.back>
-  <.header title_id="land-title">
+<section class="land-page land-editor" aria-labelledby="land-title">
+  <.back navigate={~p"/projects/#{@project}/land"} class="mb-5">Voltar ao terreno</.back>
+  <.header title_id="land-title" class="land-page-header">
     Terreno de {@project.name}
     <:subtitle>
-      Preencha o que já sabe. A análise é uma estimativa e só será gravada ao salvar.
+      {@project.address} · {@project.city.name} / {@project.city.state.abbreviation}
     </:subtitle>
   </.header>
-  <.simple_form for={@form} id="land-form" phx-change="validate" phx-submit="save">
-    <p :for={error <- @form[:project_id].errors} id="land-save-error" role="alert">
+  <.live_component
+    module={CasaEmDiaWeb.ProjectLandLive.DashboardComponent}
+    id="diagnosis-dashboard"
+    dashboard={@dashboard}
+    saved?={false}
+  />
+  <nav class="land-step-navigation" aria-label="Etapas do terreno">
+    <ol>
+      <li :for={{{key, label}, index} <- Enum.with_index(@steps, 1)}>
+        <button
+          id={"navigate-#{key}"}
+          type="submit"
+          name="step"
+          value={key}
+          form="land-form"
+          aria-current={if @step == key, do: "step"}
+        >
+          <span class="land-step-number">{index}</span><span>{label}</span>
+        </button>
+      </li>
+    </ol>
+  </nav>
+  <.simple_form
+    for={@form}
+    id="land-form"
+    class="land-wizard-form"
+    phx-change="validate"
+    phx-submit="save"
+    novalidate
+  >
+    <p
+      :for={error <- @form[:project_id].errors}
+      id="land-save-error"
+      class="land-validation"
+      role="alert"
+    >
       {translate_error(error)}
     </p>
-    <fieldset class="space-y-6">
-      <legend class="mb-4 font-semibold">Dados do terreno</legend>
-      <p class="text-sm text-zinc-600">
-        {@project.address} · {@project.city.name} / {@project.city.state.abbreviation}
-      </p>
-      <.input
-        field={@form[:area_m2]}
-        label="Área do lote (m²)"
-        type="number"
-        min="0.0001"
-        step="0.0001"
-        required
-      />
-      <.input
-        field={@form[:slope_percent]}
-        label="Declividade informada (%)"
-        type="number"
-        min="0"
-        max="1000"
-        step="0.0001"
-      />
-      <.input
-        field={@form[:property_type]}
-        label="Tipologia"
-        type="select"
-        options={Presentation.options(:property_type)}
-      />
-      <.input
-        field={@form[:solar_orientation]}
-        label="Orientação solar"
-        type="select"
-        options={Presentation.options(:solar_orientation)}
-      />
-      <.input
-        field={@form[:water_availability]}
-        label="Rede de água"
-        type="select"
-        options={Presentation.options(:availability)}
-      />
-      <.input
-        field={@form[:sewage_availability]}
-        label="Rede de esgoto"
-        type="select"
-        options={Presentation.options(:availability)}
-      />
-      <.input
-        field={@form[:individual_registration]}
-        label="Matrícula individualizada?"
-        type="select"
-        options={Presentation.options(:individual_registration)}
-      />
-      <.input
-        field={@form[:notes]}
-        label="Observações sobre o terreno"
-        type="textarea"
-        maxlength="5000"
-      />
-    </fieldset>
-    <fieldset class="space-y-6 border-t border-slate-200 pt-6">
-      <legend class="font-semibold">Valores e hipóteses de estimativa</legend>
-      <.input
-        field={@form[:asking_price]}
-        label="Preço anunciado do terreno (R$)"
-        type="money"
-      />
-      <.input
-        field={@form[:market_reference_price]}
-        label="Valor de mercado de referência (R$)"
-        type="money"
-      />
-      <.input
-        field={@form[:market_reference_date]}
-        label="Data da referência de mercado"
-        type="date"
-      />
-      <.input
-        field={@form[:market_reference_source]}
-        label="Fonte da referência de mercado"
-        maxlength="300"
-      />
-      <.input
-        field={@form[:construction_base_estimate]}
-        label="Custo base estimado da obra (R$)"
-        type="money"
-      />
-      <.input
-        field={@form[:containment_rate]}
-        label="Percentual de contenção informado (%) — opcional"
-        type="number"
-        min="0"
-        max="100"
-        step="0.0001"
-      />
-      <p class="text-sm text-zinc-600">
-        Sem percentual informado, a hipótese usa 0% abaixo de 5% de declividade, 5% de 5% a menos de 15% e 15% de 15% a menos de 30%. A partir de 30%, não estima automaticamente. Essas faixas não são dimensionamento técnico ou regra legal.
-      </p>
-      <.input
-        field={@form[:infrastructure_estimate]}
-        label="Solução estimada de água/esgoto, se faltar rede (R$)"
-        type="money"
-      />
-      <p class="text-sm text-zinc-600">
-        Se água e esgoto estão disponíveis, o cálculo considera zero. Se faltar alguma rede, informe a estimativa da solução. Deixe em branco se ainda não souber o custo.
-      </p>
-    </fieldset>
-    <fieldset class="space-y-6 border-t border-slate-200 pt-6">
-      <legend class="font-semibold">Verificações documentais</legend>
-      <p class="text-sm text-zinc-600">
-        Registre as informações e suas fontes. Uma resposta não representa aprovação oficial.
-      </p>
-      <p :for={error <- @form[:checks].errors} id="land-checks-error" role="alert">
-        {translate_error(error)}
-      </p>
-      <.inputs_for :let={check_form} field={@form[:checks]}>
-        <div id={"check-#{check_form[:key].value}"} class="space-y-3">
-          <input type="hidden" name={check_form[:key].name} value={check_form[:key].value} />
-          <.input
-            field={check_form[:answer]}
-            label={Presentation.check_label(check_form[:key].value)}
-            type="select"
-            options={Presentation.options(:answer)}
-          />
-          <.input
-            field={check_form[:notes]}
-            label="Observação ou referência da evidência"
-            type="textarea"
-            maxlength="2000"
-          />
-        </div>
-      </.inputs_for>
-    </fieldset>
-    <section
-      id="land-analysis"
-      aria-labelledby="land-analysis-title"
-      class="border-t border-slate-200 pt-6"
-      aria-live="polite"
-    >
-      <h2 id="land-analysis-title" class="font-semibold">Diagnóstico calculado</h2>
-      <p :if={@analysis_rows == []} id="analysis-pending" class="mt-3 text-sm">
-        Preencha a área e corrija os campos inválidos para visualizar a análise.
-      </p>
-      <.list :if={@analysis_rows != []}>
-        <:item :for={{label, value} <- @analysis_rows} title={label}>{value}</:item>
-      </.list>
-      <p class="mt-4 text-sm text-zinc-600">
-        Implantação = preço anunciado + contenção estimada + solução de água/esgoto quando faltar rede. Não inclui taxas ou outros custos não cadastrados. Valores necessários ainda desconhecidos ficam pendentes.
-      </p>
-      <p class="mt-4 text-sm text-zinc-600">
-        Os alertas e o veredito seguem as hipóteses da planilha. “Terreno seguro” não é certificação técnica ou jurídica. A orientação solar depende da implantação e do clima local; 30% não determina ilegalidade automaticamente.
-      </p>
-      <p id="land-applicability" class="mt-4 text-sm text-zinc-600">
-        Este diagnóstico se aplica à construção em terreno próprio.
-      </p>
-    </section>
+    <.live_component
+      module={CasaEmDiaWeb.ProjectLandLive.TerrainComponent}
+      id="terrain-step"
+      form={@form}
+      active?={@step == "terreno"}
+    />
+    <.live_component
+      module={CasaEmDiaWeb.ProjectLandLive.ValuesComponent}
+      id="values-step"
+      form={@form}
+      active?={@step == "valores"}
+    />
+    <.live_component
+      module={CasaEmDiaWeb.ProjectLandLive.DocumentsComponent}
+      id="documents-step"
+      form={@form}
+      active?={@step == "documentos"}
+    />
+    <.live_component
+      module={CasaEmDiaWeb.ProjectLandLive.ReviewComponent}
+      id="review-step"
+      project={@project}
+      dashboard={@dashboard}
+      active?={@step == "revisao"}
+    />
     <:actions>
-      <.button type="submit" phx-disable-with="Salvando...">Salvar terreno</.button>
+      <footer class="land-action-bar" aria-label="Ações do formulário">
+        <button
+          :if={@previous_step}
+          id="previous-step"
+          type="submit"
+          name="step"
+          value={elem(@previous_step, 0)}
+          class="land-back-button"
+        >← Voltar</button>
+        <.link
+          :if={!@previous_step}
+          navigate={~p"/projects/#{@project}/land"}
+          class="land-back-button"
+        >Voltar ao terreno</.link>
+        <p id="land-step-progress">Etapa {@step_number} de 4 · alterações ainda não salvas</p>
+        <.button
+          :if={@next_step}
+          id="next-step"
+          type="submit"
+          name="step"
+          value={elem(@next_step, 0)}
+          phx-disable-with="Continuando..."
+        >Continuar para {elem(@next_step, 1)}</.button>
+        <.button :if={!@next_step} id="save-land" type="submit" phx-disable-with="Salvando...">Salvar terreno</.button>
+      </footer>
     </:actions>
   </.simple_form>
 </section>

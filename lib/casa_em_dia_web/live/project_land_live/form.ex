@@ -4,36 +4,38 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
   alias CasaEmDia.Lands.Presentation
   alias CasaEmDia.Projects
 
-  @impl true
-  def mount(_params, _session, socket), do: {:ok, socket}
+  @steps [
+    {"terreno", "Terreno"},
+    {"valores", "Valores"},
+    {"documentos", "Documentos"},
+    {"revisao", "Revisão"}
+  ]
+  @fields %{
+    "terreno" =>
+      ~w(area_m2 slope_percent property_type solar_orientation water_availability sewage_availability individual_registration notes)a,
+    "valores" =>
+      ~w(asking_price market_reference_price market_reference_date market_reference_source construction_base_estimate containment_rate infrastructure_estimate)a,
+    "documentos" => [:checks]
+  }
 
   @impl true
-  def handle_params(%{"project_id" => id}, _url, socket) do
+  def mount(_params, _session, socket), do: {:ok, assign(socket, project: nil, steps: @steps)}
+
+  @impl true
+  def handle_params(%{"project_id" => id} = params, _url, socket) do
     project = Projects.get_project!(socket.assigns.current_scope, id)
-    land = Lands.get_land(socket.assigns.current_scope, project.id)
-    socket = assign(socket, project: project, page_title: "Terreno — #{project.name}")
-
-    case {socket.assigns.live_action, land} do
-      {:new, %{}} ->
-        {:noreply, push_navigate(socket, to: ~p"/projects/#{project}/land/edit")}
-
-      {:edit, nil} ->
-        {:noreply, push_navigate(socket, to: ~p"/projects/#{project}/land/new")}
-
-      _ ->
-        {:noreply,
-         assign_form(
-           socket,
-           Lands.change_land(socket.assigns.current_scope, project.id, %{}),
-           nil
-         )}
-    end
+    socket = load_form(socket, project)
+    {:noreply, assign_step(socket, Map.get(params, "etapa", "terreno"))}
   end
 
   @impl true
   def handle_event("validate", %{"land" => attrs}, socket) do
-    changeset = Lands.change_land(socket.assigns.current_scope, socket.assigns.project.id, attrs)
-    {:noreply, assign_form(socket, changeset, :validate)}
+    {:noreply, validate(socket, attrs)}
+  end
+
+  def handle_event("save", %{"land" => attrs, "step" => step}, socket) do
+    socket = validate(socket, attrs)
+    {:noreply, push_patch(socket, to: step_path(socket, normalize_step(step)))}
   end
 
   def handle_event("save", %{"land" => attrs}, socket) do
@@ -47,20 +49,77 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
       {:ok, _land} ->
         {:noreply,
          socket
-         |> put_flash(:info, "Terreno salvo.")
+         |> put_flash(:info, "Terreno e diagnóstico salvos.")
          |> push_navigate(to: ~p"/projects/#{socket.assigns.project}/land")}
 
       {:error, changeset} ->
-        {:noreply, assign_form(socket, changeset, changeset.action)}
+        socket = assign_form(socket, changeset, changeset.action)
+        {:noreply, push_patch(socket, to: step_path(socket, error_step(changeset)))}
     end
   end
 
-  defp assign_form(socket, changeset, action) do
-    rows =
-      if changeset.valid?,
-        do: changeset |> Ecto.Changeset.apply_changes() |> Presentation.analysis_rows(),
-        else: []
+  defp load_form(socket, project) do
+    if socket.assigns.project && socket.assigns.project.id == project.id do
+      assign(socket, :project, project)
+    else
+      initialize_form(socket, project)
+    end
+  end
 
-    assign(socket, form: to_form(changeset, as: :land, action: action), analysis_rows: rows)
+  defp initialize_form(socket, project) do
+    land = Lands.get_land(socket.assigns.current_scope, project.id)
+    socket = assign(socket, project: project, page_title: "Terreno — #{project.name}")
+
+    case {socket.assigns.live_action, land} do
+      {:new, %{}} ->
+        push_navigate(socket, to: ~p"/projects/#{project}/land/edit")
+
+      {:edit, nil} ->
+        push_navigate(socket, to: ~p"/projects/#{project}/land/new")
+
+      _ ->
+        assign_form(socket, Lands.change_land(socket.assigns.current_scope, project.id, %{}), nil)
+    end
+  end
+
+  defp validate(socket, attrs) do
+    changeset = Lands.change_land(socket.assigns.current_scope, socket.assigns.project.id, attrs)
+    assign_form(socket, changeset, :validate)
+  end
+
+  defp assign_form(socket, changeset, action) do
+    assign(socket,
+      form: to_form(changeset, as: :land, action: action),
+      dashboard: Presentation.dashboard(changeset, false)
+    )
+  end
+
+  defp assign_step(socket, requested) do
+    step = normalize_step(requested)
+    index = Enum.find_index(@steps, fn {key, _} -> key == step end)
+    previous = if index > 0, do: Enum.at(@steps, index - 1)
+    next = Enum.at(@steps, index + 1)
+    assign(socket, step: step, step_number: index + 1, previous_step: previous, next_step: next)
+  end
+
+  defp normalize_step(step) do
+    if List.keymember?(@steps, step, 0), do: step, else: "terreno"
+  end
+
+  defp step_path(socket, step) do
+    case socket.assigns.live_action do
+      :new -> ~p"/projects/#{socket.assigns.project}/land/new?#{%{etapa: step}}"
+      :edit -> ~p"/projects/#{socket.assigns.project}/land/edit?#{%{etapa: step}}"
+    end
+  end
+
+  defp error_step(changeset) do
+    errors = Keyword.keys(changeset.errors)
+    invalid_checks? = Enum.any?(Map.get(changeset.changes, :checks, []), &(!&1.valid?))
+    errors = if invalid_checks?, do: [:checks | errors], else: errors
+
+    Enum.find_value(@steps, "revisao", fn {step, _} ->
+      if Enum.any?(Map.get(@fields, step, []), &(&1 in errors)), do: step
+    end)
   end
 end

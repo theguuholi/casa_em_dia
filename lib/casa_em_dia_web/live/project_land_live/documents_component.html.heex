@@ -1,0 +1,36 @@
+<section
+  id="step-documentos"
+  hidden={!@active?}
+  aria-labelledby="documentos-title"
+  class="land-step-panel"
+>
+  <h2 id="documentos-title">O que você já conferiu?</h2>
+  <p class="land-step-intro">
+    Responda com o que sabe hoje. Deixe pendente o que ainda precisa confirmar.
+  </p>
+  <div class="land-checks">
+    <p :for={error <- @form[:checks].errors} id="land-checks-error" role="alert">
+      {translate_error(error)}
+    </p>
+    <.inputs_for :let={check_form} field={@form[:checks]}>
+      <div id={"check-#{check_form[:key].value}"} class="land-check-row">
+        <input type="hidden" name={check_form[:key].name} value={check_form[:key].value} />
+        <.input
+          field={check_form[:answer]}
+          label={Presentation.check_label(check_form[:key].value)}
+          type="select"
+          options={Presentation.options(:answer)}
+        />
+        <details class="land-observation" open={check_form[:notes].errors != []}>
+          <summary>Adicionar observação</summary>
+          <.input
+            field={check_form[:notes]}
+            label="Observação ou referência da evidência"
+            type="textarea"
+            maxlength="2000"
+          />
+        </details>
+      </div>
+    </.inputs_for>
+  </div>
+</section>

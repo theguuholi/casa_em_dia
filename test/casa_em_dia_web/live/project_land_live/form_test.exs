@@ -73,6 +73,136 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
     end
   end
 
+  describe "handle_params/3 - URL steps and retained form" do
+    test "given direct step URLs, when opening, then only the requested panel is visible", ctx do
+      for step <- ~w(terreno valores documentos revisao) do
+        {:ok, view, _html} =
+          live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?#{%{etapa: step}}")
+
+        assert has_element?(view, "#step-#{step}:not([hidden])")
+        assert has_element?(view, "#navigate-#{step}[aria-current='step']")
+
+        for other <- ~w(terreno valores documentos revisao) -- [step] do
+          assert has_element?(view, "#step-#{other}[hidden]")
+        end
+      end
+
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?etapa=invalid")
+      assert has_element?(view, "#step-terreno:not([hidden])")
+    end
+
+    test "given unsaved values, when patching back and forward, then the parent keeps the form",
+         ctx do
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?etapa=valores")
+
+      view
+      |> form("#land-form", land: land_attributes(%{asking_price: "321.000,12"}))
+      |> render_change()
+
+      render_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=documentos")
+      render_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=valores")
+      assert has_element?(view, "#land_asking_price[value='321.000,12']")
+      assert has_element?(view, "#land_area_m2[value='300']")
+      assert has_element?(view, "#land-total", "R$ 321.000,12")
+    end
+
+    test "given a draft, when changing parent project, then data is reset and foreign access is rejected",
+         ctx do
+      other = project_fixture(ctx.user, %{name: "Outro projeto"})
+      foreign = project_fixture(user_fixture())
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new")
+      view |> form("#land-form", land: %{area_m2: "301"}) |> render_change()
+      render_patch(view, ~p"/projects/#{other}/land/new?etapa=terreno")
+      assert has_element?(view, "#land-title", "Outro projeto")
+      refute has_element?(view, "#land_area_m2[value='301']")
+
+      assert_raise Ecto.NoResultsError, fn ->
+        live(ctx.conn, ~p"/projects/#{foreign}/land/new?etapa=valores")
+      end
+    end
+  end
+
+  describe "handle_event/3 - step submission" do
+    test "given a value typed before blur, when continuing, then the submit captures it before patching",
+         ctx do
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?etapa=valores")
+
+      view
+      |> form("#land-form", land: land_attributes(%{asking_price: "310.000,12"}))
+      |> put_submitter("#next-step")
+      |> render_submit()
+
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=documentos")
+      assert has_element?(view, "#land-total", "R$ 310.000,12")
+      assert has_element?(view, "#step-documentos:not([hidden])")
+
+      view
+      |> form("#land-form",
+        land: %{checks: %{"0" => %{answer: "yes", notes: "Consulta realizada"}}}
+      )
+      |> put_submitter("#previous-step")
+      |> render_submit()
+
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=valores")
+      assert has_element?(view, "#land_asking_price[value='310.000,12']")
+      assert has_element?(view, "#check-subdivision_approval textarea", "Consulta realizada")
+      view |> form("#land-form") |> put_submitter("#navigate-revisao") |> render_submit()
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=revisao")
+      assert has_element?(view, "#save-land", "Salvar terreno")
+    end
+
+    test "given invalid step data, when changing steps and saving, then errors route back to their panel",
+         ctx do
+      land_fixture(ctx.user, ctx.project)
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
+
+      view
+      |> form("#land-form", land: %{asking_price: "abc"})
+      |> put_submitter("#next-step")
+      |> render_submit()
+
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?etapa=documentos")
+      assert has_element?(view, "#analysis-pending")
+      view |> form("#land-form") |> render_submit()
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
+      assert has_element?(view, "#step-valores:not([hidden])")
+      assert has_element?(view, "#land_asking_price[value='abc']")
+
+      view
+      |> form("#land-form",
+        land: %{
+          asking_price: "300.000,00",
+          checks: %{"0" => %{notes: String.duplicate("x", 2001)}}
+        }
+      )
+      |> render_submit()
+
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?etapa=documentos")
+      assert has_element?(view, "#step-documentos:not([hidden]) details[open]")
+    end
+
+    test "given complete answers, when finishing all steps, then the saved dashboard confirms its status",
+         ctx do
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new")
+      checks = Map.new(0..5, &{to_string(&1), %{answer: "yes"}})
+
+      view
+      |> form("#land-form", land: land_attributes(%{checks: checks}))
+      |> put_submitter("#navigate-revisao")
+      |> render_submit()
+
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=revisao")
+      assert has_element?(view, "#land-status", "Sem alertas identificados")
+      assert has_element?(view, "#diagnosis-mode", "Em edição")
+      result = view |> form("#land-form") |> render_submit()
+      {:ok, show, _html} = follow_redirect(result, ctx.conn)
+      assert has_element?(show, "#land-status", "Terreno seguro")
+      assert has_element?(show, "#diagnosis-mode", "Diagnóstico salvo")
+      assert has_element?(show, "#flash-info", "Terreno e diagnóstico salvos.")
+      assert has_element?(show, "#saved-land-information > summary", "Consultar informações")
+    end
+  end
+
   describe "handle_event/3 - validate" do
     test "given localized money inputs, when validating and saving, then cents and Brazilian formatting are preserved",
          ctx do
@@ -144,7 +274,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
         })
 
       view |> form("#land-form", land: attrs) |> render_change()
-      assert has_element?(view, "#land-analysis-title", "Diagnóstico calculado")
+      assert has_element?(view, "#land-analysis-title", "Diagnóstico do terreno")
       assert has_element?(view, "#land-analysis dd", "Baixo")
       assert has_element?(view, "#land-analysis dd", "Neutro")
       assert has_element?(view, "#land-analysis dd", "R$ 300.000,00")
@@ -204,7 +334,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new")
       result = view |> form("#land-form", land: land_attributes()) |> render_submit()
       {:ok, show, _html} = follow_redirect(result, ctx.conn, ~p"/projects/#{ctx.project}/land")
-      assert has_element?(show, "#flash-info", "Terreno salvo.")
+      assert has_element?(show, "#flash-info", "Terreno e diagnóstico salvos.")
       assert has_element?(show, "#land-details dd", "Condomínio")
       assert has_element?(show, "#land-analysis dd", "R$ 300.000,00")
     end
@@ -244,7 +374,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
         |> render_submit()
 
       {:ok, show, _html} = follow_redirect(result, ctx.conn)
-      assert has_element?(show, "#flash-info", "Terreno salvo.")
+      assert has_element?(show, "#flash-info", "Terreno e diagnóstico salvos.")
       assert has_element?(show, "#land-details dd", "R$ 290.000,00")
       assert has_element?(show, "#land-checklist > ul > li > p", "Certidão consultada")
       assert has_element?(show, "#land-checklist time[datetime]")

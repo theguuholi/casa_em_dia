@@ -79,6 +79,24 @@ Mudanças visuais não introduzem métodos novos de autenticação.
 Configurações de conta usam uma coluna de até 576 px, com painéis separados
 para e-mail e senha. Campos não ocupam a largura inteira do layout geral.
 
+## Diagnóstico e formulário do terreno
+
+O dashboard abre a página com resultado, implantação e diferença para o mercado.
+Declividade, orientação e documentos ficam em uma faixa compacta; cálculos e
+regras detalhadas são expansíveis. Identifique claramente prévia e dados salvos.
+O resultado depende dos dados, nunca apenas do clique em salvar.
+
+Distribua a edição em Terreno, Valores, Documentos e Revisão, com etapa ativa na
+URL. Compartilhe o formulário da LiveView entre os LiveComponents e reutilize o
+dashboard na consulta. Use os componentes existentes para cabeçalho, campos,
+lista, mensagens e botões. Observações e opções avançadas são expansíveis;
+erros dentro delas devem abrir a seção automaticamente.
+
+A barra inferior mantém Voltar e a próxima ação acessíveis. Reserve espaço no fim
+da página para não cobrir o último campo. No celular, campos e listas de detalhes
+ficam em uma coluna; valores e rótulos devem quebrar sem se sobrepor. Preserve
+foco visível, nomes acessíveis e transições respeitando movimento reduzido.
+
 ## Inputs de dinheiro
 
 Use `<.input type="money" field={@form[:amount]} label="Valor (R$)" />`.

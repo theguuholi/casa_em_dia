@@ -41,4 +41,63 @@ defmodule CasaEmDia.Lands.PresentationTest do
              %ProjectLand{checks: []}
            )
   end
+
+  describe "dashboard/2" do
+    setup do
+      land = %ProjectLand{
+        area_m2: Decimal.new(300),
+        slope_percent: Decimal.new(2),
+        asking_price: Money.new(30_000_000, :BRL),
+        market_reference_price: Money.new(32_000_000, :BRL),
+        water_availability: :available,
+        sewage_availability: :available,
+        individual_registration: :yes,
+        solar_orientation: :east,
+        checks:
+          Enum.map(
+            CasaEmDia.Lands.LandCheck.keys(),
+            &%CasaEmDia.Lands.LandCheck{key: &1, answer: :yes}
+          )
+      }
+
+      %{land: land}
+    end
+
+    test "distinguishes saved results from valid preview and invalid inputs", %{land: land} do
+      saved = Presentation.dashboard(land, true)
+      assert saved.status == "Terreno seguro"
+      assert saved.tone == :good
+      assert saved.difference == "R$ 20.000,00"
+      assert saved.documents == "6 de 6 conferidos"
+
+      assert Presentation.dashboard(Ecto.Changeset.change(land), false).status ==
+               "Sem alertas identificados"
+
+      invalid = land |> Ecto.Changeset.change() |> Ecto.Changeset.add_error(:area_m2, "invalid")
+      assert %{valid?: false, rows: [], tone: :pending} = Presentation.dashboard(invalid, false)
+    end
+
+    test "shows incomplete, steep and documentary risk without claiming a safe status", %{
+      land: land
+    } do
+      assert Presentation.dashboard(%{land | market_reference_price: nil}, false).comparison_tone ==
+               :pending
+
+      assert Presentation.dashboard(%{land | market_reference_price: nil}, false).status ==
+               "Diagnóstico incompleto"
+
+      assert Presentation.dashboard(%{land | slope_percent: Decimal.new(30)}, true).status ==
+               "Terreno inviável pelo modelo"
+
+      assert Presentation.dashboard(%{land | individual_registration: :no}, true).status ==
+               "Risco investigável"
+
+      expensive =
+        Presentation.dashboard(%{land | asking_price: Money.new(33_000_000, :BRL)}, false)
+
+      assert expensive.comparison_tone == :warning
+      assert expensive.difference == "R$ 10.000,00"
+      assert expensive.comparison == "Acima da referência de mercado"
+    end
+  end
 end

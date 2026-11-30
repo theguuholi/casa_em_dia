@@ -1,0 +1,71 @@
+<section
+  id="step-valores"
+  hidden={!@active?}
+  aria-labelledby="valores-title"
+  class="land-step-panel"
+>
+  <h2 id="valores-title">Valores do terreno e da obra</h2>
+  <p class="land-step-intro">
+    Informe o que você já sabe. O diagnóstico acima acompanha as alterações.
+  </p>
+  <div class="land-fields">
+    <.input
+      field={@form[:asking_price]}
+      label="Preço anunciado do terreno (R$)"
+      type="money"
+    />
+    <.input
+      field={@form[:market_reference_price]}
+      label="Valor de mercado de referência (R$)"
+      type="money"
+    />
+    <details
+      class="land-optional"
+      open={
+        @form[:market_reference_date].errors != [] or @form[:market_reference_source].errors != []
+      }
+    >
+      <summary>Adicionar fonte e data da referência</summary><div class="land-fields">
+        <.input
+          field={@form[:market_reference_date]}
+          label="Data da referência de mercado"
+          type="date"
+        />
+        <.input
+          field={@form[:market_reference_source]}
+          label="Fonte da referência de mercado"
+          maxlength="300"
+        />
+      </div>
+    </details>
+
+    <.input
+      field={@form[:construction_base_estimate]}
+      label="Custo base estimado da obra (R$)"
+      type="money"
+    />
+    <.input
+      field={@form[:infrastructure_estimate]}
+      label="Solução estimada de água/esgoto, se faltar rede (R$)"
+      type="money"
+    />
+    <p class="text-sm text-zinc-600">
+      Se água e esgoto estão disponíveis, o cálculo considera zero. Se faltar alguma rede, informe a estimativa da solução. Deixe em branco se ainda não souber o custo.
+    </p>
+    <details class="land-optional" open={@form[:containment_rate].errors != []}>
+      <summary>Ajustar hipótese de contenção</summary><div class="mt-4 space-y-4">
+        <.input
+          field={@form[:containment_rate]}
+          label="Percentual de contenção informado (%) — opcional"
+          type="number"
+          min="0"
+          max="100"
+          step="0.0001"
+        />
+        <p class="text-sm text-zinc-600">
+          Sem percentual informado, a hipótese usa 0% abaixo de 5% de declividade, 5% de 5% a menos de 15% e 15% de 15% a menos de 30%. A partir de 30%, não estima automaticamente. Essas faixas não são dimensionamento técnico ou regra legal.
+        </p>
+      </div>
+    </details>
+  </div>
+</section>

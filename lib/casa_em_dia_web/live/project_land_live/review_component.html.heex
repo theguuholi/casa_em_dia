@@ -1,0 +1,22 @@
+<section
+  id="step-revisao"
+  hidden={!@active?}
+  aria-labelledby="revisao-title"
+  class="land-step-panel"
+>
+  <h2 id="revisao-title">Confira antes de salvar</h2>
+  <p class="land-step-intro">O diagnóstico usa os dados e as respostas que você registrou.</p>
+  <div class="land-review-result" data-tone={@dashboard.tone}>
+    <h3>{@dashboard.status}</h3>
+    <p>{@dashboard.explanation}</p>
+  </div>
+  <.list>
+    <:item title="Projeto">{@project.name}</:item>
+    <:item title="Endereço">{@project.address}</:item>
+    <:item title="Implantação estimada">{@dashboard.total}</:item>
+    <:item title="Documentação">{@dashboard.documents}</:item>
+  </.list>
+  <p class="land-help mt-5">
+    Salvar grava todas as etapas juntas. Se ainda houver informações desconhecidas, o diagnóstico continuará indicando as pendências.
+  </p>
+</section>
