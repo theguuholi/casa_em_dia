@@ -18,7 +18,17 @@ defmodule CasaEmDiaWeb.UserResetPasswordLive do
           Oops, something went wrong! Please check the errors below.
         </.error>
 
-        <.input field={@form[:password]} type="password" label="New password" required />
+        <p id="password-guidance" class="text-sm text-zinc-600">
+          Use pelo menos 12 caracteres, com maiúscula, minúscula e número ou símbolo.
+        </p>
+        <.input
+          field={@form[:password]}
+          aria-describedby="password-guidance"
+          autocomplete="new-password"
+          type="password"
+          label="New password"
+          required
+        />
         <.input
           field={@form[:password_confirmation]}
           type="password"

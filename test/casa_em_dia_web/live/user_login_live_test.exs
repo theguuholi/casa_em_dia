@@ -6,11 +6,13 @@ defmodule CasaEmDiaWeb.UserLoginLiveTest do
 
   describe "Log in page" do
     test "renders log in page", %{conn: conn} do
-      {:ok, _lv, html} = live(conn, ~p"/users/log_in")
+      {:ok, lv, html} = live(conn, ~p"/users/log_in")
 
-      assert html =~ "Log in"
-      assert html =~ "Register"
-      assert html =~ "Forgot your password?"
+      assert has_element?(lv, "#login_form input[autocomplete='username']")
+      assert has_element?(lv, "#login_form input[autocomplete='current-password']")
+      assert html =~ "Entrar na sua conta"
+      assert html =~ "Criar conta"
+      assert html =~ "Esqueci minha senha"
     end
 
     test "redirects if already logged in", %{conn: conn} do
@@ -26,7 +28,7 @@ defmodule CasaEmDiaWeb.UserLoginLiveTest do
 
   describe "user login" do
     test "redirects if user login with valid credentials", %{conn: conn} do
-      password = "123456789abcd"
+      password = "123456789Abcd"
       user = user_fixture(%{password: password})
 
       {:ok, lv, _html} = live(conn, ~p"/users/log_in")
@@ -63,7 +65,7 @@ defmodule CasaEmDiaWeb.UserLoginLiveTest do
 
       {:ok, _login_live, login_html} =
         lv
-        |> element("main a", "Sign up")
+        |> element("#login-register")
         |> render_click()
         |> follow_redirect(conn, ~p"/users/register")
 
@@ -77,7 +79,7 @@ defmodule CasaEmDiaWeb.UserLoginLiveTest do
 
       {:ok, conn} =
         lv
-        |> element("main a", "Forgot your password?")
+        |> element("#login-reset")
         |> render_click()
         |> follow_redirect(conn, ~p"/users/reset_password")
 

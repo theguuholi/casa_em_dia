@@ -67,8 +67,8 @@ defmodule CasaEmDiaWeb.UserRegistrationLiveTest do
       conn = get(conn, "/")
       response = html_response(conn, 200)
       assert response =~ email
-      assert response =~ "Settings"
-      assert response =~ "Log out"
+      assert response =~ "Minha conta"
+      assert response =~ "Sair"
     end
 
     test "renders errors for duplicated email", %{conn: conn} do
@@ -97,7 +97,7 @@ defmodule CasaEmDiaWeb.UserRegistrationLiveTest do
         |> render_click()
         |> follow_redirect(conn, ~p"/users/log_in")
 
-      assert login_html =~ "Log in"
+      assert login_html =~ "Entrar na sua conta"
     end
   end
 end

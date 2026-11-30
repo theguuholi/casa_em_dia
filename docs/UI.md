@@ -1,0 +1,65 @@
+# Padrão de UX e UI — Casa em Dia
+
+## Direção
+
+Um caderno de obra digital: legível, organizado e familiar. A interface ajuda quem
+vai construir a entender etapas e encontrar informações da casa. Prefira conteúdo
+concreto a slogans. A landing comunica uma proposta em desenvolvimento; exemplos
+são identificados como exemplos, sem inventar funcionalidades, aprovações ou dados.
+
+## Tokens e composição
+
+A fonte de verdade está em `assets/css/app.css`, nos tokens de `:root`. O token
+`brand` do Tailwind acompanha `--color-brand` para os componentes existentes.
+
+| Token | Cor | Uso |
+| --- | --- | --- |
+| ink | #183342 | Texto principal e títulos |
+| muted | #526773 | Descrições e ajuda |
+| brand | #214D64 | Ação principal, links e foco |
+| paper | #F3F6F7 | Fundo da página |
+| line | #D6E0E4 | Separação de regiões |
+| accent | #D9E9A5 | Destaques informativos, nunca erro |
+
+Tipografia local: Avenir Next, Segoe UI, sans-serif. Não carregar fontes de terceiros.
+Texto de leitura com entrelinha de 1.5 a 1.75 e largura de até 65 caracteres.
+Títulos alinhados à esquerda; 36–60 px no hero, 24–40 px em seções, 16 px em formulários.
+Espaçamento em múltiplos de 4 px; 24 px de margem lateral; blocos separados por 32–64 px.
+Largura máxima de 1280 px na landing e 1152 px no app. Uma coluna no celular;
+duas somente quando há espaço para manter a leitura. Cantos de 8 px em controles,
+12 px em painéis. Sombra apenas no caderno ilustrativo para representar suas folhas.
+
+## Componentes e responsabilidades
+
+Use CoreComponents.button para ações; links de navegação podem usar `.ui-button`.
+Use InputComponents para rótulos, campos e erros, FormComponents para os formulários,
+FeedbackComponents para mensagens e os demais módulos por responsabilidade.
+Estenda o componente responsável antes de copiar estilos ou criar outro componente.
+Os layouts root e app mantêm navegação, título, conteúdo principal e flash.
+Templates LiveView novos ficam em arquivos HEEx ao lado do módulo.
+
+## Interação e conteúdo
+
+- Uma ação principal por região. Rótulos descrevem o destino: “Criar conta”, “Entrar”.
+- Links navegam; botões executam ações. Nunca simular interação em exemplos estáticos.
+- Texto em português, direto, sem jargão. As demais telas geradas ainda precisam de
+  localização progressiva; não misturar idiomas em novos fluxos.
+- Informar requisitos de senha antes de enviar o formulário. Login aceita senhas
+  existentes; a política vale ao criar ou alterar uma senha.
+- Exibir erros junto ao campo e preservar o que foi digitado, exceto dados sensíveis.
+- Estados vazios explicam o próximo passo; estados de envio alteram o texto e
+  impedem repetição da ação. Nunca indicar sucesso antes de confirmar a operação.
+- Distinguir orçamento, cotação, contrato e pagamento. Documento enviado não é
+  documento verificado. O app não substitui a prefeitura ou o responsável técnico.
+
+## Acessibilidade e revisão
+
+Um `main` e um `h1` por página. Títulos em ordem, navegação com nome acessível,
+link para pular conteúdo, rótulos explícitos, autocomplete apropriado e foco visível.
+Controles com no mínimo 44 px de altura. Não usar cor como único indicador de estado.
+Não bloquear colagem nem gerenciadores de senha. Não adicionar movimento automático.
+
+Antes de entregar: verificar celular (390 px) e desktop, navegação por teclado,
+contraste, ausência de overflow, mensagens de erro e envio, links reais e sessão
+LiveView conectada. Testar comportamento por IDs estáveis. Rodar `mix precommit`;
+a cobertura mínima permanece 100%, sem exclusões de arquivos.

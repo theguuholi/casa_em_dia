@@ -32,7 +32,17 @@ defmodule CasaEmDiaWeb.UserRegistrationLive do
         </.error>
 
         <.input field={@form[:email]} type="email" label="Email" required />
-        <.input field={@form[:password]} type="password" label="Password" required />
+        <p id="password-guidance" class="text-sm text-zinc-600">
+          Use pelo menos 12 caracteres, com maiúscula, minúscula e número ou símbolo.
+        </p>
+        <.input
+          field={@form[:password]}
+          aria-describedby="password-guidance"
+          autocomplete="new-password"
+          type="password"
+          label="Password"
+          required
+        />
 
         <:actions>
           <.button phx-disable-with="Creating account..." class="w-full">Create an account</.button>

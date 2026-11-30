@@ -24,6 +24,10 @@ Read every applicable skill before changing code. Tasks often require more than 
 - Use `$phoenix-liveview-testing` for LiveView tests, HEEx selectors, form interactions, navigation, stream assertions, and hook markup integration.
 - Use `$ecto-development` for schemas, migrations, queries, changesets, associations, ownership fields, seeds, and data-integrity tests.
 
+## UI standard
+
+Follow [docs/UI.md](docs/UI.md) for visual tokens, component reuse, accessible forms, responsive layouts, and Portuguese product copy.
+
 ## Working agreement
 
 - Follow the user's requested scope and preserve unrelated changes.
