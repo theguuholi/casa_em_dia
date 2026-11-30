@@ -1,4 +1,6 @@
 defmodule CasaEmDia.Accounts.UserNotifier do
+  @moduledoc "Sends account confirmation, recovery and email-change instructions through the configured mailer."
+
   import Swoosh.Email
 
   alias CasaEmDia.Mailer
@@ -8,7 +10,7 @@ defmodule CasaEmDia.Accounts.UserNotifier do
     email =
       new()
       |> to(recipient)
-      |> from({"CasaEmDia", "contact@example.com"})
+      |> from(Application.fetch_env!(:casa_em_dia, :email_sender))
       |> subject(subject)
       |> text_body(body)
 
@@ -20,6 +22,8 @@ defmodule CasaEmDia.Accounts.UserNotifier do
   @doc """
   Deliver instructions to confirm account.
   """
+  @spec deliver_confirmation_instructions(struct(), String.t()) ::
+          {:ok, Swoosh.Email.t()} | {:error, term()}
   def deliver_confirmation_instructions(user, url) do
     deliver(user.email, "Confirmation instructions", """
 
@@ -40,6 +44,8 @@ defmodule CasaEmDia.Accounts.UserNotifier do
   @doc """
   Deliver instructions to reset a user password.
   """
+  @spec deliver_reset_password_instructions(struct(), String.t()) ::
+          {:ok, Swoosh.Email.t()} | {:error, term()}
   def deliver_reset_password_instructions(user, url) do
     deliver(user.email, "Reset password instructions", """
 
@@ -60,6 +66,8 @@ defmodule CasaEmDia.Accounts.UserNotifier do
   @doc """
   Deliver instructions to update a user email.
   """
+  @spec deliver_update_email_instructions(struct(), String.t()) ::
+          {:ok, Swoosh.Email.t()} | {:error, term()}
   def deliver_update_email_instructions(user, url) do
     deliver(user.email, "Update email instructions", """
 

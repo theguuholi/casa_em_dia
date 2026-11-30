@@ -13,8 +13,8 @@ defmodule CasaEmDiaWeb.UserSettingsLiveTest do
         |> log_in_user(user_fixture())
         |> live(~p"/users/settings")
 
-      assert html =~ "Change Email"
-      assert html =~ "Change Password"
+      assert html =~ "Alterar e-mail"
+      assert html =~ "Alterar senha"
     end
 
     test "redirects if user is not logged in", %{conn: conn} do
@@ -62,7 +62,7 @@ defmodule CasaEmDiaWeb.UserSettingsLiveTest do
           "user" => %{"email" => "with spaces"}
         })
 
-      assert result =~ "Change Email"
+      assert result =~ "Alterar e-mail"
       assert result =~ "must have the @ sign and no spaces"
     end
 
@@ -77,7 +77,7 @@ defmodule CasaEmDiaWeb.UserSettingsLiveTest do
         })
         |> render_submit()
 
-      assert result =~ "Change Email"
+      assert result =~ "Alterar e-mail"
       assert result =~ "did not change"
       assert result =~ "is not valid"
     end
@@ -133,7 +133,7 @@ defmodule CasaEmDiaWeb.UserSettingsLiveTest do
           }
         })
 
-      assert result =~ "Change Password"
+      assert result =~ "Alterar senha"
       assert result =~ "should be at least 12 character(s)"
       assert result =~ "does not match password"
     end
@@ -152,7 +152,7 @@ defmodule CasaEmDiaWeb.UserSettingsLiveTest do
         })
         |> render_submit()
 
-      assert result =~ "Change Password"
+      assert result =~ "Alterar senha"
       assert result =~ "should be at least 12 character(s)"
       assert result =~ "does not match password"
       assert result =~ "is not valid"

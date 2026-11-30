@@ -69,7 +69,7 @@ defmodule CasaEmDiaWeb.UserLoginLiveTest do
         |> render_click()
         |> follow_redirect(conn, ~p"/users/register")
 
-      assert login_html =~ "Register"
+      assert login_html =~ "Criar sua conta"
     end
 
     test "redirects to forgot password page when the Forgot Password button is clicked", %{

@@ -63,3 +63,15 @@ Antes de entregar: verificar celular (390 px) e desktop, navegação por teclado
 contraste, ausência de overflow, mensagens de erro e envio, links reais e sessão
 LiveView conectada. Testar comportamento por IDs estáveis. Rodar `mix precommit`;
 a cobertura mínima permanece 100%, sem exclusões de arquivos.
+
+## Formulários de autenticação
+
+Cadastro e login usam um painel central de até 448 px, com título, orientação
+curta e campos em uma coluna. Evitar textos promocionais, painéis laterais e
+espaços excessivos nesses fluxos. A ajuda de senha fica junto ao campo.
+Preservar o contrato dos formulários gerados: nomes dos campos, IDs, action,
+method, eventos LiveView, CSRF, trigger de login e recuperação de senha.
+Mudanças visuais não introduzem métodos novos de autenticação.
+
+Configurações de conta usam uma coluna de até 576 px, com painéis separados
+para e-mail e senha. Campos não ocupam a largura inteira do layout geral.

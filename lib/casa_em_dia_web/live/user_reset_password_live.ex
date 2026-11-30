@@ -5,7 +5,7 @@ defmodule CasaEmDiaWeb.UserResetPasswordLive do
 
   def render(assigns) do
     ~H"""
-    <div class="mx-auto max-w-sm">
+    <div class="auth-form-shell auth-panel">
       <.header class="text-center">Reset Password</.header>
 
       <.simple_form

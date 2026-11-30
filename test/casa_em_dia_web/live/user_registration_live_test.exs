@@ -6,10 +6,17 @@ defmodule CasaEmDiaWeb.UserRegistrationLiveTest do
 
   describe "Registration page" do
     test "renders registration page", %{conn: conn} do
-      {:ok, _lv, html} = live(conn, ~p"/users/register")
+      {:ok, lv, html} = live(conn, ~p"/users/register")
 
-      assert html =~ "Register"
-      assert html =~ "Log in"
+      assert has_element?(
+               lv,
+               "#registration_form[phx-submit='save'][phx-change='validate'][method='post']"
+             )
+
+      assert has_element?(lv, "#registration_form input[name='user[email]'][type='email']")
+      assert has_element?(lv, "#registration_form input[name='user[password]'][type='password']")
+      assert html =~ "Criar sua conta"
+      assert html =~ "Entrar"
     end
 
     test "redirects if already logged in", %{conn: conn} do
@@ -30,7 +37,7 @@ defmodule CasaEmDiaWeb.UserRegistrationLiveTest do
         |> element("#registration_form")
         |> render_change(user: %{"email" => "with spaces", "password" => "too short"})
 
-      assert result =~ "Register"
+      assert result =~ "Criar sua conta"
       assert result =~ "must have the @ sign and no spaces"
       assert result =~ "should be at least 12 character"
     end
@@ -46,10 +53,10 @@ defmodule CasaEmDiaWeb.UserRegistrationLiveTest do
       |> form("#registration_form", user: %{email: "invalid", password: "short"})
       |> render_submit()
 
-      assert has_element?(view, "#registration_form", "Oops, something went wrong!")
+      assert has_element?(view, "#registration_form", "Confira os campos abaixo para continuar.")
 
       view |> form("#registration_form", user: valid_user_attributes()) |> render_change()
-      refute has_element?(view, "#registration_form", "Oops, something went wrong!")
+      refute has_element?(view, "#registration_form", "Confira os campos abaixo para continuar.")
       refute has_element?(view, "#registration_form", "must have the @ sign")
     end
 
@@ -93,7 +100,7 @@ defmodule CasaEmDiaWeb.UserRegistrationLiveTest do
 
       {:ok, _login_live, login_html} =
         lv
-        |> element("main a", "Log in")
+        |> element("#registration-login")
         |> render_click()
         |> follow_redirect(conn, ~p"/users/log_in")
 
