@@ -1,18 +1,44 @@
-# CasaEmDia
+# Casa em Dia
 
-To start your Phoenix server:
+Aplicativo em Phoenix LiveView para organizar etapas da construção e reunir
+documentos, decisões e informações para consultar a história de um imóvel.
+O repositório contém a base Phoenix com autenticação; as funcionalidades do
+produto ainda serão implementadas.
 
-  * Run `mix setup` to install and setup dependencies
-  * Start Phoenix endpoint with `mix phx.server` or inside IEx with `iex -S mix phx.server`
+## Desenvolvimento
 
-Now you can visit [`localhost:4000`](http://localhost:4000) from your browser.
+Use as versões de Elixir e Erlang em `.tool-versions` e PostgreSQL disponível
+em localhost:5432, com usuário e senha `postgres` para desenvolvimento e testes.
+Veja `config/dev.exs` e `config/test.exs` para os bancos locais separados.
 
-Ready to run in production? Please [check our deployment guides](https://hexdocs.pm/phoenix/deployment.html).
+```sh
+asdf install
+mix setup
+mix phx.server
+```
 
-## Learn more
+Abra http://localhost:4000. `mix setup` instala dependências, cria e migra o
+banco de desenvolvimento e prepara os assets.
 
-  * Official website: https://www.phoenixframework.org/
-  * Guides: https://hexdocs.pm/phoenix/overview.html
-  * Docs: https://hexdocs.pm/phoenix
-  * Forum: https://elixirforum.com/c/phoenix-forum
-  * Source: https://github.com/phoenixframework/phoenix
+## Verificação
+
+```sh
+mix precommit
+```
+
+Executa compilação sem warnings, verificação de dependências, formatação,
+Credo, Sobelow, Dialyzer, testes com cobertura e build dos assets.
+A primeira execução do Dialyzer cria o cache PLT e pode levar alguns minutos.
+
+GitHub Actions executa os controles em PRs, pushes para `master` e manualmente.
+Os testes usam quatro partições e o relatório de cobertura fica nos artifacts.
+Não há deploy automático configurado.
+
+## Harness e regras
+
+- [Instruções dos agentes](AGENTS.md)
+- [Harness, skills e CI](docs/HARNESS.md)
+- [Regras do Codex](.codex/rules/elixir-safety.rules)
+- [Skills locais](.agents/skills/)
+
+Não adicione documentos reais de imóveis, planilhas pessoais ou segredos ao Git.

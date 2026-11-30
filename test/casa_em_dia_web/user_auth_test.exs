@@ -1,10 +1,11 @@
 defmodule CasaEmDiaWeb.UserAuthTest do
   use CasaEmDiaWeb.ConnCase, async: true
 
-  alias Phoenix.LiveView
+  import CasaEmDia.AccountsFixtures
+
   alias CasaEmDia.Accounts
   alias CasaEmDiaWeb.UserAuth
-  import CasaEmDia.AccountsFixtures
+  alias Phoenix.LiveView
 
   @remember_me_cookie "_casa_em_dia_web_user_remember_me"
 

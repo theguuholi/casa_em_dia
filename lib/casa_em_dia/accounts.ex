@@ -6,7 +6,7 @@ defmodule CasaEmDia.Accounts do
   import Ecto.Query, warn: false
   alias CasaEmDia.Repo
 
-  alias CasaEmDia.Accounts.{User, UserToken, UserNotifier}
+  alias CasaEmDia.Accounts.{User, UserNotifier, UserToken}
 
   ## Database getters
 

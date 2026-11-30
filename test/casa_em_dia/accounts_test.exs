@@ -1,9 +1,9 @@
 defmodule CasaEmDia.AccountsTest do
   use CasaEmDia.DataCase
 
-  alias CasaEmDia.Accounts
-
   import CasaEmDia.AccountsFixtures
+
+  alias CasaEmDia.Accounts
   alias CasaEmDia.Accounts.{User, UserToken}
 
   describe "get_user_by_email/1" do

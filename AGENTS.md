@@ -1,0 +1,36 @@
+# Casa em Dia agent instructions
+
+Casa em Dia is an Elixir 1.18 application built with Phoenix 1.7, LiveView, Ecto, Tailwind CSS 3, and PostgreSQL.
+
+## Project facts
+
+- Reuse the existing Finch HTTP client; Req is not installed.
+- Inspect `lib/casa_em_dia_web/router.ex` before placing routes; preserve existing pipelines and live sessions.
+- Authentication uses `current_user` through UserAuth, not `current_scope`.
+- Preserve the app.html.heex layout and CoreComponents.
+- There is no JavaScript test runner or hook registry yet; add them with the first custom hook and wire their tests into CI.
+- Run `mix precommit` before reporting Elixir/Phoenix work complete.
+- The precommit alias runs in MIX_ENV=test and requires PostgreSQL. See docs/HARNESS.md.
+
+## Skill routing
+
+Read every applicable skill before changing code. Tasks often require more than one skill.
+
+- Use `$elixir-development` for Elixir modules, OTP, concurrency, Mix commands, and general Elixir code review.
+- Use `$phoenix-development` for Phoenix routes, function components, HEEx, layouts, inputs, icons, Tailwind, and frontend assets.
+- Use `$phoenix-authentication` for authentication, authorization, protected routes, `live_session`, `current_user`, and scoped context APIs.
+- Use `$phoenix-liveview` for LiveViews, navigation, socket state, streams, events, LiveComponents, and forms.
+- Use `$phoenix-js-hooks` whenever adding or changing `phx-hook`, colocated hooks, `assets/js` hook code, client-owned DOM, or client/server events.
+- Use `$phoenix-liveview-testing` for LiveView tests, HEEx selectors, form interactions, navigation, stream assertions, and hook markup integration.
+- Use `$ecto-development` for schemas, migrations, queries, changesets, associations, ownership fields, seeds, and data-integrity tests.
+
+## Working agreement
+
+- Follow the user's requested scope and preserve unrelated changes.
+- Prefer existing project patterns and dependencies.
+- Add stable DOM IDs to interactive elements and test targets.
+- Run the narrowest relevant checks while iterating, then the project completion checks above.
+
+- Keep estimates, quotations, contracts and payments distinct.
+- Do not infer verified documents or completed work from uploaded files alone.
+- Never commit private property documents, personal spreadsheets or secrets.
