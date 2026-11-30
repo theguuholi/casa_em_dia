@@ -5,6 +5,7 @@ defmodule CasaEmDiaWeb.ProjectLive.FormTest do
   import CasaEmDia.GeographyFixtures
   import CasaEmDia.ProjectsFixtures
 
+  alias CasaEmDia.Accounts.Scope
   alias CasaEmDia.Projects
 
   setup %{conn: conn} do
@@ -62,7 +63,7 @@ defmodule CasaEmDiaWeb.ProjectLive.FormTest do
     })
 
     view |> form("#project-form", project: project_attributes()) |> render_submit()
-    [project] = Projects.list_projects(user)
+    [project] = Projects.list_projects(Scope.for_user(user))
     assert_redirect(view, ~p"/projects/#{project}")
     assert project.owner_id == user.id
     assert project.name == "Casa Peniel"
@@ -80,7 +81,7 @@ defmodule CasaEmDiaWeb.ProjectLive.FormTest do
     assert render_submit(view, "save", %{"project" => %{"name" => ""}}) =~ "can&#39;t be blank"
     mismatch = project_attributes(%{state_id: 31})
     assert render_submit(view, "save", %{"project" => mismatch}) =~ "selecione uma cidade"
-    assert Projects.list_projects(user) == []
+    assert Projects.list_projects(Scope.for_user(user)) == []
   end
 
   test "edits preload state/city and preserve original when submission fails", %{
@@ -95,14 +96,17 @@ defmodule CasaEmDiaWeb.ProjectLive.FormTest do
     assert render_submit(view, "save", %{"project" => %{"target_months" => "0"}}) =~
              "must be greater than"
 
-    assert Projects.get_project!(user, project.id).target_months == 12
+    assert Projects.get_project!(Scope.for_user(user), project.id).target_months ==
+             12
 
     view
     |> form("#project-form", project: %{name: "Updated project", target_months: 18})
     |> render_submit()
 
     assert_redirect(view, ~p"/projects/#{project}")
-    assert Projects.get_project!(user, project.id).name == "Updated project"
+
+    assert Projects.get_project!(Scope.for_user(user), project.id).name ==
+             "Updated project"
   end
 
   test "duplicate warning is private and never prevents saving", %{conn: conn, user: user} do
@@ -117,6 +121,6 @@ defmodule CasaEmDiaWeb.ProjectLive.FormTest do
     |> form("#project-form", project: project_attributes(%{name: "Another project"}))
     |> render_submit()
 
-    assert length(Projects.list_projects(user)) == 2
+    assert length(Projects.list_projects(Scope.for_user(user))) == 2
   end
 end

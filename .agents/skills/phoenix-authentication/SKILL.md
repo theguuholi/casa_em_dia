@@ -1,11 +1,11 @@
 ---
 name: phoenix-authentication
-description: Use when adding or changing Phoenix authentication, authorization, protected routes, live_session placement, current_user handling, or scoped context operations.
+description: Use when adding or changing Phoenix authentication, authorization, protected routes, live_session placement, current_scope handling, or scoped context operations.
 ---
 
 # Phoenix Authentication
 
-Enforce authentication and authorization at routing and context boundaries. Treat `current_user` as the caller's identity and access boundary, not as a display convenience.
+Enforce authentication and authorization at routing and context boundaries. Treat `current_scope` as the caller's identity and access boundary, not as a display convenience.
 
 ## Classify the route first
 
@@ -20,11 +20,13 @@ Inspect the existing router and authentication module before editing. Reuse exis
 
 When adding a route, state which pipeline, scope, and `live_session` it uses and why.
 
-## Use `current_user`
+## Use `Accounts.Scope` and `current_scope`
 
-- This Phoenix 1.7 application assigns `current_user` through UserAuth; it has no scope struct.
-- Inspect UserAuth and use `@current_user` in LiveViews and templates.
-- Pass `current_user` as the first argument to scoped context functions.
+- UserAuth constructs `Accounts.Scope.for_user/1` from authenticated session tokens in both the browser plug and LiveView mount. Anonymous sessions have a nil scope.
+- Use `current_scope.user` when an account operation needs the user. Do not maintain a parallel `current_user` assign.
+- Scope metadata is configured, but Phoenix 1.7 generators do not consume it: manually review ownership until a framework upgrade.
+- Inspect UserAuth and use `@current_scope.user` in LiveViews and templates.
+- Pass `current_scope` as the first argument to scoped context functions.
 - Scope list, get, create, update, and delete operations. Fetching by a bare resource ID before checking ownership can leak data.
 - Set ownership fields such as `user_id` from the trusted scope, never from submitted params.
 - Pass the scope to the root layout when it expects it.
@@ -33,11 +35,11 @@ For jobs or system operations without a socket scope, define an explicit trusted
 
 ## Diagnose scope failures
 
-If `current_user` is missing or the wrong user appears:
+If `current_scope` is missing or the wrong user appears:
 
 1. Confirm the route is inside the intended pipeline and existing `live_session`.
 2. Confirm the session uses the correct `on_mount` callback.
-3. Confirm the LiveView passes `current_user` to the layout and context.
+3. Confirm the LiveView passes `current_scope` to the layout and context.
 4. Confirm the query filters ownership or applies the intended role policy.
 
 ## Verification

@@ -15,10 +15,10 @@ defmodule CasaEmDiaWeb.ProjectLive.Form do
     project =
       case socket.assigns.live_action do
         :new -> %Project{}
-        :edit -> Projects.get_project!(socket.assigns.current_user, params["id"])
+        :edit -> Projects.get_project!(socket.assigns.current_scope, params["id"])
       end
 
-    changeset = Projects.change_project(socket.assigns.current_user, project)
+    changeset = Projects.change_project(socket.assigns.current_scope, project)
     title = if socket.assigns.live_action == :new, do: "Novo projeto", else: "Editar projeto"
 
     {:noreply,
@@ -42,7 +42,7 @@ defmodule CasaEmDiaWeb.ProjectLive.Form do
       end
 
     changeset =
-      Projects.change_project(socket.assigns.current_user, socket.assigns.project, attrs)
+      Projects.change_project(socket.assigns.current_scope, socket.assigns.project, attrs)
 
     {:noreply, update_form(socket, changeset, search, :validate)}
   end
@@ -51,10 +51,10 @@ defmodule CasaEmDiaWeb.ProjectLive.Form do
     result =
       case socket.assigns.live_action do
         :new ->
-          Projects.create_project(socket.assigns.current_user, attrs)
+          Projects.create_project(socket.assigns.current_scope, attrs)
 
         :edit ->
-          Projects.update_project(socket.assigns.current_user, socket.assigns.project, attrs)
+          Projects.update_project(socket.assigns.current_scope, socket.assigns.project, attrs)
       end
 
     case result do
@@ -76,7 +76,7 @@ defmodule CasaEmDiaWeb.ProjectLive.Form do
       form: to_form(changeset, action: action),
       city_search: search,
       cities: Geography.list_cities(state_id, search),
-      similar_projects: Projects.similar_projects(socket.assigns.current_user, changeset)
+      similar_projects: Projects.similar_projects(socket.assigns.current_scope, changeset)
     )
   end
 end

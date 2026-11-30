@@ -21,7 +21,7 @@ defmodule CasaEmDiaWeb.RouterTest do
     test "setup helper establishes a usable session", %{conn: conn, user: user} do
       conn = get(conn, ~p"/users/settings")
       assert html_response(conn, 200) =~ user.email
-      assert conn.assigns.current_user.id == user.id
+      assert conn.assigns.current_scope.user.id == user.id
     end
   end
 end

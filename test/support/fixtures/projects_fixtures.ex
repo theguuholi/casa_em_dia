@@ -1,5 +1,6 @@
 defmodule CasaEmDia.ProjectsFixtures do
   @moduledoc "Project fixtures that always declare an owning account and valid IBGE references."
+  alias CasaEmDia.Accounts.Scope
   alias CasaEmDia.GeographyFixtures
   alias CasaEmDia.Projects
 
@@ -19,7 +20,10 @@ defmodule CasaEmDia.ProjectsFixtures do
 
   def project_fixture(user, attrs \\ %{}) do
     GeographyFixtures.geography_fixture()
-    {:ok, project} = Projects.create_project(user, project_attributes(attrs))
-    Projects.get_project!(user, project.id)
+
+    {:ok, project} =
+      Projects.create_project(Scope.for_user(user), project_attributes(attrs))
+
+    Projects.get_project!(Scope.for_user(user), project.id)
   end
 end

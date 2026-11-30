@@ -5,6 +5,7 @@ defmodule CasaEmDia.ProjectsTest do
   import CasaEmDia.GeographyFixtures
   import CasaEmDia.ProjectsFixtures
 
+  alias CasaEmDia.Accounts.Scope
   alias CasaEmDia.Projects
   alias CasaEmDia.Projects.Project
 
@@ -17,18 +18,32 @@ defmodule CasaEmDia.ProjectsTest do
     user: user,
     other: other
   } do
-    {:ok, project} = Projects.create_project(user, project_attributes(%{owner_id: other.id}))
+    {:ok, project} =
+      Projects.create_project(
+        Scope.for_user(user),
+        project_attributes(%{owner_id: other.id})
+      )
+
     foreign = project_fixture(other)
     assert project.owner_id == user.id
 
     assert [%Project{id: id, city: %{state: %{abbreviation: "SP"}}}] =
-             Projects.list_projects(user)
+             Projects.list_projects(Scope.for_user(user))
 
     assert id == project.id
-    assert Projects.get_project!(user, id).state_id == 35
-    assert_raise Ecto.NoResultsError, fn -> Projects.get_project!(user, foreign.id) end
-    assert_raise Ecto.NoResultsError, fn -> Projects.get_project!(user, Ecto.UUID.generate()) end
-    assert_raise Ecto.NoResultsError, fn -> Projects.get_project!(user, "invalid") end
+    assert Projects.get_project!(Scope.for_user(user), id).state_id == 35
+
+    assert_raise Ecto.NoResultsError, fn ->
+      Projects.get_project!(Scope.for_user(user), foreign.id)
+    end
+
+    assert_raise Ecto.NoResultsError, fn ->
+      Projects.get_project!(Scope.for_user(user), Ecto.UUID.generate())
+    end
+
+    assert_raise Ecto.NoResultsError, fn ->
+      Projects.get_project!(Scope.for_user(user), "invalid")
+    end
   end
 
   test "updates values, does not transfer ownership, and deletes within scope", %{
@@ -46,14 +61,19 @@ defmodule CasaEmDia.ProjectsTest do
       owner_id: other.id
     }
 
-    assert {:ok, updated} = Projects.update_project(user, project, attrs)
+    assert {:ok, updated} =
+             Projects.update_project(Scope.for_user(user), project, attrs)
+
     assert updated.name == "Reforma"
     assert updated.owner_id == user.id
     assert updated.construction_standard == :high
     assert updated.financing_approved == false
-    assert Projects.get_project!(user, project.id).city.state_id == 31
-    assert {:ok, _} = Projects.delete_project(user, updated)
-    assert [] = Projects.list_projects(user)
+
+    assert Projects.get_project!(Scope.for_user(user), project.id).city.state_id ==
+             31
+
+    assert {:ok, _} = Projects.delete_project(Scope.for_user(user), updated)
+    assert [] = Projects.list_projects(Scope.for_user(user))
   end
 
   test "all persisted operations reject another account even with a forged struct", %{
@@ -62,23 +82,39 @@ defmodule CasaEmDia.ProjectsTest do
   } do
     project = project_fixture(other)
     forged = %{project | owner_id: user.id}
-    assert_raise Ecto.NoResultsError, fn -> Projects.change_project(user, forged) end
 
     assert_raise Ecto.NoResultsError, fn ->
-      Projects.update_project(user, forged, %{name: "stolen"})
+      Projects.change_project(Scope.for_user(user), forged)
     end
 
-    assert_raise Ecto.NoResultsError, fn -> Projects.delete_project(user, forged) end
-    assert Projects.get_project!(other, project.id).name == project.name
+    assert_raise Ecto.NoResultsError, fn ->
+      Projects.update_project(Scope.for_user(user), forged, %{name: "stolen"})
+    end
+
+    assert_raise Ecto.NoResultsError, fn ->
+      Projects.delete_project(Scope.for_user(user), forged)
+    end
+
+    assert Projects.get_project!(Scope.for_user(other), project.id).name ==
+             project.name
   end
 
   test "invalid submissions leave stored data unchanged", %{user: user} do
-    assert {:error, changeset} = Projects.create_project(user, %{})
+    assert {:error, changeset} =
+             Projects.create_project(Scope.for_user(user), %{})
+
     assert "can't be blank" in errors_on(changeset).name
     project = project_fixture(user)
-    assert {:error, _} = Projects.update_project(user, project, %{target_months: 0})
-    assert Projects.get_project!(user, project.id).target_months == 12
-    assert Projects.change_project(user, project).valid?
+
+    assert {:error, _} =
+             Projects.update_project(Scope.for_user(user), project, %{
+               target_months: 0
+             })
+
+    assert Projects.get_project!(Scope.for_user(user), project.id).target_months ==
+             12
+
+    assert Projects.change_project(Scope.for_user(user), project).valid?
   end
 
   test "duplicates are advisory, normalized, city-specific and private", %{
@@ -88,35 +124,54 @@ defmodule CasaEmDia.ProjectsTest do
     existing = project_fixture(user)
     project_fixture(other)
     attrs = project_attributes(%{address: "  RUA   DAS FLORES, 100, CASA 2  "})
-    changeset = Projects.change_project(user, %Project{}, attrs)
-    assert [%Project{id: id}] = Projects.similar_projects(user, changeset)
+
+    changeset =
+      Projects.change_project(Scope.for_user(user), %Project{}, attrs)
+
+    assert [%Project{id: id}] =
+             Projects.similar_projects(Scope.for_user(user), changeset)
+
     assert id == existing.id
-    assert {:ok, _} = Projects.create_project(user, attrs)
-    assert [] = Projects.similar_projects(user, Projects.change_project(user, %Project{}))
+    assert {:ok, _} = Projects.create_project(Scope.for_user(user), attrs)
 
     assert [] =
              Projects.similar_projects(
-               user,
+               Scope.for_user(user),
+               Projects.change_project(Scope.for_user(user), %Project{})
+             )
+
+    assert [] =
+             Projects.similar_projects(
+               Scope.for_user(user),
                Ecto.Changeset.change(%Project{city_ibge_code: 3_533_403, address_key: ""})
              )
 
     other_city =
       Projects.change_project(
-        user,
+        Scope.for_user(user),
         %Project{},
         Map.merge(attrs, %{state_id: 31, city_ibge_code: 3_106_200})
       )
 
-    assert [] = Projects.similar_projects(user, other_city)
+    assert [] = Projects.similar_projects(Scope.for_user(user), other_city)
 
     foreign_only =
-      Projects.change_project(other, %Project{}, project_attributes(%{address: "Only mine"}))
+      Projects.change_project(
+        Scope.for_user(other),
+        %Project{},
+        project_attributes(%{address: "Only mine"})
+      )
 
-    assert [] = Projects.similar_projects(other, foreign_only)
+    assert [] = Projects.similar_projects(Scope.for_user(other), foreign_only)
   end
 
   test "duplicate hints exclude the project being edited", %{user: user} do
     project = project_fixture(user)
-    assert [] = Projects.similar_projects(user, Projects.change_project(user, project))
+
+    assert [] =
+             Projects.similar_projects(
+               Scope.for_user(user),
+               Projects.change_project(Scope.for_user(user), project)
+             )
   end
 end

@@ -5,6 +5,7 @@ defmodule CasaEmDia.Projects.ProjectTest do
   import CasaEmDia.GeographyFixtures
   import CasaEmDia.ProjectsFixtures
 
+  alias CasaEmDia.Accounts.Scope
   alias CasaEmDia.Accounts.User
   alias CasaEmDia.Geography.City
   alias CasaEmDia.Projects
@@ -95,7 +96,9 @@ defmodule CasaEmDia.Projects.ProjectTest do
 
     for standard <- [:low, :normal, :high] do
       project = project_fixture(user, %{construction_standard: standard})
-      assert Projects.get_project!(user, project.id).construction_standard == standard
+
+      assert Projects.get_project!(Scope.for_user(user), project.id).construction_standard ==
+               standard
 
       assert %{rows: [[value]]} =
                Repo.query!("SELECT construction_standard FROM projects WHERE id = $1", [

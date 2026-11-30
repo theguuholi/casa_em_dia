@@ -11,6 +11,20 @@ config :casa_em_dia,
   ecto_repos: [CasaEmDia.Repo],
   generators: [timestamp_type: :utc_datetime, binary_id: true]
 
+# Scope metadata follows Phoenix 1.8; Phoenix 1.7 generators still require manual scoping.
+config :casa_em_dia, :scopes,
+  user: [
+    default: true,
+    module: CasaEmDia.Accounts.Scope,
+    assign_key: :current_scope,
+    access_path: [:user, :id],
+    schema_key: :owner_id,
+    schema_type: :binary_id,
+    schema_table: :users,
+    test_data_fixture: CasaEmDia.AccountsFixtures,
+    test_setup_helper: :register_and_log_in_user
+  ]
+
 # Configures the endpoint
 config :casa_em_dia, CasaEmDiaWeb.Endpoint,
   url: [host: "localhost"],

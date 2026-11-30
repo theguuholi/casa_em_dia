@@ -5,7 +5,7 @@ defmodule CasaEmDiaWeb.UserSettingsLive do
 
   def mount(%{"token" => token}, _session, socket) do
     socket =
-      case Accounts.update_user_email(socket.assigns.current_user, token) do
+      case Accounts.update_user_email(socket.assigns.current_scope.user, token) do
         :ok ->
           put_flash(socket, :info, "Email changed successfully.")
 
@@ -17,7 +17,7 @@ defmodule CasaEmDiaWeb.UserSettingsLive do
   end
 
   def mount(_params, _session, socket) do
-    user = socket.assigns.current_user
+    user = socket.assigns.current_scope.user
     email_changeset = Accounts.change_user_email(user)
     password_changeset = Accounts.change_user_password(user)
 
@@ -38,7 +38,7 @@ defmodule CasaEmDiaWeb.UserSettingsLive do
     %{"current_password" => password, "user" => user_params} = params
 
     email_form =
-      socket.assigns.current_user
+      socket.assigns.current_scope.user
       |> Accounts.change_user_email(user_params)
       |> Map.put(:action, :validate)
       |> to_form()
@@ -48,7 +48,7 @@ defmodule CasaEmDiaWeb.UserSettingsLive do
 
   def handle_event("update_email", params, socket) do
     %{"current_password" => password, "user" => user_params} = params
-    user = socket.assigns.current_user
+    user = socket.assigns.current_scope.user
 
     case Accounts.apply_user_email(user, password, user_params) do
       {:ok, applied_user} ->
@@ -70,7 +70,7 @@ defmodule CasaEmDiaWeb.UserSettingsLive do
     %{"current_password" => password, "user" => user_params} = params
 
     password_form =
-      socket.assigns.current_user
+      socket.assigns.current_scope.user
       |> Accounts.change_user_password(user_params)
       |> Map.put(:action, :validate)
       |> to_form()
@@ -80,7 +80,7 @@ defmodule CasaEmDiaWeb.UserSettingsLive do
 
   def handle_event("update_password", params, socket) do
     %{"current_password" => password, "user" => user_params} = params
-    user = socket.assigns.current_user
+    user = socket.assigns.current_scope.user
 
     case Accounts.update_user_password(user, password, user_params) do
       {:ok, user} ->

@@ -45,7 +45,7 @@ field :construction_standard, Ecto.Enum, values: [:low, :normal, :high]
 ## Context and ownership
 
 - Keep persistence and business validation in context functions rather than templates or controllers.
-- For user-scoped resources, accept `current_user` first and apply it to list, get, create, update, and delete operations.
+- For user-scoped resources, accept `current_scope` (`Accounts.Scope`) first and apply it to list, get, create, update, and delete operations.
 - Query ownership before returning the record. Avoid fetching globally by ID and checking ownership afterward when that reveals existence or risks a missed check.
 - Derive foreign ownership fields from the trusted scope, never submitted params.
 - Give system/admin bypasses separate explicit APIs with tests; do not silently disable scope filters.

@@ -6,13 +6,13 @@ defmodule CasaEmDia.Projects do
   """
   import Ecto.Query
 
-  alias CasaEmDia.Accounts.User
+  alias CasaEmDia.Accounts.Scope
   alias CasaEmDia.Projects.Project
   alias CasaEmDia.Repo
 
   @doc "Lists only the account's projects, newest first, with their city and state."
-  @spec list_projects(User.t()) :: [Project.t()]
-  def list_projects(%User{id: owner_id}) do
+  @spec list_projects(Scope.t()) :: [Project.t()]
+  def list_projects(%Scope{user: %{id: owner_id}}) do
     Repo.all(
       from p in Project,
         where: p.owner_id == ^owner_id,
@@ -22,8 +22,8 @@ defmodule CasaEmDia.Projects do
   end
 
   @doc "Fetches an owned project. Missing, foreign and malformed IDs raise Ecto.NoResultsError."
-  @spec get_project!(User.t(), String.t()) :: Project.t()
-  def get_project!(%User{id: owner_id}, id) do
+  @spec get_project!(Scope.t(), String.t()) :: Project.t()
+  def get_project!(%Scope{user: %{id: owner_id}}, id) do
     case Ecto.UUID.cast(id) do
       {:ok, uuid} ->
         project =
@@ -41,36 +41,38 @@ defmodule CasaEmDia.Projects do
   end
 
   @doc "Creates a project owned by the current account; ignores any submitted owner ID."
-  @spec create_project(User.t(), map()) :: {:ok, Project.t()} | {:error, Ecto.Changeset.t()}
-  def create_project(%User{id: owner_id}, attrs) do
+  @spec create_project(Scope.t(), map()) :: {:ok, Project.t()} | {:error, Ecto.Changeset.t()}
+  def create_project(%Scope{user: %{id: owner_id}}, attrs) do
     %Project{owner_id: owner_id} |> Project.changeset(attrs) |> Repo.insert()
   end
 
   @doc "Updates an owned project after reloading it within the account's scope. Foreign IDs raise Ecto.NoResultsError."
-  @spec update_project(User.t(), Project.t(), map()) ::
+  @spec update_project(Scope.t(), Project.t(), map()) ::
           {:ok, Project.t()} | {:error, Ecto.Changeset.t()}
-  def update_project(user, %Project{id: id}, attrs) do
-    user |> get_project!(id) |> Project.changeset(attrs) |> Repo.update()
+  def update_project(%Scope{} = scope, %Project{id: id}, attrs) do
+    scope |> get_project!(id) |> Project.changeset(attrs) |> Repo.update()
   end
 
   @doc "Deletes an owned project after checking ownership in the database."
-  @spec delete_project(User.t(), Project.t()) :: {:ok, Project.t()} | {:error, Ecto.Changeset.t()}
-  def delete_project(user, %Project{id: id}), do: user |> get_project!(id) |> Repo.delete()
+  @spec delete_project(Scope.t(), Project.t()) ::
+          {:ok, Project.t()} | {:error, Ecto.Changeset.t()}
+  def delete_project(%Scope{} = scope, %Project{id: id}),
+    do: scope |> get_project!(id) |> Repo.delete()
 
   @doc "Builds a form changeset for a new or owned project. Persisted records are reloaded to prevent forged ownership."
-  @spec change_project(User.t(), Project.t()) :: Ecto.Changeset.t()
-  @spec change_project(User.t(), Project.t(), map()) :: Ecto.Changeset.t()
-  def change_project(user, project, attrs \\ %{})
+  @spec change_project(Scope.t(), Project.t()) :: Ecto.Changeset.t()
+  @spec change_project(Scope.t(), Project.t(), map()) :: Ecto.Changeset.t()
+  def change_project(scope, project, attrs \\ %{})
 
-  def change_project(%User{id: owner_id}, %Project{id: nil}, attrs),
+  def change_project(%Scope{user: %{id: owner_id}}, %Project{id: nil}, attrs),
     do: Project.changeset(%Project{owner_id: owner_id}, attrs)
 
-  def change_project(user, %Project{id: id}, attrs),
-    do: user |> get_project!(id) |> Project.changeset(attrs)
+  def change_project(%Scope{} = scope, %Project{id: id}, attrs),
+    do: scope |> get_project!(id) |> Project.changeset(attrs)
 
   @doc "Finds up to three other owned projects with the same municipality and normalized address. Incomplete forms return no suggestions."
-  @spec similar_projects(User.t(), Ecto.Changeset.t()) :: [Project.t()]
-  def similar_projects(%User{id: owner_id}, changeset) do
+  @spec similar_projects(Scope.t(), Ecto.Changeset.t()) :: [Project.t()]
+  def similar_projects(%Scope{user: %{id: owner_id}}, changeset) do
     city_id = Ecto.Changeset.get_field(changeset, :city_ibge_code)
     address_key = Ecto.Changeset.get_field(changeset, :address_key)
     excluded_id = changeset.data.id || "00000000-0000-0000-0000-000000000000"

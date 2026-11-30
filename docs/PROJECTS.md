@@ -1,7 +1,16 @@
 # Cadastro de projetos
 
 Cada usuário pode criar, consultar, editar e excluir seus projetos em `/projects`.
-O proprietário vem da sessão autenticada, nunca do formulário. Consultas e alterações
+O proprietário vem de `current_scope.user`, nunca do formulário.
+`Accounts.Scope.for_user/1` é construído pelo plug `fetch_current_scope_for_user`
+e pelo hook `mount_current_scope`, a partir do token autenticado. Os contextos
+recebem `%Accounts.Scope{}` como primeiro argumento e filtram `owner_id`.
+Sessões anônimas têm scope nil. O usuário continua sendo o dono do projeto;
+Scope é contexto de acesso em memória, não uma tabela.
+
+O padrão segue [a documentação de scopes do Phoenix](https://phoenix.hexdocs.pm/scopes.html).
+O projeto mantém Phoenix 1.7: a configuração `:scopes` descreve o contrato para
+os geradores 1.8, mas os geradores atuais ainda precisam de revisão manual. Consultas e alterações
 são limitadas ao proprietário, inclusive quando um ID é enviado manualmente.
 
 ## Dados

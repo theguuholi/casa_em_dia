@@ -5,7 +5,7 @@ defmodule CasaEmDiaWeb.ProjectLive.Index do
 
   @impl true
   def mount(_params, _session, socket) do
-    projects = Projects.list_projects(socket.assigns.current_user)
+    projects = Projects.list_projects(socket.assigns.current_scope)
 
     {:ok,
      socket
@@ -15,9 +15,9 @@ defmodule CasaEmDiaWeb.ProjectLive.Index do
 
   @impl true
   def handle_event("delete", %{"id" => id}, socket) do
-    project = Projects.get_project!(socket.assigns.current_user, id)
-    {:ok, _project} = Projects.delete_project(socket.assigns.current_user, project)
-    empty? = Projects.list_projects(socket.assigns.current_user) == []
+    project = Projects.get_project!(socket.assigns.current_scope, id)
+    {:ok, _project} = Projects.delete_project(socket.assigns.current_scope, project)
+    empty? = Projects.list_projects(socket.assigns.current_scope) == []
 
     {:noreply,
      socket

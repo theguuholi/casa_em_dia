@@ -4,6 +4,7 @@ defmodule CasaEmDiaWeb.ProjectLive.IndexTest do
   import CasaEmDia.AccountsFixtures
   import CasaEmDia.ProjectsFixtures
 
+  alias CasaEmDia.Accounts.Scope
   alias CasaEmDia.Projects
 
   test "anonymous users cannot enter any project page", %{conn: conn} do
@@ -40,7 +41,7 @@ defmodule CasaEmDiaWeb.ProjectLive.IndexTest do
     refute has_element?(view, "#projects-empty")
     view |> element("#projects-#{second.id} button", "Excluir") |> render_click()
     assert has_element?(view, "#projects-empty")
-    assert Projects.list_projects(user) == []
+    assert Projects.list_projects(Scope.for_user(user)) == []
   end
 
   test "new accounts see a useful empty state", %{conn: conn} do

@@ -8,7 +8,7 @@ defmodule CasaEmDiaWeb.ProjectLive.Show do
 
   @impl true
   def handle_params(%{"id" => id}, _url, socket) do
-    project = Projects.get_project!(socket.assigns.current_user, id)
+    project = Projects.get_project!(socket.assigns.current_scope, id)
 
     standard =
       Map.fetch!(%{low: "Baixo", normal: "Normal", high: "Alto"}, project.construction_standard)
