@@ -12,9 +12,8 @@ Será usado um **novo banco PostgreSQL**; não reutilize a DATABASE_URL antiga.
    - `PHX_HOST`: domínio principal já cadastrado, sem `https://` ou caminho.
      Preserve o valor atual se ele for o domínio desejado.
    - `POOL_SIZE`: número de conexões permitido pelo novo provedor (padrão 10).
-   - Se o provedor exigir TLS, use os parâmetros de conexão suportados pelo
-     Postgrex e verifique o certificado conforme a documentação do provedor.
-     Confirme essa configuração antes do primeiro deploy.
+   - Produção usa `ssl: true`, com validação de certificado pelo Postgrex.
+     Para o banco free do Gigalixir, configure `POOL_SIZE=2`.
    - Remova qualquer override antigo de `MIX_ENV` que não seja `prod`.
 
    O Procfile ativa `PHX_SERVER` ao iniciar o servidor. Não é necessário SSH
@@ -106,3 +105,39 @@ antigas de Brevo/Stripe/etc. não configuram esses serviços automaticamente nes
 Referências: [releases](https://docs.gigalixir.com/modify-app/releases),
 [migrations no startup](https://docs.gigalixir.com/database),
 [action oficial](https://github.com/gigalixir/gigalixir-action).
+
+## Banco recriado e migrations pelo terminal
+
+Ao excluir e recriar um banco, o Gigalixir só preenche `DATABASE_URL` se ela ainda
+não existir. Copie a URL do banco novo para a configuração do app; confira o nome
+do banco, não apenas o host. Uma URL antiga continua inválida mesmo com SSL.
+Para releases anteriores à configuração SSL, acrescente `?ssl=true` à URL
+(ou `&ssl=true` se já houver parâmetros). Nunca publique essa URL em logs ou Git.
+
+O comando `gigalixir ps:migrate` depende de SSH e de uma réplica funcionando.
+Se a migration de startup falhar, corrija a conexão e reinicie o app: o Procfile
+já executa as migrations pendentes automaticamente, tanto após deploy pela
+pipeline quanto após um restart. Não execute `ecto.drop` para corrigir conexão.
+
+Para o banco **local de desenvolvimento**:
+
+```sh
+mix ecto.create
+mix ecto.migrate
+```
+
+Para executar do seu computador contra o banco **de produção**, com a nova
+`DATABASE_URL` fornecida de forma segura no ambiente e `SECRET_KEY_BASE`
+configurada no ambiente (runtime de produção exige ambas):
+
+```sh
+MIX_ENV=prod mix ecto.migrate
+```
+
+Confirme o destino antes desse comando e mantenha o app parado se o banco free
+já estiver usando as duas conexões. O comando local de produção usa o mesmo SSL
+da release. Desenvolvimento e testes continuam usando o PostgreSQL local sem
+exigir TLS. Não use `gigalixir run mix ecto.migrate` como substituto neste projeto:
+a imagem de produção usa release, não o ambiente Mix de desenvolvimento.
+
+Referência: [configuração e limites do banco free](https://docs.gigalixir.com/database/free-tier).
