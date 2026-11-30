@@ -8,7 +8,9 @@ defmodule CasaEmDia.Lands.Analysis do
   def calculate(land) do
     rate = land.containment_rate || reference_rate(land.slope_percent)
     containment = multiply_percent(land.construction_base_estimate, rate)
-    total = total([land.asking_price, containment, land.infrastructure_estimate])
+    infrastructure = infrastructure_cost(land)
+    total = total([land.asking_price, containment, infrastructure])
+    difference = difference(land.market_reference_price, total)
     negative = Enum.count(land.checks, &(&1.answer == :no))
     pending = Enum.count(land.checks, &(&1.answer == :pending))
 
@@ -18,7 +20,10 @@ defmodule CasaEmDia.Lands.Analysis do
       rate_source: if(land.containment_rate, do: :informed, else: :reference),
       containment: containment,
       total: total,
-      difference: difference(land.market_reference_price, total),
+      difference: difference,
+      infrastructure: infrastructure,
+      solar: solar_alert(land.solar_orientation),
+      verdict: verdict(land, negative, pending, difference),
       negative: negative,
       pending: pending,
       slope: slope_label(land.slope_percent),
@@ -41,13 +46,57 @@ defmodule CasaEmDia.Lands.Analysis do
 
   defp slope_label(slope) do
     cond do
-      D.compare(slope, 5) == :lt -> "Faixa abaixo de 5%"
-      D.compare(slope, 15) == :lt -> "Faixa de 5% a menos de 15%"
-      D.compare(slope, 30) == :lt -> "Faixa de 15% a menos de 30%"
-      true -> "A partir de 30% — sem estimativa automática"
+      D.compare(slope, 5) == :lt -> "Baixo"
+      D.compare(slope, 15) == :lt -> "Médio — contenção simples"
+      D.compare(slope, 30) == :lt -> "Alto — exige contenção robusta"
+      true -> "Fora do limite do modelo — declividade a partir de 30%"
     end
   end
 
+  defp infrastructure_cost(%{water_availability: :available, sewage_availability: :available}),
+    do: D.new(0)
+
+  defp infrastructure_cost(land) do
+    if land.water_availability == :unavailable or land.sewage_availability == :unavailable,
+      do: land.infrastructure_estimate,
+      else: nil
+  end
+
+  defp solar_alert(:west),
+    do: "Risco alto — fachada oeste exige proteção solar (brise/vidro especial)"
+
+  defp solar_alert(:north), do: "Favorável — boa captação solar de inverno"
+  defp solar_alert(:unknown), do: "Aguardando informação"
+  defp solar_alert(_orientation), do: "Neutro"
+
+  defp verdict(land, negative, pending, difference) do
+    cond do
+      land.slope_percent && D.compare(land.slope_percent, 30) != :lt ->
+        "Terreno inviável — declividade a partir de 30% (regra da planilha)"
+
+      land.individual_registration == :no ->
+        "Terreno com risco investigável — sem matrícula individualizada"
+
+      negative > 0 ->
+        "Terreno com risco investigável — pendência no checklist jurídico"
+
+      difference && D.negative?(difference) ->
+        "Terreno com risco investigável — custo de implantação supera o valor de mercado"
+
+      incomplete?(land, pending, difference) ->
+        "Diagnóstico incompleto — preencha as informações pendentes"
+
+      true ->
+        "Terreno seguro — classificação da planilha"
+    end
+  end
+
+  defp incomplete?(land, pending, difference) do
+    pending > 0 or length(land.checks) != 6 or land.individual_registration == :unknown or
+      is_nil(land.slope_percent) or land.solar_orientation == :unknown or is_nil(difference)
+  end
+
+  defp multiply_percent(_base, %D{coef: 0}), do: D.new(0)
   defp multiply_percent(nil, _), do: nil
   defp multiply_percent(_, nil), do: nil
 

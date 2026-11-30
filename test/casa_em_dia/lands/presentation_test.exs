@@ -30,12 +30,14 @@ defmodule CasaEmDia.Lands.PresentationTest do
   end
 
   test "identifies supplied and assumed percentages in displayed results" do
-    assert {"Percentual informado (%)", "7"} in Presentation.analysis_rows(%ProjectLand{
-             checks: [],
-             containment_rate: Decimal.new(7)
-           })
+    assert {"Origem do percentual", "Percentual informado"} in Presentation.analysis_rows(
+             %ProjectLand{
+               checks: [],
+               containment_rate: Decimal.new(7)
+             }
+           )
 
-    assert {"Hipótese pela declividade (%)", "Aguardando informação"} in Presentation.analysis_rows(
+    assert {"Origem do percentual", "Hipótese pela declividade"} in Presentation.analysis_rows(
              %ProjectLand{checks: []}
            )
   end

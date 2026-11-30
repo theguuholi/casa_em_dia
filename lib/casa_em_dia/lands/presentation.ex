@@ -93,13 +93,15 @@ defmodule CasaEmDia.Lands.Presentation do
       {"Desconto sobre referência (%)", number(result.discount)},
       {"Respostas negativas", to_string(result.negative)},
       {"Verificações pendentes", to_string(result.pending)},
-      {"Declividade", result.slope},
-      {"#{source} (%)", number(result.rate)},
-      {"Contenção estimada", money(result.containment)},
-      {"Implantação estimada", money(result.total)},
+      {"Alerta de declividade", result.slope},
+      {"Percentual de contenção/terraplenagem (%)", number(result.rate)},
+      {"Origem do percentual", source},
+      {"Custo estimado de contenção/terraplenagem", money(result.containment)},
+      {"Água/esgoto considerado no cálculo", money(result.infrastructure)},
+      {"Custo total de implantação estimado", money(result.total)},
       {"Diferença para referência", money(result.difference)},
-      {"Orientação solar",
-       "#{label(:solar_orientation, land.solar_orientation)} — avaliar com o profissional conforme a implantação."},
+      {"Alerta de orientação solar", result.solar},
+      {"Veredito final", result.verdict},
       {"Resumo documental", result.summary}
     ]
   end

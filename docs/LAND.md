@@ -15,8 +15,11 @@ escrita. As rotas ficam na sessão autenticada existente.
 5. Confira a análise e clique em **Salvar terreno**. Alterar um campo atualiza a
    prévia, mas não grava. **Editar terreno** permite continuar depois.
 
-Água e esgoto são informados separadamente. A presença de rede não transforma
-automaticamente o custo adicional em zero. O custo zero precisa ser informado.
+Água e esgoto são informados separadamente. Quando as duas redes estão disponíveis,
+a solução adicional entra como zero no cálculo. Se uma rede estiver indisponível, entra a estimativa informada. Se a
+disponibilidade for desconhecida e nenhuma rede estiver marcada como indisponível,
+o custo permanece pendente. Um valor informado é preservado ao alternar as redes,
+mas só entra no total quando alguma rede estiver indisponível.
 As verificações começam pendentes e aceitam sim, não e não se aplica. Cada alteração
 de resposta ou observação registra o usuário responsável e o horário UTC.
 Não há upload de arquivos neste fluxo; a gestão de documentos é uma feature separada.
@@ -31,15 +34,15 @@ não são aceitos do cliente nem armazenados como se fossem entradas.
 | --- | --- |
 | Desconto sobre referência | `(referência − preço anunciado) / referência × 100`, uma casa decimal |
 | Contenção estimada | `base estimada da obra × percentual / 100` |
-| Implantação estimada | `preço anunciado + contenção + infraestrutura adicional` |
+| Implantação estimada | `preço anunciado + contenção + solução de água/esgoto quando faltar rede` |
 | Diferença para referência | `referência − implantação estimada` |
 | Respostas negativas | Quantidade de “Não” nas seis verificações |
 | Pendências | Quantidade de “Pendente” nas seis verificações |
 
 Referência zero não permite calcular desconto. Se faltar um componente, o resultado
-que depende dele fica **Aguardando informação**, inclusive quando o percentual de
-contenção é zero e a base da obra ainda não foi informada. Taxas de fechamento e
-outros custos não cadastrados não integram a implantação exibida.
+que depende dele fica **Aguardando informação**, exceto quando o percentual de
+contenção é zero: nesse caso a contenção calculada é zero mesmo sem base informada.
+Taxas de fechamento e outros custos não cadastrados não integram a implantação exibida.
 
 O percentual informado pelo usuário prevalece. Na sua ausência, a v1 oferece estas
 **hipóteses ilustrativas**, identificadas na interface:
@@ -51,10 +54,30 @@ O percentual informado pelo usuário prevalece. Na sua ausência, a v1 oferece e
 | De 15% a menos de 30% | 15% |
 | 30% ou mais, ou desconhecida | Sem estimativa automática |
 
-Essas faixas não constituem regra legal nem dimensionamento técnico. Orientação
-solar é registrada para avaliação conforme a implantação; não determina sozinha
-um alerta favorável ou desfavorável. O resumo documental mostra pendências e
-respostas negativas, sem emitir “Terreno seguro” ou aprovação oficial.
+Essas faixas não constituem regra legal nem dimensionamento técnico. O alerta de
+declividade é Baixo abaixo de 5%, Médio de 5% a menos de 15%, Alto de 15% a menos
+de 30% e Fora do limite do modelo a partir de 30%.
+
+A orientação solar segue a heurística do modelo: Oeste = risco alto, Norte =
+favorável, demais orientações conhecidas = neutro. Orientação desconhecida fica
+pendente. Esses alertas dependem da implantação e do clima local.
+
+O veredito segue esta precedência:
+
+1. Declividade a partir de 30%: terreno inviável pela regra da planilha, inclusive
+   quando um percentual manual permite estimar o custo. Isso não afirma ilegalidade.
+2. Sem matrícula individualizada: risco investigável.
+3. Alguma resposta “Não” no checklist: risco investigável.
+4. Implantação superior à referência de mercado: risco investigável.
+5. Informações necessárias ou verificações pendentes: diagnóstico incompleto.
+6. Sem os fatores anteriores: “Terreno seguro — classificação da planilha”.
+
+A classificação não é certificação técnica ou jurídica. A interface informa que
+esse diagnóstico se aplica à construção em terreno próprio. Diferentemente de uma
+célula vazia tratada como zero, o app mantém resultados pendentes quando faltam
+entradas necessárias. Em declividade a partir de 30%, o custo de contenção fica
+sem estimativa automática, em vez de assumir zero por inviabilidade do modelo.
+A base da obra é informada manualmente até a integração com o orçamento do projeto.
 
 ## Persistência
 
@@ -84,9 +107,11 @@ mix phx.server
 Não inicie outro servidor se a porta 4000 já estiver ocupada.
 
 - Crie uma ficha com área 300, preço 300000, referência 320000, declividade 2,
-  base da obra 500000 e infraestrutura 0. A análise deve mostrar desconto 6,3%,
+  base da obra 500000, ambas as redes disponíveis e infraestrutura 0. A análise deve mostrar desconto 6,3%,
   contenção R$ 0,00, implantação R$ 300.000,00 e diferença R$ 20.000,00.
-- Apague o custo de infraestrutura: a implantação deve aguardar informação.
+- Com as duas redes disponíveis, apague o custo de infraestrutura: o cálculo mantém
+  zero para essa parcela. Marque uma rede indisponível: sem custo informado, a
+  implantação deve aguardar informação.
 - Informe declividade 15: o percentual de referência passa a 15%. Informe um
   percentual manual de 7: a análise deve identificar o percentual informado.
 - Marque uma verificação “Não”, salve e confira resposta, observação, data e resumo.

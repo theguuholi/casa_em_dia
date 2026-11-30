@@ -72,12 +72,18 @@
       </ul>
     </section>
     <section id="land-analysis" aria-labelledby="land-analysis-title">
-      <h2 id="land-analysis-title" class="text-lg font-semibold">Análise estimada</h2>
+      <h2 id="land-analysis-title" class="text-lg font-semibold">Diagnóstico calculado</h2>
       <.list>
         <:item :for={{label, value} <- @analysis_rows} title={label}>{value}</:item>
       </.list>
       <p class="mt-4 text-sm text-zinc-600">
-        Implantação = preço anunciado + contenção + infraestrutura adicional. Não inclui taxas ou outros custos. Sem percentual informado, as hipóteses são 0%, 5% e 15% para declividades abaixo de 5%, de 5% a menos de 15% e de 15% a menos de 30%, respectivamente. Não são regras técnicas ou legais. Valores ausentes permanecem desconhecidos. Análise {@land.analysis_version}.
+        Implantação = preço anunciado + contenção + solução de água/esgoto quando faltar rede. Não inclui taxas ou outros custos. Sem percentual informado, as hipóteses são 0%, 5% e 15% para declividades abaixo de 5%, de 5% a menos de 15% e de 15% a menos de 30%, respectivamente. Não são regras técnicas ou legais. Valores ausentes permanecem desconhecidos. Análise {@land.analysis_version}.
+      </p>
+      <p class="mt-4 text-sm text-zinc-600">
+        Os alertas e o veredito seguem as hipóteses da planilha. “Terreno seguro” não é certificação técnica ou jurídica. A orientação solar depende da implantação e do clima local; 30% não determina ilegalidade automaticamente.
+      </p>
+      <p id="land-applicability" class="mt-4 text-sm text-zinc-600">
+        Este diagnóstico se aplica à construção em terreno próprio.
       </p>
     </section>
   </div>

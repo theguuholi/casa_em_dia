@@ -114,13 +114,13 @@
       </p>
       <.input
         field={@form[:infrastructure_estimate]}
-        label="Infraestrutura adicional estimada: água/esgoto (R$)"
+        label="Solução estimada de água/esgoto, se faltar rede (R$)"
         type="number"
         min="0"
         step="0.0001"
       />
       <p class="text-sm text-zinc-600">
-        Deixe em branco se não souber o custo. Informe zero somente quando essa for sua estimativa, inclusive para infraestrutura já disponível.
+        Se água e esgoto estão disponíveis, o cálculo considera zero. Se faltar alguma rede, informe a estimativa da solução. Deixe em branco se ainda não souber o custo.
       </p>
     </fieldset>
     <fieldset class="space-y-6 border-t border-slate-200 pt-6">
@@ -155,7 +155,7 @@
       class="border-t border-slate-200 pt-6"
       aria-live="polite"
     >
-      <h2 id="land-analysis-title" class="font-semibold">Análise estimada</h2>
+      <h2 id="land-analysis-title" class="font-semibold">Diagnóstico calculado</h2>
       <p :if={@analysis_rows == []} id="analysis-pending" class="mt-3 text-sm">
         Preencha a área e corrija os campos inválidos para visualizar a análise.
       </p>
@@ -163,7 +163,13 @@
         <:item :for={{label, value} <- @analysis_rows} title={label}>{value}</:item>
       </.list>
       <p class="mt-4 text-sm text-zinc-600">
-        Implantação = preço anunciado + contenção estimada + infraestrutura adicional. Não inclui taxas ou outros custos não cadastrados. Valores ausentes não são considerados zero.
+        Implantação = preço anunciado + contenção estimada + solução de água/esgoto quando faltar rede. Não inclui taxas ou outros custos não cadastrados. Valores necessários ainda desconhecidos ficam pendentes.
+      </p>
+      <p class="mt-4 text-sm text-zinc-600">
+        Os alertas e o veredito seguem as hipóteses da planilha. “Terreno seguro” não é certificação técnica ou jurídica. A orientação solar depende da implantação e do clima local; 30% não determina ilegalidade automaticamente.
+      </p>
+      <p id="land-applicability" class="mt-4 text-sm text-zinc-600">
+        Este diagnóstico se aplica à construção em terreno próprio.
       </p>
     </section>
     <:actions>
