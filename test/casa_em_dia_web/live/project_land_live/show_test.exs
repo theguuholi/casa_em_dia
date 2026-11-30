@@ -28,20 +28,20 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ShowTest do
     end
 
     test "given saved values, when opening and editing, then the form retains them", ctx do
-      land_fixture(ctx.user, ctx.project, %{
-        market_reference_date: ~D[2026-11-01],
-        market_reference_source: "Avaliação local",
-        notes: "Lote 10"
-      })
-
+      land_fixture(ctx.user, ctx.project, %{property_type: :subdivision})
       {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land")
-      assert has_element?(view, "#land-details dd", "Avaliação local")
-      assert has_element?(view, "#land-details dd", "2026-11-01")
-      assert has_element?(view, "#land-details dd", "Lote 10")
-      assert has_element?(view, "#land-checklist li#check-closing_costs", "Pendente")
+      assert has_element?(view, "#land-details dd", "Loteamento")
+
+      assert has_element?(
+               view,
+               "#check-closing_costs",
+               "Custo de fechamento (ITBI, escritura, registro) já conferido?"
+             )
+
       result = view |> element("#edit-land", "Editar terreno") |> render_click()
       {:ok, form_view, _html} = follow_redirect(result, ctx.conn)
-      assert has_element?(form_view, "#land_market_reference_source[value='Avaliação local']")
+      assert has_element?(form_view, "#land_property_type option[value=subdivision][selected]")
+      refute has_element?(form_view, "#land_market_reference_source")
     end
 
     test "given foreign or invalid IDs, when opening, then access is rejected", ctx do

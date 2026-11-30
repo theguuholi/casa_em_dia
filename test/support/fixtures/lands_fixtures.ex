@@ -9,12 +9,10 @@ defmodule CasaEmDia.LandsFixtures do
       asking_price: "300000",
       market_reference_price: "320000",
       slope_percent: "2",
-      construction_base_estimate: "500000",
       infrastructure_estimate: "0",
       property_type: :condominium,
       solar_orientation: :east,
-      water_availability: :available,
-      sewage_availability: :available,
+      network_available: :yes,
       individual_registration: :yes
     })
   end

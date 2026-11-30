@@ -25,8 +25,7 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
           :area_m2,
           :property_type,
           :solar_orientation,
-          :water_availability,
-          :sewage_availability,
+          :network_available,
           :individual_registration
         ] do
       changeset = ProjectLand.changeset(ctx.land, land_attributes(%{field => nil}), ctx.user.id)
@@ -37,25 +36,19 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
     assert ProjectLand.__schema__(:association, :checks).related == LandCheck
   end
 
-  test "rejects invalid enums, dates, lengths, bounds and excessive precision", ctx do
+  test "rejects invalid worksheet enums, bounds and excessive precision", ctx do
     invalid = [
       area_m2: 0,
       area_m2: 1_000_000_001,
       slope_percent: -1,
-      slope_percent: 1001,
-      containment_rate: -1,
-      containment_rate: 101,
-      market_reference_date: "invalid",
-      market_reference_source: String.duplicate("x", 301),
-      notes: String.duplicate("x", 5001)
+      slope_percent: 1001
     ]
 
     amounts =
       for field <- [
             :asking_price,
             :market_reference_price,
-            :infrastructure_estimate,
-            :construction_base_estimate
+            :infrastructure_estimate
           ],
           value <- [-1, 1_000_000_000_000],
           do: {field, value}
@@ -64,8 +57,7 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
       for field <- [
             :property_type,
             :solar_orientation,
-            :water_availability,
-            :sewage_availability,
+            :network_available,
             :individual_registration
           ],
           do: {field, "invalid"}
@@ -74,11 +66,9 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
       for field <- [
             :area_m2,
             :slope_percent,
-            :containment_rate,
             :asking_price,
             :market_reference_price,
-            :infrastructure_estimate,
-            :construction_base_estimate
+            :infrastructure_estimate
           ],
           do: {field, "1.00001"}
 
@@ -94,10 +84,7 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
              land_attributes(%{
                area_m2: "0.0001",
                slope_percent: 1000,
-               containment_rate: 100,
-               asking_price: 999_999_999_999,
-               market_reference_source: String.duplicate("x", 300),
-               notes: String.duplicate("x", 5000)
+               asking_price: 999_999_999_999
              }),
              ctx.user.id
            ).valid?
@@ -112,7 +99,7 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
     end
 
     attrs =
-      land_attributes(%{checks: Enum.map(LandCheck.keys(), &%{key: &1, answer: :not_applicable})})
+      land_attributes(%{checks: Enum.map(LandCheck.keys(), &%{key: &1, answer: :yes})})
 
     assert ProjectLand.changeset(ctx.land, attrs, ctx.user.id).valid?
   end
@@ -122,8 +109,7 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
       land_attributes(%{
         asking_price: "320.000,12",
         market_reference_price: "R$ 350.000,00",
-        infrastructure_estimate: Money.new(123, :BRL),
-        construction_base_estimate: "500000.50"
+        infrastructure_estimate: Money.new(123, :BRL)
       })
 
     {:ok, inserted} = ctx.land |> ProjectLand.changeset(attrs, ctx.user.id) |> Repo.insert()
@@ -132,15 +118,17 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
     for {field, cents} <- [
           asking_price: 32_000_012,
           market_reference_price: 35_000_000,
-          infrastructure_estimate: 123,
-          construction_base_estimate: 50_000_050
+          infrastructure_estimate: 123
         ] do
       assert Map.fetch!(loaded, field) == Money.new(cents, :BRL)
 
       assert %{rows: [[^cents]]} =
-               Repo.query!("SELECT #{field} FROM project_lands WHERE id = $1", [
-                 Ecto.UUID.dump!(inserted.id)
-               ])
+               Repo.query!(
+                 "SELECT #{ProjectLand.__schema__(:field_source, field)} FROM project_lands WHERE id = $1",
+                 [
+                   Ecto.UUID.dump!(inserted.id)
+                 ]
+               )
 
       invalid =
         ProjectLand.changeset(
@@ -161,12 +149,27 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
           id: Ecto.UUID.generate(),
           project_id: Ecto.UUID.generate(),
           analysis_version: "v2",
-          total: 0
+          total: 0,
+          containment_rate: 7,
+          construction_base_estimate: 500_000,
+          notes: "ignored",
+          market_reference_date: "2026-01-01",
+          market_reference_source: "ignored"
         }),
         ctx.user.id
       )
 
-    for field <- [:id, :project_id, :analysis_version, :total],
+    for field <- [
+          :id,
+          :project_id,
+          :analysis_version,
+          :total,
+          :containment_rate,
+          :construction_base_estimate,
+          :notes,
+          :market_reference_date,
+          :market_reference_source
+        ],
         do: refute(Map.has_key?(changeset.changes, field))
   end
 
@@ -176,8 +179,7 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
     for field <- [
           :property_type,
           :solar_orientation,
-          :water_availability,
-          :sewage_availability,
+          :network_available,
           :individual_registration
         ],
         value <- Ecto.Enum.values(ProjectLand, field) do
@@ -191,9 +193,12 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
       assert Map.fetch!(Repo.get!(ProjectLand, land.id), field) == value
 
       assert %{rows: [[raw]]} =
-               Repo.query!("SELECT #{field} FROM project_lands WHERE id = $1", [
-                 Ecto.UUID.dump!(land.id)
-               ])
+               Repo.query!(
+                 "SELECT #{ProjectLand.__schema__(:field_source, field)} FROM project_lands WHERE id = $1",
+                 [
+                   Ecto.UUID.dump!(land.id)
+                 ]
+               )
 
       assert raw == Atom.to_string(value)
     end

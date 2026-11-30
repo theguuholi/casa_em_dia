@@ -5,12 +5,12 @@ defmodule CasaEmDia.Lands.Presentation do
   alias Decimal, as: D
 
   @labels %{
-    subdivision_approval: "Aprovação do loteamento conferida?",
-    urban_parameters: "Parâmetros urbanísticos conferidos?",
-    environmental_restrictions: "Restrições ambientais verificadas e esclarecidas?",
-    seller_records: "Documentação e pendências do vendedor verificadas?",
-    closing_costs: "Custos de fechamento conferidos?",
-    condominium_rules: "Regras e taxas do condomínio esclarecidas?"
+    subdivision_approval: "Loteamento aprovado pela prefeitura?",
+    urban_parameters: "Parâmetros urbanísticos (Guia Amarela) conferidos?",
+    environmental_restrictions: "Terreno fora de Área de Preservação Permanente (APP)?",
+    seller_records: "Vendedor sem pendências judiciais relevantes?",
+    closing_costs: "Custo de fechamento (ITBI, escritura, registro) já conferido?",
+    condominium_rules: "Natureza do condomínio (taxa obrigatória) esclarecida?"
   }
 
   @doc "Labels a known documentary check key."
@@ -22,33 +22,17 @@ defmodule CasaEmDia.Lands.Presentation do
   @spec options(atom()) :: [{String.t(), atom()}]
   def options(:property_type),
     do: [
-      {"Não informado", :unknown},
-      {"Urbano", :urban},
+      {"", :unknown},
       {"Condomínio", :condominium},
-      {"Rural", :rural}
+      {"Loteamento", :subdivision},
+      {"Bairro tradicional", :traditional_neighborhood}
     ]
 
   def options(:solar_orientation),
-    do: [
-      {"Não informada", :unknown},
-      {"Norte", :north},
-      {"Nordeste", :northeast},
-      {"Leste", :east},
-      {"Sudeste", :southeast},
-      {"Sul", :south},
-      {"Sudoeste", :southwest},
-      {"Oeste", :west},
-      {"Noroeste", :northwest}
-    ]
+    do: [{"", :unknown}, {"Norte", :north}, {"Sul", :south}, {"Leste", :east}, {"Oeste", :west}]
 
-  def options(:availability),
-    do: [{"A confirmar", :unknown}, {"Disponível", :available}, {"Indisponível", :unavailable}]
-
-  def options(:individual_registration),
-    do: [{"A confirmar", :unknown}, {"Sim", :yes}, {"Não", :no}]
-
-  def options(:answer),
-    do: [{"Pendente", :pending}, {"Sim", :yes}, {"Não", :no}, {"Não se aplica", :not_applicable}]
+  def options(:individual_registration), do: [{"", :unknown}, {"Sim", :yes}, {"Não", :no}]
+  def options(:answer), do: [{"", :pending}, {"Sim", :yes}, {"Não", :no}]
 
   @doc "Labels a validated enum choice."
   @spec label(atom(), atom()) :: String.t()
@@ -88,7 +72,7 @@ defmodule CasaEmDia.Lands.Presentation do
       reference: "—",
       slope: "A confirmar",
       solar: "A confirmar",
-      documents: "A confirmar",
+      documents: "—",
       rows: []
     }
   end
@@ -113,26 +97,25 @@ defmodule CasaEmDia.Lands.Presentation do
       reference: money(land.market_reference_price),
       slope: result.slope,
       solar: result.solar,
-      documents:
-        "#{length(land.checks) - result.negative - result.pending} de #{length(land.checks)} conferidos",
+      documents: to_string(result.negative),
       rows: analysis_rows(land)
     }
   end
 
-  defp status("Terreno seguro — classificação da planilha", true), do: {:good, "Terreno seguro"}
+  defp status("Terreno seguro", _saved?), do: {:good, "Terreno seguro"}
 
-  defp status("Terreno seguro — classificação da planilha", false),
-    do: {:good, "Sem alertas identificados"}
+  defp status("Aguardando custo base" <> _, _saved?), do: {:pending, "Aguardando aba 5"}
 
-  defp status("Diagnóstico incompleto" <> _, _saved?), do: {:pending, "Diagnóstico incompleto"}
-  defp status("Terreno inviável" <> _, _saved?), do: {:warning, "Terreno inviável pelo modelo"}
+  defp status("Terreno inviável" <> _, _saved?),
+    do: {:warning, "Terreno inviável — declividade ilegal"}
+
   defp status(_verdict, _saved?), do: {:warning, "Risco investigável"}
 
   defp comparison(nil), do: {"—", "Aguardando referência e custos", :pending}
 
   defp comparison(difference) do
     if Money.negative?(difference),
-      do: {money(Money.abs(difference)), "Acima da referência de mercado", :warning},
+      do: {money(difference), "Acima da referência de mercado", :warning},
       else: {money(difference), "Dentro da referência de mercado", :good}
   end
 
@@ -141,25 +124,18 @@ defmodule CasaEmDia.Lands.Presentation do
   def analysis_rows(land) do
     result = Analysis.calculate(land)
 
-    source =
-      if result.rate_source == :informed,
-        do: "Percentual informado",
-        else: "Hipótese pela declividade"
-
     [
-      {"Desconto sobre referência (%)", number(result.discount)},
-      {"Respostas negativas", to_string(result.negative)},
-      {"Verificações pendentes", to_string(result.pending)},
+      {"Desconto real em relação ao mercado",
+       if(result.discount, do: number(result.discount) <> "%", else: "")},
+      {"Total de itens marcados Não (checklist jurídico)", to_string(result.negative)},
       {"Alerta de declividade", result.slope},
-      {"Percentual de contenção/terraplenagem (%)", number(result.rate)},
-      {"Origem do percentual", source},
-      {"Custo estimado de contenção/terraplenagem", money(result.containment)},
-      {"Água/esgoto considerado no cálculo", money(result.infrastructure)},
-      {"Custo total de implantação estimado", money(result.total)},
-      {"Diferença para referência", money(result.difference)},
+      {"Percentual de custo de contenção/terraplenagem (sobre o custo base da obra)",
+       if(result.rate, do: number(result.rate), else: "N/A — inviável")},
+      {"Custo estimado de contenção (R$)", money(result.containment)},
+      {"Custo real total de implantação (R$)", money(result.total)},
+      {"Diferença vs. valor de mercado (R$)", money(result.difference)},
       {"Alerta de orientação solar", result.solar},
-      {"Veredito final", result.verdict},
-      {"Resumo documental", result.summary}
+      {"Veredito final", result.verdict}
     ]
   end
 end

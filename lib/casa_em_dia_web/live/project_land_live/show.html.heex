@@ -39,11 +39,8 @@
           <:item title="Orientação solar">
             {Presentation.label(:solar_orientation, @land.solar_orientation)}
           </:item>
-          <:item title="Rede de água">
-            {Presentation.label(:availability, @land.water_availability)}
-          </:item>
-          <:item title="Rede de esgoto">
-            {Presentation.label(:availability, @land.sewage_availability)}
+          <:item title="Tem rede de água/esgoto?">
+            {Presentation.label(:individual_registration, @land.network_available)}
           </:item>
           <:item title="Matrícula individualizada">
             {Presentation.label(:individual_registration, @land.individual_registration)}
@@ -52,19 +49,9 @@
           <:item title="Referência de mercado">
             {Presentation.money(@land.market_reference_price)}
           </:item>
-          <:item title="Data da referência">
-            {@land.market_reference_date || "Não informada"}
-          </:item>
-          <:item title="Fonte da referência">
-            {@land.market_reference_source || "Não informada"}
-          </:item>
-          <:item title="Base estimada da obra">
-            {Presentation.money(@land.construction_base_estimate)}
-          </:item>
           <:item title="Infraestrutura adicional">
             {Presentation.money(@land.infrastructure_estimate)}
           </:item>
-          <:item title="Observações">{@land.notes || "Nenhuma observação"}</:item>
         </.list>
       </section>
       <section id="land-checklist" aria-labelledby="land-checklist-title">
@@ -73,12 +60,6 @@
           <li :for={check <- @land.checks} id={"check-#{check.key}"} class="space-y-2 py-4">
             <h3 class="font-semibold">{Presentation.check_label(check.key)}</h3>
             <p>{Presentation.label(:answer, check.answer)}</p>
-            <p :if={check.notes} class="break-words text-sm">{check.notes}</p>
-            <p :if={check.answered_at} class="text-sm text-zinc-600">
-              Registrado pelo proprietário em <time datetime={
-                DateTime.to_iso8601(check.answered_at)
-              }>{Calendar.strftime(check.answered_at, "%d/%m/%Y %H:%M UTC")}</time>.
-            </p>
           </li>
         </ul>
       </section>

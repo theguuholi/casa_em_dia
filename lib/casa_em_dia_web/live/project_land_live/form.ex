@@ -12,9 +12,8 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
   ]
   @fields %{
     "terreno" =>
-      ~w(area_m2 slope_percent property_type solar_orientation water_availability sewage_availability individual_registration notes)a,
-    "valores" =>
-      ~w(asking_price market_reference_price market_reference_date market_reference_source construction_base_estimate containment_rate infrastructure_estimate)a,
+      ~w(area_m2 slope_percent property_type solar_orientation network_available individual_registration)a,
+    "valores" => ~w(asking_price market_reference_price infrastructure_estimate)a,
     "documentos" => [:checks]
   }
 

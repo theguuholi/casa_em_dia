@@ -4,9 +4,9 @@
   aria-labelledby="documentos-title"
   class="land-step-panel"
 >
-  <h2 id="documentos-title">O que você já conferiu?</h2>
+  <h2 id="documentos-title">Checklist jurídico e documental</h2>
   <p class="land-step-intro">
-    Responda com o que sabe hoje. Deixe pendente o que ainda precisa confirmar.
+    Responda às perguntas da planilha com Sim ou Não.
   </p>
   <div class="land-checks">
     <p :for={error <- @form[:checks].errors} id="land-checks-error" role="alert">
@@ -21,15 +21,6 @@
           type="select"
           options={Presentation.options(:answer)}
         />
-        <details class="land-observation" open={check_form[:notes].errors != []}>
-          <summary>Adicionar observação</summary>
-          <.input
-            field={check_form[:notes]}
-            label="Observação ou referência da evidência"
-            type="textarea"
-            maxlength="2000"
-          />
-        </details>
       </div>
     </.inputs_for>
   </div>

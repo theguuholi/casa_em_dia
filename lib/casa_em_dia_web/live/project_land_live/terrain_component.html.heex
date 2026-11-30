@@ -19,7 +19,7 @@
     />
     <.input
       field={@form[:slope_percent]}
-      label="Declividade informada (%)"
+      label="Declividade estimada (%)"
       type="number"
       min="0"
       max="1000"
@@ -33,33 +33,21 @@
     />
     <.input
       field={@form[:solar_orientation]}
-      label="Orientação solar"
+      label="Orientação solar predominante do lote"
       type="select"
       options={Presentation.options(:solar_orientation)}
     />
     <.input
-      field={@form[:water_availability]}
-      label="Rede de água"
-      type="select"
-      options={Presentation.options(:availability)}
-    />
-    <.input
-      field={@form[:sewage_availability]}
-      label="Rede de esgoto"
-      type="select"
-      options={Presentation.options(:availability)}
-    />
-    <.input
-      field={@form[:individual_registration]}
-      label="Matrícula individualizada?"
+      field={@form[:network_available]}
+      label="Tem rede de água/esgoto?"
       type="select"
       options={Presentation.options(:individual_registration)}
     />
     <.input
-      field={@form[:notes]}
-      label="Observações sobre o terreno"
-      type="textarea"
-      maxlength="5000"
+      field={@form[:individual_registration]}
+      label="Tem matrícula individualizada?"
+      type="select"
+      options={Presentation.options(:individual_registration)}
     />
   </div>
 </section>

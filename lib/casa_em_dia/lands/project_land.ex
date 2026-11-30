@@ -11,42 +11,23 @@ defmodule CasaEmDia.Lands.ProjectLand do
     field :project_id, :binary_id
     field :asking_price, Money.Ecto.Amount.Type
     field :market_reference_price, Money.Ecto.Amount.Type
-    field :market_reference_date, :date
-    field :market_reference_source, :string
     field :area_m2, :decimal
     field :slope_percent, :decimal
 
     field :property_type, Ecto.Enum,
-      values: [:urban, :condominium, :rural, :unknown],
+      values: [:condominium, :subdivision, :traditional_neighborhood, :unknown],
+      source: :worksheet_property_type,
       default: :unknown
 
     field :solar_orientation, Ecto.Enum,
-      values: [
-        :north,
-        :northeast,
-        :east,
-        :southeast,
-        :south,
-        :southwest,
-        :west,
-        :northwest,
-        :unknown
-      ],
+      values: [:north, :south, :east, :west, :unknown],
+      source: :worksheet_solar_orientation,
       default: :unknown
 
-    field :water_availability, Ecto.Enum,
-      values: [:available, :unavailable, :unknown],
-      default: :unknown
-
-    field :sewage_availability, Ecto.Enum,
-      values: [:available, :unavailable, :unknown],
-      default: :unknown
+    field :network_available, Ecto.Enum, values: [:yes, :no, :unknown], default: :unknown
 
     field :individual_registration, Ecto.Enum, values: [:yes, :no, :unknown], default: :unknown
     field :infrastructure_estimate, Money.Ecto.Amount.Type
-    field :construction_base_estimate, Money.Ecto.Amount.Type
-    field :containment_rate, :decimal
-    field :notes, :string
     field :analysis_version, :string, default: "v1"
     has_many :checks, LandCheck, on_replace: :mark_as_invalid, preload_order: [asc: :key]
     timestamps(type: :utc_datetime)
@@ -58,12 +39,6 @@ defmodule CasaEmDia.Lands.ProjectLand do
   @typedoc "Market reference price in the land record."
   @type market_reference_price :: Money.t() | nil
 
-  @typedoc "Market reference date in the land record."
-  @type market_reference_date :: Date.t() | nil
-
-  @typedoc "Market reference source in the land record."
-  @type market_reference_source :: String.t() | nil
-
   @typedoc "Area m2 in the land record."
   @type area_m2 :: Decimal.t() | nil
 
@@ -71,40 +46,19 @@ defmodule CasaEmDia.Lands.ProjectLand do
   @type slope_percent :: Decimal.t() | nil
 
   @typedoc "Property type in the land record."
-  @type property_type :: :urban | :condominium | :rural | :unknown
+  @type property_type :: :condominium | :subdivision | :traditional_neighborhood | :unknown
 
   @typedoc "Solar orientation in the land record."
-  @type solar_orientation ::
-          :north
-          | :northeast
-          | :east
-          | :southeast
-          | :south
-          | :southwest
-          | :west
-          | :northwest
-          | :unknown
+  @type solar_orientation :: :north | :south | :east | :west | :unknown
 
-  @typedoc "Water availability in the land record."
-  @type water_availability :: :available | :unavailable | :unknown
-
-  @typedoc "Sewage availability in the land record."
-  @type sewage_availability :: :available | :unavailable | :unknown
+  @typedoc "Combined water/sewage network answer from worksheet cell B10."
+  @type network_available :: :yes | :no | :unknown
 
   @typedoc "Individual registration in the land record."
   @type individual_registration :: :yes | :no | :unknown
 
   @typedoc "Infrastructure estimate in the land record."
   @type infrastructure_estimate :: Money.t() | nil
-
-  @typedoc "Construction base estimate in the land record."
-  @type construction_base_estimate :: Money.t() | nil
-
-  @typedoc "Containment rate in the land record."
-  @type containment_rate :: Decimal.t() | nil
-
-  @typedoc "Notes in the land record."
-  @type notes :: String.t() | nil
 
   @typedoc "Id in the land record."
   @type id :: Ecto.UUID.t() | nil
@@ -128,19 +82,13 @@ defmodule CasaEmDia.Lands.ProjectLand do
   @type t :: %__MODULE__{
           asking_price: asking_price(),
           market_reference_price: market_reference_price(),
-          market_reference_date: market_reference_date(),
-          market_reference_source: market_reference_source(),
           area_m2: area_m2(),
           slope_percent: slope_percent(),
           property_type: property_type(),
           solar_orientation: solar_orientation(),
-          water_availability: water_availability(),
-          sewage_availability: sewage_availability(),
+          network_available: network_available(),
           individual_registration: individual_registration(),
           infrastructure_estimate: infrastructure_estimate(),
-          construction_base_estimate: construction_base_estimate(),
-          containment_rate: containment_rate(),
-          notes: notes(),
           id: id(),
           project_id: project_id(),
           analysis_version: analysis_version(),
@@ -149,8 +97,8 @@ defmodule CasaEmDia.Lands.ProjectLand do
           updated_at: updated_at()
         }
 
-  @editable ~w(asking_price market_reference_price market_reference_date market_reference_source area_m2 slope_percent property_type solar_orientation water_availability sewage_availability individual_registration infrastructure_estimate construction_base_estimate containment_rate notes)a
-  @amounts ~w(asking_price market_reference_price infrastructure_estimate construction_base_estimate)a
+  @editable ~w(asking_price market_reference_price area_m2 slope_percent property_type solar_orientation network_available individual_registration infrastructure_estimate)a
+  @amounts ~w(asking_price market_reference_price infrastructure_estimate)a
 
   @doc "Validates the dossier and the complete fixed checklist, stamping changed answers with the trusted actor."
   @spec changeset(t(), map(), Ecto.UUID.t()) :: Ecto.Changeset.t()
@@ -163,17 +111,13 @@ defmodule CasaEmDia.Lands.ProjectLand do
       :area_m2,
       :property_type,
       :solar_orientation,
-      :water_availability,
-      :sewage_availability,
+      :network_available,
       :individual_registration
     ])
     |> validate_number(:area_m2, greater_than: 0, less_than_or_equal_to: 1_000_000_000)
     |> validate_number(:slope_percent, greater_than_or_equal_to: 0, less_than_or_equal_to: 1_000)
-    |> validate_number(:containment_rate, greater_than_or_equal_to: 0, less_than_or_equal_to: 100)
     |> validate_amounts()
     |> validate_precision()
-    |> validate_length(:market_reference_source, max: 300)
-    |> validate_length(:notes, max: 5_000)
     |> cast_assoc(:checks, with: &LandCheck.changeset(&1, &2, actor_id), required: true)
     |> validate_checklist()
     |> unique_constraint(:project_id, message: "este projeto já possui uma ficha de terreno")
@@ -190,7 +134,7 @@ defmodule CasaEmDia.Lands.ProjectLand do
   defp prepare_checks(land, _attrs), do: land
 
   defp validate_precision(changeset) do
-    Enum.reduce([:area_m2, :slope_percent, :containment_rate], changeset, fn field, acc ->
+    Enum.reduce([:area_m2, :slope_percent], changeset, fn field, acc ->
       validate_change(acc, field, &decimal_precision/2)
     end)
   end

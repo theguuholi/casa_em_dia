@@ -13,7 +13,7 @@ defmodule CasaEmDia.Lands.LandCheckTest do
     %{user: user, project: project, land: land, check: hd(land.checks)}
   end
 
-  test "requires a known key and answer and bounds notes", ctx do
+  test "requires a known key and answer", ctx do
     assert errors_on(LandCheck.changeset(%LandCheck{}, %{}, ctx.user.id)).key == [
              "can't be blank"
            ]
@@ -22,21 +22,21 @@ defmodule CasaEmDia.Lands.LandCheckTest do
           %{key: :invalid},
           %{key: :closing_costs, answer: nil},
           %{key: :closing_costs, answer: "invalid"},
-          %{key: :closing_costs, notes: String.duplicate("x", 2001)}
+          %{key: :closing_costs, answer: :not_applicable}
         ] do
       refute LandCheck.changeset(%LandCheck{}, attrs, ctx.user.id).valid?
     end
 
     assert LandCheck.changeset(
              %LandCheck{},
-             %{key: :closing_costs, notes: String.duplicate("x", 2000)},
+             %{key: :closing_costs, notes: "ignored"},
              ctx.user.id
            ).valid?
 
     assert length(LandCheck.keys()) == 6
   end
 
-  test "records trusted actor and time only when a response or observation changes", ctx do
+  test "records trusted actor and time only when a response changes", ctx do
     forged = %{
       key: :seller_records,
       id: Ecto.UUID.generate(),
@@ -51,8 +51,7 @@ defmodule CasaEmDia.Lands.LandCheckTest do
     assert changed.changes.answered_by_id == ctx.user.id
     assert DateTime.diff(DateTime.utc_now(), changed.changes.answered_at) in 0..2
     refute Map.has_key?(changed.changes, :key)
-    notes = LandCheck.changeset(ctx.check, %{notes: "Referência"}, ctx.user.id)
-    assert notes.changes.answered_by_id == ctx.user.id
+    assert LandCheck.changeset(ctx.check, %{notes: "ignored"}, ctx.user.id).changes == %{}
   end
 
   test "all answers persist as strings and return as atoms", ctx do
@@ -65,7 +64,7 @@ defmodule CasaEmDia.Lands.LandCheckTest do
       assert updated.answer == answer
 
       assert %{rows: [[raw]]} =
-               Repo.query!("SELECT answer FROM land_checks WHERE id = $1", [
+               Repo.query!("SELECT worksheet_answer FROM land_checks WHERE id = $1", [
                  Ecto.UUID.dump!(ctx.check.id)
                ])
 
