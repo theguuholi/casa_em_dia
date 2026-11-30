@@ -141,3 +141,16 @@ exigir TLS. Não use `gigalixir run mix ecto.migrate` como substituto neste proj
 a imagem de produção usa release, não o ambiente Mix de desenvolvimento.
 
 Referência: [configuração e limites do banco free](https://docs.gigalixir.com/database/free-tier).
+
+## Origem do LiveView
+
+O domínio temporário é `alchemistdrops.gigalixirapp.com`. Configure:
+
+```sh
+gigalixir config:set -a alchemistdrops PHX_HOST=alchemistdrops.gigalixirapp.com
+```
+
+`PHX_HOST` contém apenas o domínio, sem protocolo nem `/users/log_in`. Phoenix
+usa esse host para URLs e para validar a origem dos sockets. Não desative
+`check_origin`. Se adicionar domínios simultâneos no futuro, configure uma lista
+explícita de origens HTTPS autorizadas. Após alterar o host, recarregue a página.

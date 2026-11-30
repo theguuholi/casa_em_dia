@@ -49,3 +49,8 @@ Não adicione documentos reais de imóveis, planilhas pessoais ou segredos ao Gi
 
 Veja [o guia de deploy no Gigalixir](docs/DEPLOY.md) para configurar o banco novo,
 secrets, migrations automáticas e ativação após o merge.
+
+## UX e UI
+
+O [padrão de interface](docs/UI.md) define tokens, componentes, conteúdo, acessibilidade
+e critérios de revisão para novas telas.

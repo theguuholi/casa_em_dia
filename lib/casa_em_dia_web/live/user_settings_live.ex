@@ -49,7 +49,17 @@ defmodule CasaEmDiaWeb.UserSettingsLive do
             id="hidden_user_email"
             value={@current_email}
           />
-          <.input field={@password_form[:password]} type="password" label="New password" required />
+          <p id="password-guidance" class="text-sm text-zinc-600">
+            Use pelo menos 12 caracteres, com maiúscula, minúscula e número ou símbolo.
+          </p>
+          <.input
+            field={@password_form[:password]}
+            aria-describedby="password-guidance"
+            autocomplete="new-password"
+            type="password"
+            label="New password"
+            required
+          />
           <.input
             field={@password_form[:password_confirmation]}
             type="password"

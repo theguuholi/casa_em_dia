@@ -3,3 +3,58 @@
 @import "tailwindcss/utilities";
 
 /* This file is for your main application CSS */
+
+@layer base {
+  :root {
+    --color-ink: #183342;
+    --color-muted: #526773;
+    --color-brand: #214d64;
+    --color-paper: #f3f6f7;
+    --color-line: #d6e0e4;
+    --color-accent: #d9e9a5;
+  }
+  body { color: var(--color-ink); background: var(--color-paper); font-family: 'Avenir Next', 'Segoe UI', sans-serif; }
+  a, button, input { @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4; outline-color: var(--color-brand); }
+  h1, h2 { @apply tracking-tight; }
+}
+@layer components {
+  .ui-button { @apply inline-flex min-h-[44px] items-center justify-center rounded-lg px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50; background: var(--color-brand); }
+  .ui-button:hover { background: var(--color-ink); }
+  .text-link { @apply font-semibold underline underline-offset-4; color: var(--color-brand); }
+  .text-link:hover { text-decoration-thickness: 2px; }
+  .site-header { @apply mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-b px-6 py-5; border-color: var(--color-line); }
+  .wordmark { @apply flex items-center gap-2 text-lg font-bold; }
+  .brand-mark { @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-2xl; background: var(--color-accent); }
+  .skip-link { @apply sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4; }
+  .landing { @apply mx-auto max-w-7xl px-6; }
+  .hero { @apply grid gap-12 py-12 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-20 lg:py-24; }
+  .intro-label { @apply mb-5 text-sm font-semibold; color: var(--color-muted); }
+  .hero h1 { @apply text-4xl font-semibold leading-[1.12] sm:text-5xl lg:text-6xl; }
+  .hero-description { @apply mt-6 max-w-lg text-lg leading-8; color: var(--color-muted); }
+  .hero-actions { @apply mt-8 flex flex-wrap items-center gap-6; }
+  .subtle-note { @apply mt-5 max-w-sm text-sm leading-6; color: var(--color-muted); }
+  .house-notebook { @apply overflow-hidden rounded-xl bg-white p-6 sm:p-8; border: 1px solid var(--color-line); border-top: 6px solid var(--color-brand); box-shadow: 8px 8px 0 var(--color-line); }
+  .notebook-heading { @apply flex items-center justify-between gap-4 text-sm font-semibold; }
+  .sample-label { @apply rounded px-2 py-1 text-xs; background: var(--color-paper); }
+  .house-notebook h2 { @apply mb-6 mt-8 text-3xl font-semibold; }
+  .stage-list li { @apply flex gap-4 border-t py-5; border-color: var(--color-line); }
+  .stage-number { @apply pt-0.5 text-sm tabular-nums; color: var(--color-muted); }
+  .stage-list p { @apply mt-1 text-sm leading-6; color: var(--color-muted); }
+  .notebook-footer { @apply mt-2 rounded-md p-3 text-sm; background: var(--color-accent); }
+  .value-section { @apply grid gap-8 border-t py-12 md:grid-cols-2 md:gap-20 md:py-16; border-color: var(--color-line); }
+  .value-section h2 { @apply text-3xl font-semibold sm:text-4xl; }
+  .value-items { @apply space-y-8; }
+  .value-items h3 { @apply mb-2 text-xl font-semibold; }
+  .value-items p { @apply max-w-lg leading-7; color: var(--color-muted); }
+  .landing-footer { @apply flex flex-wrap justify-between gap-4 border-t py-8 text-sm; border-color: var(--color-line); color: var(--color-muted); }
+  .landing-footer p:last-child { @apply w-full text-xs; }
+  .app-main { @apply mx-auto max-w-6xl px-6 py-12 sm:py-20; }
+  .auth-grid { @apply grid items-center gap-10 lg:grid-cols-2 lg:gap-20; }
+  .auth-intro h1 { @apply mb-6 text-4xl font-semibold leading-tight sm:text-5xl; }
+  .auth-intro > p:not(.intro-label) { @apply mb-6 max-w-sm text-lg leading-8; color: var(--color-muted); }
+  .auth-panel { @apply rounded-xl border bg-white p-6 sm:p-10; border-color: var(--color-line); }
+  .auth-panel h2 { @apply text-2xl font-semibold; }
+  .auth-description { @apply mt-3 text-sm leading-6; color: var(--color-muted); }
+  .auth-panel form > div { @apply mt-8; }
+  .auth-panel form > div > div.flex { @apply flex-wrap gap-3; }
+}
