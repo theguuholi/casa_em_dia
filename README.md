@@ -44,3 +44,8 @@ Não há deploy automático configurado.
 - [Skills locais](.agents/skills/)
 
 Não adicione documentos reais de imóveis, planilhas pessoais ou segredos ao Git.
+
+## Deploy
+
+Veja [o guia de deploy no Gigalixir](docs/DEPLOY.md) para configurar o banco novo,
+secrets, migrations automáticas e ativação após o merge.

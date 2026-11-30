@@ -1,0 +1,1 @@
+web: /app/bin/casa_em_dia eval "CasaEmDia.Release.migrate()" && PHX_SERVER=true /app/bin/casa_em_dia start
