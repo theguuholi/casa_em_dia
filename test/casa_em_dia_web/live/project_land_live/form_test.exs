@@ -74,6 +74,45 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
   end
 
   describe "handle_event/3 - validate" do
+    test "given localized money inputs, when validating and saving, then cents and Brazilian formatting are preserved",
+         ctx do
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new")
+
+      for field <-
+            ~w(asking_price market_reference_price construction_base_estimate infrastructure_estimate) do
+        assert has_element?(
+                 view,
+                 "#land_#{field}[type='text'][inputmode='decimal'][phx-debounce='blur']"
+               )
+      end
+
+      view |> form("#land-form", land: %{asking_price: "12x"}) |> render_change()
+      assert has_element?(view, "#land_asking_price[value='12x']")
+
+      assert has_element?(
+               view,
+               "#land-form div:has(> input#land_asking_price) p",
+               "informe um valor em reais"
+             )
+
+      result =
+        view
+        |> form("#land-form",
+          land:
+            land_attributes(%{asking_price: "320.000,12", market_reference_price: "350.000,00"})
+        )
+        |> render_submit()
+
+      {:ok, show, _html} = follow_redirect(result, ctx.conn)
+      assert has_element?(show, "#land-details dd", "R$ 320.000,12")
+      assert has_element?(show, "#land-analysis dd", "R$ 29.999,88")
+      result = show |> element("#edit-land", "Editar terreno") |> render_click()
+      {:ok, edit, _html} = follow_redirect(result, ctx.conn)
+      assert has_element?(edit, "#land_asking_price[value='320.000,12']")
+      edit |> form("#land-form", land: %{asking_price: ""}) |> render_change()
+      assert has_element?(edit, "#land_asking_price[value='']")
+    end
+
     test "given the spreadsheet example, when filling values, then estimates update without navigation",
          ctx do
       {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new")
@@ -215,7 +254,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
          ctx do
       {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit")
       view |> form("#land-form", land: %{asking_price: "-1"}) |> render_submit()
-      assert has_element?(view, "#land_asking_price[value='-1']")
+      assert has_element?(view, "#land_asking_price[value='-1,00']")
 
       assert has_element?(
                view,

@@ -78,3 +78,11 @@ Mudanças visuais não introduzem métodos novos de autenticação.
 
 Configurações de conta usam uma coluna de até 576 px, com painéis separados
 para e-mail e senha. Campos não ocupam a largura inteira do layout geral.
+
+## Inputs de dinheiro
+
+Use `<.input type="money" field={@form[:amount]} label="Valor (R$)" />`.
+O componente existente oferece texto com `inputmode="decimal"`, exemplo `0,00`
+e atualização ao sair do campo. Exibe `320.000,00`, sem controles de incremento.
+Valores inválidos permanecem visíveis junto ao erro. Não use `type="number"`
+para dinheiro nem confunda valor em reais digitado com centavos persistidos.

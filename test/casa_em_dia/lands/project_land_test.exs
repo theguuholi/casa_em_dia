@@ -117,6 +117,42 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
     assert ProjectLand.changeset(ctx.land, attrs, ctx.user.id).valid?
   end
 
+  test "loads monetary fields as BRL Money and stores cents, including localized input", ctx do
+    attrs =
+      land_attributes(%{
+        asking_price: "320.000,12",
+        market_reference_price: "R$ 350.000,00",
+        infrastructure_estimate: Money.new(123, :BRL),
+        construction_base_estimate: "500000.50"
+      })
+
+    {:ok, inserted} = ctx.land |> ProjectLand.changeset(attrs, ctx.user.id) |> Repo.insert()
+    loaded = Repo.get!(ProjectLand, inserted.id)
+
+    for {field, cents} <- [
+          asking_price: 32_000_012,
+          market_reference_price: 35_000_000,
+          infrastructure_estimate: 123,
+          construction_base_estimate: 50_000_050
+        ] do
+      assert Map.fetch!(loaded, field) == Money.new(cents, :BRL)
+
+      assert %{rows: [[^cents]]} =
+               Repo.query!("SELECT #{field} FROM project_lands WHERE id = $1", [
+                 Ecto.UUID.dump!(inserted.id)
+               ])
+
+      invalid =
+        ProjectLand.changeset(
+          ctx.land,
+          land_attributes(%{field => Money.new(100, :USD)}),
+          ctx.user.id
+        )
+
+      refute invalid.valid?
+    end
+  end
+
   test "ignores trusted identifiers, version and calculated outputs", ctx do
     changeset =
       ProjectLand.changeset(

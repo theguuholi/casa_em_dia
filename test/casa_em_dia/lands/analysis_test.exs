@@ -5,16 +5,18 @@ defmodule CasaEmDia.Lands.AnalysisTest do
   alias CasaEmDia.Lands.ProjectLand
   alias Decimal, as: D
 
+  defp money(reais), do: reais |> D.new() |> Money.parse!(:BRL)
+
   defp land(attrs \\ %{}) do
     struct!(
       ProjectLand,
       Map.merge(
         %{
-          asking_price: D.new(300_000),
-          market_reference_price: D.new(320_000),
+          asking_price: money(300_000),
+          market_reference_price: money(320_000),
           slope_percent: D.new(2),
-          construction_base_estimate: D.new(500_000),
-          infrastructure_estimate: D.new(0),
+          construction_base_estimate: money(500_000),
+          infrastructure_estimate: money(0),
           water_availability: :available,
           sewage_availability: :available,
           solar_orientation: :east,
@@ -31,9 +33,9 @@ defmodule CasaEmDia.Lands.AnalysisTest do
       result = Analysis.calculate(land())
       assert D.equal?(result.discount, "6.3")
       assert D.equal?(result.rate, 0)
-      assert D.equal?(result.containment, 0)
-      assert D.equal?(result.total, 300_000)
-      assert D.equal?(result.difference, 20_000)
+      assert Money.equals?(result.containment, money(0))
+      assert Money.equals?(result.total, money(300_000))
+      assert Money.equals?(result.difference, money(20_000))
       assert result.negative == 0
       assert result.pending == 0
 
@@ -52,7 +54,7 @@ defmodule CasaEmDia.Lands.AnalysisTest do
           ] do
         result = Analysis.calculate(land(%{slope_percent: D.new(slope)}))
         assert D.equal?(result.rate, rate)
-        assert D.equal?(result.containment, 5000 * rate)
+        assert Money.equals?(result.containment, money(5000 * rate))
         assert result.rate_source == :reference
       end
 
@@ -66,7 +68,7 @@ defmodule CasaEmDia.Lands.AnalysisTest do
         result = Analysis.calculate(land(%{slope_percent: nil, containment_rate: D.new(rate)}))
         assert D.equal?(result.rate, rate)
         assert result.rate_source == :informed
-        assert D.equal?(result.containment, 5000 * rate)
+        assert Money.equals?(result.containment, money(5000 * rate))
       end
     end
 
@@ -83,7 +85,7 @@ defmodule CasaEmDia.Lands.AnalysisTest do
       for attrs <- [
             %{asking_price: nil},
             %{market_reference_price: nil},
-            %{market_reference_price: D.new(0)}
+            %{market_reference_price: money(0)}
           ] do
         assert Analysis.calculate(land(attrs)).discount == nil
       end
@@ -121,15 +123,15 @@ defmodule CasaEmDia.Lands.AnalysisTest do
     end
 
     test "adds infrastructure only when a network is absent and handles zero containment without a base" do
-      for cost <- [nil, D.new(10_000)] do
+      for cost <- [nil, money(10_000)] do
         result =
           Analysis.calculate(
             land(%{infrastructure_estimate: cost, construction_base_estimate: nil})
           )
 
-        assert D.equal?(result.infrastructure, 0)
-        assert D.equal?(result.containment, 0)
-        assert D.equal?(result.total, 300_000)
+        assert Money.equals?(result.infrastructure, money(0))
+        assert Money.equals?(result.containment, money(0))
+        assert Money.equals?(result.total, money(300_000))
       end
 
       for {water, sewage} <- [
@@ -142,12 +144,12 @@ defmodule CasaEmDia.Lands.AnalysisTest do
             land(%{
               water_availability: water,
               sewage_availability: sewage,
-              infrastructure_estimate: D.new(10_000)
+              infrastructure_estimate: money(10_000)
             })
           )
 
-        assert D.equal?(result.infrastructure, 10_000)
-        assert D.equal?(result.total, 310_000)
+        assert Money.equals?(result.infrastructure, money(10_000))
+        assert Money.equals?(result.total, money(310_000))
       end
 
       assert Analysis.calculate(land(%{water_availability: :unknown})).total == nil
@@ -160,15 +162,15 @@ defmodule CasaEmDia.Lands.AnalysisTest do
     test "applies verdict precedence and includes financial risk" do
       assert Analysis.calculate(land()).verdict == "Terreno seguro — classificação da planilha"
 
-      assert Analysis.calculate(land(%{asking_price: D.new(320_000)})).verdict ==
+      assert Analysis.calculate(land(%{asking_price: money(320_000)})).verdict ==
                "Terreno seguro — classificação da planilha"
 
-      assert Analysis.calculate(land(%{asking_price: D.new(320_001)})).verdict ==
+      assert Analysis.calculate(land(%{asking_price: money(320_001)})).verdict ==
                "Terreno com risco investigável — custo de implantação supera o valor de mercado"
 
       no_checks = Enum.map(LandCheck.keys(), &%LandCheck{key: &1, answer: :no})
 
-      assert Analysis.calculate(land(%{checks: no_checks, asking_price: D.new(330_000)})).verdict ==
+      assert Analysis.calculate(land(%{checks: no_checks, asking_price: money(330_000)})).verdict ==
                "Terreno com risco investigável — pendência no checklist jurídico"
 
       assert Analysis.calculate(land(%{individual_registration: :no, checks: no_checks})).verdict ==
@@ -202,15 +204,15 @@ defmodule CasaEmDia.Lands.AnalysisTest do
       result =
         Analysis.calculate(
           land(%{
-            construction_base_estimate: D.new("100.10"),
+            construction_base_estimate: money("100.10"),
             containment_rate: D.new(5),
-            asking_price: D.new(330_000)
+            asking_price: money(330_000)
           })
         )
 
-      assert D.equal?(result.containment, "5.01")
-      assert D.equal?(result.total, "330005.01")
-      assert D.equal?(result.difference, "-10005.01")
+      assert Money.equals?(result.containment, money("5.01"))
+      assert Money.equals?(result.total, money("330005.01"))
+      assert Money.equals?(result.difference, money("-10005.01"))
       assert D.equal?(result.discount, "-3.1")
     end
 

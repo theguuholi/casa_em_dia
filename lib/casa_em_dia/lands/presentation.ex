@@ -68,16 +68,10 @@ defmodule CasaEmDia.Lands.Presentation do
   end
 
   @doc "Formats money with two decimal places and Brazilian separators."
-  @spec money(D.t() | nil) :: String.t()
+  @spec money(Money.t() | nil) :: String.t()
   def money(nil), do: "Aguardando informação"
 
-  def money(value) do
-    [integer, cents] =
-      value |> D.round(2, :half_up) |> D.to_string(:normal) |> String.split(".")
-
-    grouped = String.replace(integer, ~r/\B(?=(\d{3})+(?!\d))/, ".")
-    "R$ #{grouped},#{String.pad_trailing(cents, 2, "0")}"
-  end
+  def money(value), do: Money.to_string(value)
 
   @doc "Formats the calculated analysis as labeled values for the existing list component."
   @spec analysis_rows(ProjectLand.t()) :: [{String.t(), String.t()}]

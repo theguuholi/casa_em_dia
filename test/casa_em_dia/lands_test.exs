@@ -76,7 +76,7 @@ defmodule CasaEmDia.LandsTest do
       }
 
       assert {:error, _} = Lands.update_land(ctx.scope, ctx.project.id, attrs)
-      assert Decimal.equal?(Lands.get_land(ctx.scope, ctx.project.id).asking_price, 300_000)
+      assert Lands.get_land(ctx.scope, ctx.project.id).asking_price == Money.new(30_000_000, :BRL)
     end
   end
 end

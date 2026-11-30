@@ -73,16 +73,12 @@
       <.input
         field={@form[:asking_price]}
         label="Preço anunciado do terreno (R$)"
-        type="number"
-        min="0"
-        step="0.0001"
+        type="money"
       />
       <.input
         field={@form[:market_reference_price]}
         label="Valor de mercado de referência (R$)"
-        type="number"
-        min="0"
-        step="0.0001"
+        type="money"
       />
       <.input
         field={@form[:market_reference_date]}
@@ -97,9 +93,7 @@
       <.input
         field={@form[:construction_base_estimate]}
         label="Custo base estimado da obra (R$)"
-        type="number"
-        min="0"
-        step="0.0001"
+        type="money"
       />
       <.input
         field={@form[:containment_rate]}
@@ -115,9 +109,7 @@
       <.input
         field={@form[:infrastructure_estimate]}
         label="Solução estimada de água/esgoto, se faltar rede (R$)"
-        type="number"
-        min="0"
-        step="0.0001"
+        type="money"
       />
       <p class="text-sm text-zinc-600">
         Se água e esgoto estão disponíveis, o cálculo considera zero. Se faltar alguma rede, informe a estimativa da solução. Deixe em branco se ainda não souber o custo.

@@ -26,8 +26,10 @@ Não há upload de arquivos neste fluxo; a gestão de documentos é uma feature 
 
 ## Cálculos v1
 
-Todos os cálculos usam `Decimal`. Entradas aceitam até quatro casas decimais;
-resultados monetários usam duas, com arredondamento half-up. Valores calculados
+Valores monetários usam `Money` em BRL, com `Money.Ecto.Amount.Type` nos schemas
+e `bigint` em centavos no PostgreSQL. Área e percentuais usam `Decimal`, com até
+quatro casas decimais. Dinheiro aceita duas casas; cálculos percentuais monetários
+usam arredondamento half-up. Valores calculados
 não são aceitos do cliente nem armazenados como se fossem entradas.
 
 | Resultado | Regra |
@@ -126,3 +128,26 @@ mix precommit
 O gate inclui qualidade, análise estática e cobertura mínima de 100%. Os testes
 LiveView verificam DOM, interações e navegação; testes de domínio verificam banco,
 constraints, escopo e cálculos. Deploy usa a rotina de migrations já configurada.
+
+## Valores monetários
+
+Os quatro campos de entrada — preço anunciado, referência de mercado, base da
+obra e solução de água/esgoto — e os resultados monetários usam `Money`. O input
+compartilhado `type="money"` é texto com teclado decimal e formatação brasileira
+ao sair do campo; não tem setas de incremento. Aceita `320.000,12`, `320000,12`,
+`320000.12` e valores inteiros em reais. Um ponto seguido por três dígitos é
+separador de milhar (`1.234` = mil duzentos e trinta e quatro reais).
+
+`CasaEmDia.Currency` valida todo o texto antes de convertê-lo: letras, agrupamento
+inválido, moedas diferentes de BRL, floats e frações de centavo são rejeitados.
+Na API do contexto, strings, inteiros e Decimal representam reais; `%Money{}` já
+representa centavos, conforme a biblioteca. Exemplo: `Money.new(123, :BRL)` = R$ 1,23.
+
+A migration adicional converte os valores existentes multiplicando por 100 e
+preserva nulos. A reversão divide por 100 e restaura o tipo decimal. Se houver
+frações de centavo em registros antigos, a migration aborta atomicamente com uma
+mensagem; esses valores precisam ser resolvidos explicitamente antes do deploy.
+Não há arredondamento silencioso dos dados existentes.
+
+Referências: [Money](https://money.hexdocs.pm/readme.html) e
+[API Money](https://money.hexdocs.pm/Money.html).

@@ -7,6 +7,14 @@
 # General application configuration
 import Config
 
+config :money,
+  default_currency: :BRL,
+  separator: ".",
+  delimiter: ",",
+  symbol: true,
+  symbol_space: true,
+  minus_sign_first: false
+
 config :casa_em_dia,
   ecto_repos: [CasaEmDia.Repo],
   generators: [timestamp_type: :utc_datetime, binary_id: true]

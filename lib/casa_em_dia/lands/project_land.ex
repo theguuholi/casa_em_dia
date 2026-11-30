@@ -2,14 +2,15 @@ defmodule CasaEmDia.Lands.ProjectLand do
   @moduledoc "One optional land dossier per project. Editable estimates remain distinct from technical verification; ownership comes from the project."
   use Ecto.Schema
   import Ecto.Changeset
+  alias CasaEmDia.Currency
   alias CasaEmDia.Lands.LandCheck
 
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "project_lands" do
     field :project_id, :binary_id
-    field :asking_price, :decimal
-    field :market_reference_price, :decimal
+    field :asking_price, Money.Ecto.Amount.Type
+    field :market_reference_price, Money.Ecto.Amount.Type
     field :market_reference_date, :date
     field :market_reference_source, :string
     field :area_m2, :decimal
@@ -42,8 +43,8 @@ defmodule CasaEmDia.Lands.ProjectLand do
       default: :unknown
 
     field :individual_registration, Ecto.Enum, values: [:yes, :no, :unknown], default: :unknown
-    field :infrastructure_estimate, :decimal
-    field :construction_base_estimate, :decimal
+    field :infrastructure_estimate, Money.Ecto.Amount.Type
+    field :construction_base_estimate, Money.Ecto.Amount.Type
     field :containment_rate, :decimal
     field :notes, :string
     field :analysis_version, :string, default: "v1"
@@ -52,10 +53,10 @@ defmodule CasaEmDia.Lands.ProjectLand do
   end
 
   @typedoc "Asking price in the land record."
-  @type asking_price :: Decimal.t() | nil
+  @type asking_price :: Money.t() | nil
 
   @typedoc "Market reference price in the land record."
-  @type market_reference_price :: Decimal.t() | nil
+  @type market_reference_price :: Money.t() | nil
 
   @typedoc "Market reference date in the land record."
   @type market_reference_date :: Date.t() | nil
@@ -94,10 +95,10 @@ defmodule CasaEmDia.Lands.ProjectLand do
   @type individual_registration :: :yes | :no | :unknown
 
   @typedoc "Infrastructure estimate in the land record."
-  @type infrastructure_estimate :: Decimal.t() | nil
+  @type infrastructure_estimate :: Money.t() | nil
 
   @typedoc "Construction base estimate in the land record."
-  @type construction_base_estimate :: Decimal.t() | nil
+  @type construction_base_estimate :: Money.t() | nil
 
   @typedoc "Containment rate in the land record."
   @type containment_rate :: Decimal.t() | nil
@@ -156,7 +157,8 @@ defmodule CasaEmDia.Lands.ProjectLand do
   def changeset(land, attrs, actor_id) do
     land
     |> prepare_checks(attrs)
-    |> cast(attrs, @editable)
+    |> cast(attrs, @editable -- @amounts)
+    |> Currency.cast_fields(@amounts)
     |> validate_required([
       :area_m2,
       :property_type,
@@ -188,8 +190,7 @@ defmodule CasaEmDia.Lands.ProjectLand do
   defp prepare_checks(land, _attrs), do: land
 
   defp validate_precision(changeset) do
-    Enum.reduce(@amounts ++ [:area_m2, :slope_percent, :containment_rate], changeset, fn field,
-                                                                                         acc ->
+    Enum.reduce([:area_m2, :slope_percent, :containment_rate], changeset, fn field, acc ->
       validate_change(acc, field, &decimal_precision/2)
     end)
   end
@@ -202,11 +203,16 @@ defmodule CasaEmDia.Lands.ProjectLand do
 
   defp validate_amounts(changeset) do
     Enum.reduce(@amounts, changeset, fn field, acc ->
-      validate_number(acc, field,
-        greater_than_or_equal_to: 0,
-        less_than_or_equal_to: 999_999_999_999
-      )
+      validate_change(acc, field, &money_bounds/2)
     end)
+  end
+
+  defp money_bounds(field, %Money{amount: amount}) do
+    cond do
+      amount < 0 -> [{field, "must be greater than or equal to 0"}]
+      amount > 99_999_999_999_900 -> [{field, "must be less than or equal to 999999999999"}]
+      true -> []
+    end
   end
 
   defp validate_checklist(changeset) do

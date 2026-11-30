@@ -54,7 +54,7 @@ defmodule CasaEmDia.Lands.Analysis do
   end
 
   defp infrastructure_cost(%{water_availability: :available, sewage_availability: :available}),
-    do: D.new(0)
+    do: Money.new(0, :BRL)
 
   defp infrastructure_cost(land) do
     if land.water_availability == :unavailable or land.sewage_availability == :unavailable,
@@ -80,7 +80,7 @@ defmodule CasaEmDia.Lands.Analysis do
       negative > 0 ->
         "Terreno com risco investigável — pendência no checklist jurídico"
 
-      difference && D.negative?(difference) ->
+      difference && Money.negative?(difference) ->
         "Terreno com risco investigável — custo de implantação supera o valor de mercado"
 
       incomplete?(land, pending, difference) ->
@@ -96,31 +96,40 @@ defmodule CasaEmDia.Lands.Analysis do
       is_nil(land.slope_percent) or land.solar_orientation == :unknown or is_nil(difference)
   end
 
-  defp multiply_percent(_base, %D{coef: 0}), do: D.new(0)
+  defp multiply_percent(_base, %D{coef: 0}), do: Money.new(0, :BRL)
   defp multiply_percent(nil, _), do: nil
   defp multiply_percent(_, nil), do: nil
 
-  defp multiply_percent(base, rate),
-    do: base |> D.mult(rate) |> D.div(100) |> D.round(2, :half_up)
+  defp multiply_percent(base, rate) do
+    Decimal.Context.with(%Decimal.Context{Decimal.Context.get() | rounding: :half_up}, fn ->
+      Money.multiply(base, D.div(rate, 100))
+    end)
+  end
 
   defp discount(nil, _), do: nil
   defp discount(_, nil), do: nil
 
   defp discount(price, reference) do
-    if D.equal?(reference, 0),
+    if Money.zero?(reference),
       do: nil,
-      else: reference |> D.sub(price) |> D.div(reference) |> D.mult(100) |> D.round(1, :half_up)
+      else:
+        reference
+        |> Money.subtract(price)
+        |> Money.to_decimal()
+        |> D.div(Money.to_decimal(reference))
+        |> D.mult(100)
+        |> D.round(1, :half_up)
   end
 
   defp total(values) do
     if Enum.any?(values, &is_nil/1),
       do: nil,
-      else: values |> Enum.reduce(D.new(0), &D.add/2) |> D.round(2, :half_up)
+      else: Enum.reduce(values, Money.new(0, :BRL), &Money.add/2)
   end
 
   defp difference(nil, _), do: nil
   defp difference(_, nil), do: nil
-  defp difference(reference, total), do: reference |> D.sub(total) |> D.round(2, :half_up)
+  defp difference(reference, total), do: Money.subtract(reference, total)
 
   defp summary(negative, _, :no),
     do:

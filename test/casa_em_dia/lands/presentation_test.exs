@@ -7,9 +7,9 @@ defmodule CasaEmDia.Lands.PresentationTest do
     assert Presentation.number(nil) == "Aguardando informação"
     assert Presentation.number(Decimal.new("6.3")) == "6,3"
     assert Presentation.money(nil) == "Aguardando informação"
-    assert Presentation.money(Decimal.new(300_000)) == "R$ 300.000,00"
-    assert Presentation.money(Decimal.new("1.5")) == "R$ 1,50"
-    assert Presentation.money(Decimal.new("-1234.565")) == "R$ -1.234,57"
+    assert Presentation.money(Money.new(30_000_000, :BRL)) == "R$ 300.000,00"
+    assert Presentation.money(Money.new(150, :BRL)) == "R$ 1,50"
+    assert Presentation.money(Money.new(-123_457, :BRL)) == "R$ -1.234,57"
   end
 
   test "labels every enum and accepts string check keys without creating atoms" do
