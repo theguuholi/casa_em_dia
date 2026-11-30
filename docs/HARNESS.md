@@ -48,7 +48,9 @@ a suíte atual não precisa de partições adicionais.
 
 A action `setup-elixir` lê Elixir e OTP diretamente de `.tool-versions`, em
 modo estrito, e centraliza instalação e caches. As chaves incluem sistema,
-arquitetura, toolchain e lockfile. Dependências são conferidas em todo job com
+arquitetura, toolchain, mix.exs, lockfile e revisão. Um novo commit restaura
+o build/PLT compatível mais recente e salva o resultado atualizado; em cache
+exato, não recompila dependências. Hex/Rebar são instalados apenas por setup-beam. Dependências são conferidas em todo job com
 `--check-locked`; o CI não pode atualizar o lockfile silenciosamente.
 Os jobs não dependem de uma etapa inicial de setup nem de segredos privados.
 Há timeout por job e cancelamento de execuções antigas do mesmo PR.

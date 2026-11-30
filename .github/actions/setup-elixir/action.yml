@@ -15,28 +15,33 @@ runs:
         version-file: .tool-versions
         version-type: strict
 
-    - uses: actions/cache@v4
+    - uses: actions/cache@v5
+      id: build-cache
       with:
         path: |
           deps
           _build
-        key: ${{ runner.os }}-${{ runner.arch }}-mix-v3-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.lock') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-mix-v4-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.exs', 'mix.lock') }}-${{ github.sha }}
         restore-keys: |
-          ${{ runner.os }}-${{ runner.arch }}-mix-v3-${{ hashFiles('.tool-versions') }}-
+          ${{ runner.os }}-${{ runner.arch }}-mix-v4-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.exs', 'mix.lock') }}-
+          ${{ runner.os }}-${{ runner.arch }}-mix-v3-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.lock') }}
 
     - name: Cache Dialyzer PLT
       if: inputs.cache-plt == 'true'
-      uses: actions/cache@v4
+      uses: actions/cache@v5
       with:
         path: priv/plts
-        key: ${{ runner.os }}-${{ runner.arch }}-plt-v3-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.lock') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-plt-v4-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.exs', 'mix.lock') }}-${{ github.sha }}
         restore-keys: |
-          ${{ runner.os }}-${{ runner.arch }}-plt-v3-${{ hashFiles('.tool-versions') }}-
+          ${{ runner.os }}-${{ runner.arch }}-plt-v4-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.exs', 'mix.lock') }}-
+          ${{ runner.os }}-${{ runner.arch }}-plt-v3-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.lock') }}
 
-    - name: Install dependencies
+    # setup-beam already installs Hex and Rebar. Validate the lock on every run.
+    - name: Verify dependencies
       shell: bash
-      run: |
-        mix local.hex --force
-        mix local.rebar --force
-        mix deps.get --check-locked
-        mix deps.compile
+      run: mix deps.get --check-locked
+
+    - name: Compile dependencies
+      if: steps.build-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: mix deps.compile
