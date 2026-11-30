@@ -23,7 +23,7 @@ padrão pretendido. Prazo e quantidades são inteiros positivos. O padrão usa
 Estados e cidades têm o código oficial IBGE como chave primária inteira. O estado
 é derivado da cidade no projeto: `state_id` é virtual no formulário. Ao trocar o
 estado, a cidade é limpa; o servidor também valida que a cidade pertence ao estado.
-A busca por cidade ignora acentos e maiúsculas, limitada ao estado escolhido.
+O select de cidade lista todas as cidades do estado escolhido, sem campo de busca adicional.
 
 ```mermaid
 erDiagram

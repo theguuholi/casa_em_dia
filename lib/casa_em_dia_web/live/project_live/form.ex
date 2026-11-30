@@ -25,7 +25,6 @@ defmodule CasaEmDiaWeb.ProjectLive.Form do
      assign(socket,
        project: project,
        page_title: title,
-       city_search: "",
        cities: Geography.list_cities(project.state_id),
        form: to_form(changeset),
        similar_projects: []
@@ -34,17 +33,16 @@ defmodule CasaEmDiaWeb.ProjectLive.Form do
 
   @impl true
   def handle_event("validate", %{"project" => attrs} = params, socket) do
-    {attrs, search} =
+    attrs =
       case params["_target"] do
-        ["project", "state_id"] -> {Map.put(attrs, "city_ibge_code", ""), ""}
-        ["city_search"] -> {Map.put(attrs, "city_ibge_code", ""), params["city_search"]}
-        _ -> {attrs, socket.assigns.city_search}
+        ["project", "state_id"] -> Map.put(attrs, "city_ibge_code", "")
+        _ -> attrs
       end
 
     changeset =
       Projects.change_project(socket.assigns.current_scope, socket.assigns.project, attrs)
 
-    {:noreply, update_form(socket, changeset, search, :validate)}
+    {:noreply, update_form(socket, changeset, :validate)}
   end
 
   def handle_event("save", %{"project" => attrs}, socket) do
@@ -65,17 +63,16 @@ defmodule CasaEmDiaWeb.ProjectLive.Form do
          |> push_navigate(to: ~p"/projects/#{project}")}
 
       {:error, changeset} ->
-        {:noreply, update_form(socket, changeset, socket.assigns.city_search, changeset.action)}
+        {:noreply, update_form(socket, changeset, changeset.action)}
     end
   end
 
-  defp update_form(socket, changeset, search, action) do
+  defp update_form(socket, changeset, action) do
     state_id = Ecto.Changeset.get_field(changeset, :state_id)
 
     assign(socket,
       form: to_form(changeset, action: action),
-      city_search: search,
-      cities: Geography.list_cities(state_id, search),
+      cities: Geography.list_cities(state_id),
       similar_projects: Projects.similar_projects(socket.assigns.current_scope, changeset)
     )
   end

@@ -22,15 +22,6 @@
         required
       />
       <.input
-        name="city_search"
-        id="city-search"
-        value={@city_search}
-        label="Buscar cidade"
-        placeholder="Digite parte do nome"
-        phx-debounce="300"
-        disabled={@form[:state_id].value in [nil, ""]}
-      />
-      <.input
         field={@form[:city_ibge_code]}
         type="select"
         label="Cidade"
@@ -44,7 +35,7 @@
         id="cities-empty"
         class="text-sm text-zinc-600"
       >
-        Nenhuma cidade encontrada. Confira o estado e a busca.
+        Nenhuma cidade disponível para este estado.
       </p>
       <.input
         field={@form[:address]}

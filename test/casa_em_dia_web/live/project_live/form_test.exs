@@ -14,7 +14,7 @@ defmodule CasaEmDiaWeb.ProjectLive.FormTest do
     %{conn: log_in_user(conn, user), user: user}
   end
 
-  test "state selection resets city and name search filters local options", %{conn: conn} do
+  test "state selection lists only its cities and clears the previous selection", %{conn: conn} do
     {:ok, view, _} = live(conn, ~p"/projects/new")
     assert has_element?(view, "#project_city_ibge_code[disabled]")
 
@@ -26,30 +26,15 @@ defmodule CasaEmDiaWeb.ProjectLive.FormTest do
     assert has_element?(view, "#project_city_ibge_code option[value='3533403']")
     refute has_element?(view, "#project_city_ibge_code option[value='3106200']")
 
-    render_change(view, "validate", %{
-      "project" => %{"state_id" => "35", "city_ibge_code" => "3533403"},
-      "_target" => ["city_search"],
-      "city_search" => "sao"
-    })
-
     assert has_element?(view, "#project_city_ibge_code option[value='3550308']")
-    refute has_element?(view, "#project_city_ibge_code option[value='3533403']")
-    refute has_element?(view, "#project_city_ibge_code option[selected][value='3533403']")
-
-    render_change(view, "validate", %{
-      "project" => %{"state_id" => "35"},
-      "_target" => ["city_search"],
-      "city_search" => "not a city"
-    })
-
-    assert has_element?(view, "#cities-empty")
+    refute has_element?(view, "#city-search")
 
     render_change(view, "validate", %{
       "project" => %{"state_id" => "31", "city_ibge_code" => "3533403"},
       "_target" => ["project", "state_id"]
     })
 
-    assert has_element?(view, "#city-search[value='']")
+    refute has_element?(view, "#project_city_ibge_code option[selected][value='3533403']")
     assert has_element?(view, "#project_city_ibge_code option[value='3106200']")
     refute has_element?(view, "#project_city_ibge_code option[value='3533403']")
   end
