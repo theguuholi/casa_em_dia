@@ -53,7 +53,7 @@ Raw fragment inspection is diagnostic only. Never keep assertions such as `asser
 ## Element selection and deletion
 
 - Describe the intended hierarchy with Emmet when planning (for example `div#projects>article#projects-ID>nav>button`). Use the equivalent valid CSS selector in LiveViewTest: `#projects > article#projects-ID > nav > button` with the visible action text. Emmet abbreviations are not executed by LiveViewTest.
-- After deletion, assert the streamed element disappears and the empty state appears. To verify a reload, mount the page again with `live/2` and assert its DOM. Never replace this with `Projects.list_projects(scope) == []` or another context/database assertion.
+- After deletion, assert the streamed element disappears, the empty state appears when appropriate, and the success flash is shown on the same mounted view. Do not remount to verify an in-place stream/assign update. Use `follow_redirect/3` only when the event actually navigates. Never replace this with `Projects.list_projects(scope) == []` or another context/database assertion.
 - Keep all page scenarios in callback/behavior `describe` blocks. Private helpers are covered through observable public interactions, never called directly.
 
 ## Given, When, Then

@@ -50,15 +50,15 @@ defmodule CasaEmDiaWeb.ProjectLive.IndexTest do
 
       refute has_element?(view, "#projects-#{first.id}")
       refute has_element?(view, "#projects-empty")
+      assert has_element?(view, "#flash-info", "Projeto excluído.")
 
       view
       |> element("#projects > article#projects-#{second.id} > nav > button", "Excluir")
       |> render_click()
 
       assert has_element?(view, "#projects-empty")
-      {:ok, reloaded, _html} = conn |> log_in_user(user) |> live(~p"/projects")
-      assert has_element?(reloaded, "#projects-empty")
-      refute has_element?(reloaded, "#projects > article")
+      refute has_element?(view, "#projects > article")
+      assert has_element?(view, "#flash-info", "Projeto excluído.")
     end
   end
 
