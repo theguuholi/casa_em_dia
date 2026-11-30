@@ -13,6 +13,7 @@ defmodule CasaEmDiaWeb.CoreComponents do
       <.button>Send!</.button>
       <.button phx-click="go" class="ml-2">Send!</.button>
   """
+  attr :variant, :string, default: "primary", values: ~w(primary danger)
   attr :type, :string, default: nil
   attr :class, :string, default: nil
   attr :rest, :global, include: ~w(disabled form name value)
@@ -25,6 +26,7 @@ defmodule CasaEmDiaWeb.CoreComponents do
       type={@type}
       class={[
         "ui-button phx-submit-loading:opacity-75",
+        @variant == "danger" && "ui-button-danger",
         @class
       ]}
       {@rest}
@@ -35,9 +37,10 @@ defmodule CasaEmDiaWeb.CoreComponents do
   end
 
   @doc """
-  Renders a header with title.
+  Renders a page header with an optional accessible title ID and action slots.
   """
   attr :class, :string, default: nil
+  attr :title_id, :string, default: nil
 
   slot :inner_block, required: true
   slot :subtitle
@@ -45,9 +48,9 @@ defmodule CasaEmDiaWeb.CoreComponents do
 
   def header(assigns) do
     ~H"""
-    <header class={[@actions != [] && "flex items-center justify-between gap-6", @class]}>
+    <header class={[@actions != [] && "flex flex-wrap items-center justify-between gap-6", @class]}>
       <div>
-        <h1 class="text-lg font-semibold leading-8 text-zinc-800">
+        <h1 id={@title_id} class="text-lg font-semibold leading-8 text-zinc-800">
           {render_slot(@inner_block)}
         </h1>
         <p :if={@subtitle != []} class="mt-2 text-sm leading-6 text-zinc-600">

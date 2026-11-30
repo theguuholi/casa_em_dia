@@ -1,12 +1,11 @@
 <section class="mx-auto max-w-3xl" aria-labelledby="projects-title">
-  <div class="flex flex-wrap items-center justify-between gap-4">
-    <div>
-      <h1 id="projects-title" class="text-2xl font-semibold">Meus projetos</h1><p class="mt-2 text-sm text-zinc-600">
-        O começo da organização da sua obra.
-      </p>
-    </div>
-    <.link id="new-project" navigate={~p"/projects/new"} class="ui-button">Novo projeto</.link>
-  </div>
+  <.header title_id="projects-title">
+    Meus projetos
+    <:subtitle>O começo da organização da sua obra.</:subtitle>
+    <:actions>
+      <.link id="new-project" navigate={~p"/projects/new"} class="ui-button">Novo projeto</.link>
+    </:actions>
+  </.header>
   <div
     :if={@empty?}
     id="projects-empty"
@@ -21,7 +20,7 @@
     <article
       :for={{dom_id, project} <- @streams.projects}
       id={dom_id}
-      class="rounded-xl border border-slate-200 bg-white p-6"
+      class="project-card rounded-xl border bg-white p-6"
     >
       <h2 class="break-words text-lg font-semibold">
         <.link navigate={~p"/projects/#{project}"} class="text-link">{project.name}</.link>
@@ -30,16 +29,19 @@
         {project.city.name} / {project.city.state.abbreviation}
       </p>
       <p class="mt-1 break-words text-sm text-zinc-600">{project.address}</p>
-      <div class="mt-5 flex flex-wrap gap-5 text-sm">
+      <nav
+        aria-label={"Ações de #{project.name}"}
+        class="mt-5 flex flex-wrap items-center gap-5 text-sm"
+      >
         <.link navigate={~p"/projects/#{project}/edit"} class="text-link">Editar</.link>
-        <button
+        <.button
+          variant="danger"
           type="button"
           phx-click="delete"
           phx-value-id={project.id}
           data-confirm="Excluir este projeto? Esta ação não pode ser desfeita."
-          class="font-semibold text-red-700 underline underline-offset-4"
-        >Excluir</button>
-      </div>
+        >Excluir</.button>
+      </nav>
     </article>
   </div>
 </section>

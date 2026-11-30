@@ -20,6 +20,17 @@
 @layer components {
   .ui-button { @apply inline-flex min-h-[44px] items-center justify-center rounded-lg px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50; background: var(--color-brand); }
   .ui-button:hover { background: var(--color-ink); }
+  .ui-button-danger { color: #b91c1c; background: transparent; }
+  .ui-button-danger:hover { color: #991b1b; background: #fef2f2; }
+  .project-card { border-color: var(--color-line); transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+  .project-card:focus-within { border-color: var(--color-brand); box-shadow: 0 4px 16px rgb(24 51 66 / 8%); }
+  @media (hover: hover) {
+    .project-card:hover { border-color: var(--color-brand); box-shadow: 0 8px 24px rgb(24 51 66 / 10%); transform: translateY(-2px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .project-card { transition: none; }
+    .project-card:hover { transform: none; }
+  }
   .text-link { @apply font-semibold underline underline-offset-4; color: var(--color-brand); }
   .text-link:hover { text-decoration-thickness: 2px; }
   .site-header { @apply mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-b px-6 py-5; border-color: var(--color-line); }

@@ -43,11 +43,22 @@ defmodule CasaEmDiaWeb.ProjectLive.IndexTest do
       first = project_fixture(user)
       second = project_fixture(user, %{name: "Second"})
       {:ok, view, _} = conn |> log_in_user(user) |> live(~p"/projects")
-      view |> element("#projects-#{first.id} button", "Excluir") |> render_click()
+
+      view
+      |> element("#projects > article#projects-#{first.id} > nav > button", "Excluir")
+      |> render_click()
+
       refute has_element?(view, "#projects-#{first.id}")
       refute has_element?(view, "#projects-empty")
-      view |> element("#projects-#{second.id} button", "Excluir") |> render_click()
+
+      view
+      |> element("#projects > article#projects-#{second.id} > nav > button", "Excluir")
+      |> render_click()
+
       assert has_element?(view, "#projects-empty")
+      {:ok, reloaded, _html} = conn |> log_in_user(user) |> live(~p"/projects")
+      assert has_element?(reloaded, "#projects-empty")
+      refute has_element?(reloaded, "#projects > article")
     end
   end
 

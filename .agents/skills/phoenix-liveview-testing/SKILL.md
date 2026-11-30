@@ -50,6 +50,12 @@ test/casa_em_dia_web/live/car_live/form_test.exs
 
 Raw fragment inspection is diagnostic only. Never keep assertions such as `assert html =~ "error"`: unrelated markup can make them pass while the correct field remains broken. Add or use a stable selector for the responsible element, then assert it with `has_element?/2`, `has_element?/3`, or `element/2`.
 
+## Element selection and deletion
+
+- Describe the intended hierarchy with Emmet when planning (for example `div#projects>article#projects-ID>nav>button`). Use the equivalent valid CSS selector in LiveViewTest: `#projects > article#projects-ID > nav > button` with the visible action text. Emmet abbreviations are not executed by LiveViewTest.
+- After deletion, assert the streamed element disappears and the empty state appears. To verify a reload, mount the page again with `live/2` and assert its DOM. Never replace this with `Projects.list_projects(scope) == []` or another context/database assertion.
+- Keep all page scenarios in callback/behavior `describe` blocks. Private helpers are covered through observable public interactions, never called directly.
+
 ## Given, When, Then
 
 Write scenario names in Gherkin form: `test "given ..., when ..., then ..."`. Keep the body in the same order and mark non-obvious phases with `# Given`, `# When`, and `# Then` comments.

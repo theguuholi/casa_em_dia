@@ -34,6 +34,7 @@ Follow [docs/UI.md](docs/UI.md) for visual tokens, component reuse, accessible f
 - Follow the user's requested scope and preserve unrelated changes.
 - Prefer existing project patterns and dependencies.
 - Add stable DOM IDs to interactive elements and test targets.
+- LiveView tests interact through `live`, `element`, `form` and rendered DOM/navigation. Never call application contexts or Repo for assertions; fixtures establish Given state only. Group scenarios in `describe` by callback. Express DOM hierarchy with Emmet-style planning and executable CSS selectors.
 - Run the narrowest relevant checks while iterating, then the project completion checks above.
 
 - Keep estimates, quotations, contracts and payments distinct.
