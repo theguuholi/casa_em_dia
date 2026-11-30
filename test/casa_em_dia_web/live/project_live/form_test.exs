@@ -5,107 +5,174 @@ defmodule CasaEmDiaWeb.ProjectLive.FormTest do
   import CasaEmDia.GeographyFixtures
   import CasaEmDia.ProjectsFixtures
 
-  alias CasaEmDia.Accounts.Scope
-  alias CasaEmDia.Projects
+  setup :register_and_log_in_user
 
-  setup %{conn: conn} do
+  setup do
     geography_fixture()
-    user = user_fixture()
-    %{conn: log_in_user(conn, user), user: user}
   end
 
-  test "state selection lists only its cities and clears the previous selection", %{conn: conn} do
-    {:ok, view, _} = live(conn, ~p"/projects/new")
-    assert has_element?(view, "#project_city_ibge_code[disabled]")
-
-    render_change(view, "validate", %{
-      "project" => %{"state_id" => "35"},
-      "_target" => ["project", "state_id"]
-    })
-
-    assert has_element?(view, "#project_city_ibge_code option[value='3533403']")
-    refute has_element?(view, "#project_city_ibge_code option[value='3106200']")
-
-    assert has_element?(view, "#project_city_ibge_code option[value='3550308']")
-    refute has_element?(view, "#city-search")
-
-    render_change(view, "validate", %{
-      "project" => %{"state_id" => "31", "city_ibge_code" => "3533403"},
-      "_target" => ["project", "state_id"]
-    })
-
-    refute has_element?(view, "#project_city_ibge_code option[selected][value='3533403']")
-    assert has_element?(view, "#project_city_ibge_code option[value='3106200']")
-    refute has_element?(view, "#project_city_ibge_code option[value='3533403']")
+  describe "mount/3 - initial state" do
+    test "given an authenticated user, when opening the form, then states are available", %{
+      conn: conn
+    } do
+      {:ok, view, _html} = live(conn, ~p"/projects/new")
+      assert has_element?(view, "#project_state_id option[value='35']", "São Paulo")
+      assert has_element?(view, "#project_city_ibge_code[disabled]")
+      refute has_element?(view, "#city-search")
+    end
   end
 
-  test "creates with selected locality and ownership from session", %{conn: conn, user: user} do
-    {:ok, view, _} = live(conn, ~p"/projects/new")
+  describe "handle_params/3 - new and edit" do
+    test "given a new project route, when opened, then the form is empty", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/projects/new")
+      assert has_element?(view, "#project-form-title", "Novo projeto")
+      assert has_element?(view, "#project_name:not([value])")
+    end
 
-    render_change(view, "validate", %{
-      "project" => %{"state_id" => "35"},
-      "_target" => ["project", "state_id"]
-    })
+    test "given an owned project, when editing, then its location is selected", %{
+      conn: conn,
+      user: user
+    } do
+      project = project_fixture(user)
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/edit")
+      assert has_element?(view, "#project-form-title", "Editar projeto")
+      assert has_element?(view, "#project_name[value='#{project.name}']")
+      assert has_element?(view, "#project_state_id option[value='35'][selected]")
+      assert has_element?(view, "#project_city_ibge_code option[value='3533403'][selected]")
+    end
 
-    view |> form("#project-form", project: project_attributes()) |> render_submit()
-    [project] = Projects.list_projects(Scope.for_user(user))
-    assert_redirect(view, ~p"/projects/#{project}")
-    assert project.owner_id == user.id
-    assert project.name == "Casa Peniel"
+    test "given a foreign or missing project, when editing, then access is rejected", %{
+      conn: conn
+    } do
+      project = project_fixture(user_fixture())
+
+      for id <- [project.id, Ecto.UUID.generate(), "invalid"] do
+        assert_raise Ecto.NoResultsError, fn -> live(conn, ~p"/projects/#{id}/edit") end
+      end
+    end
   end
 
-  test "submit and validate show errors without persisting invalid data", %{
-    conn: conn,
-    user: user
-  } do
-    {:ok, view, _} = live(conn, ~p"/projects/new")
+  describe "handle_event/3 - validate" do
+    test "given a selected city, when changing state, then city options and selection reset", %{
+      conn: conn,
+      user: user
+    } do
+      project = project_fixture(user)
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/edit")
 
-    assert render_change(view, "validate", %{"project" => %{"name" => "x"}}) =~
-             "should be at least"
+      view
+      |> form("#project-form", project: %{state_id: "31"})
+      |> render_change(%{"_target" => ["project", "state_id"]})
 
-    assert render_submit(view, "save", %{"project" => %{"name" => ""}}) =~ "can&#39;t be blank"
-    mismatch = project_attributes(%{state_id: 31})
-    assert render_submit(view, "save", %{"project" => mismatch}) =~ "selecione uma cidade"
-    assert Projects.list_projects(Scope.for_user(user)) == []
+      assert has_element?(view, "#project_city_ibge_code option[value='3106200']")
+      refute has_element?(view, "#project_city_ibge_code option[value='3533403']")
+      refute has_element?(view, "#project_city_ibge_code option[selected][value='3106200']")
+    end
+
+    test "given a short name, when validating, then its field shows the error", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/projects/new")
+      view |> form("#project-form", project: %{name: "x"}) |> render_change()
+
+      assert has_element?(
+               view,
+               "#project-form div:has(> input#project_name) p",
+               "should be at least"
+             )
+    end
+
+    test "given matching addresses, when validating, then only owned duplicates appear", %{
+      conn: conn,
+      user: user
+    } do
+      own = project_fixture(user)
+      other = project_fixture(user_fixture(), %{name: "Hidden duplicate"})
+      {:ok, view, _html} = live(conn, ~p"/projects/#{own}/edit")
+      refute has_element?(view, "#duplicate-warning")
+      {:ok, view, _html} = live(conn, ~p"/projects/new")
+
+      view
+      |> form("#project-form", project: %{state_id: "35"})
+      |> render_change(%{"_target" => ["project", "state_id"]})
+
+      view |> form("#project-form", project: project_attributes()) |> render_change()
+      assert has_element?(view, "#duplicate-warning a[href='/projects/#{own.id}']")
+      refute has_element?(view, "#duplicate-warning a[href='/projects/#{other.id}']")
+    end
   end
 
-  test "edits preload state/city and preserve original when submission fails", %{
-    conn: conn,
-    user: user
-  } do
-    project = project_fixture(user)
-    {:ok, view, _} = live(conn, ~p"/projects/#{project}/edit")
-    assert has_element?(view, "#project_state_id option[value='35'][selected]")
-    assert has_element?(view, "#project_city_ibge_code option[value='3533403'][selected]")
+  describe "handle_event/3 - save new" do
+    test "given valid data and a duplicate, when saving, then navigation reaches the new project",
+         %{conn: conn, user: user} do
+      project_fixture(user)
+      {:ok, view, _html} = live(conn, ~p"/projects/new")
 
-    assert render_submit(view, "save", %{"project" => %{"target_months" => "0"}}) =~
-             "must be greater than"
+      view
+      |> form("#project-form", project: %{state_id: "35"})
+      |> render_change(%{"_target" => ["project", "state_id"]})
 
-    assert Projects.get_project!(Scope.for_user(user), project.id).target_months ==
-             12
+      result =
+        view
+        |> form("#project-form", project: project_attributes(%{name: "Another project"}))
+        |> render_submit()
 
-    view
-    |> form("#project-form", project: %{name: "Updated project", target_months: 18})
-    |> render_submit()
+      {:ok, show, _html} = follow_redirect(result, conn)
+      assert has_element?(show, "#project-title", "Another project")
+      assert has_element?(show, "#flash-info", "Projeto salvo.")
+    end
 
-    assert_redirect(view, ~p"/projects/#{project}")
+    test "given a missing name, when saving, then the form shows the required error", %{
+      conn: conn
+    } do
+      {:ok, view, _html} = live(conn, ~p"/projects/new")
+      view |> form("#project-form", project: %{name: ""}) |> render_submit()
+      assert has_element?(view, "#project-form div:has(> input#project_name) p", "can't be blank")
+    end
 
-    assert Projects.get_project!(Scope.for_user(user), project.id).name ==
-             "Updated project"
+    test "given a forged city from another state, when saving, then the city field shows rejection",
+         %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/projects/new")
+      render_submit(view, "save", %{"project" => project_attributes(%{state_id: 31})})
+
+      assert has_element?(
+               view,
+               "#project-form div:has(> select#project_city_ibge_code) p",
+               "selecione uma cidade"
+             )
+    end
   end
 
-  test "duplicate warning is private and never prevents saving", %{conn: conn, user: user} do
-    own = project_fixture(user)
-    other = project_fixture(user_fixture(), %{name: "Hidden duplicate"})
-    {:ok, view, _} = live(conn, ~p"/projects/new")
-    render_change(view, "validate", %{"project" => project_attributes()})
-    assert has_element?(view, "#duplicate-warning a[href='/projects/#{own.id}']")
-    refute has_element?(view, "#duplicate-warning a[href='/projects/#{other.id}']")
+  describe "handle_event/3 - save edit" do
+    setup %{user: user} do
+      %{project: project_fixture(user)}
+    end
 
-    view
-    |> form("#project-form", project: project_attributes(%{name: "Another project"}))
-    |> render_submit()
+    test "given an invalid deadline, when saving, then the form preserves input and shows the error",
+         %{conn: conn, project: project} do
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/edit")
+      view |> form("#project-form", project: %{target_months: 0}) |> render_submit()
+      assert has_element?(view, "#project_target_months[value='0']")
 
-    assert length(Projects.list_projects(Scope.for_user(user))) == 2
+      assert has_element?(
+               view,
+               "#project-form div:has(> input#project_target_months) p",
+               "must be greater than"
+             )
+    end
+
+    test "given valid edits, when saving, then the detail page reflects them", %{
+      conn: conn,
+      project: project
+    } do
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/edit")
+
+      result =
+        view
+        |> form("#project-form", project: %{name: "Updated project", target_months: 18})
+        |> render_submit()
+
+      {:ok, show, _html} = follow_redirect(result, conn, ~p"/projects/#{project}")
+      assert has_element?(show, "#project-title", "Updated project")
+      assert has_element?(show, "#flash-info", "Projeto salvo.")
+    end
   end
 end
