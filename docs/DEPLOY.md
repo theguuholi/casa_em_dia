@@ -80,7 +80,10 @@ binários usados pelo projeto.
 
 O comando de startup executa `CasaEmDia.Release.migrate()` antes do servidor.
 Migrations já aplicadas são ignoradas, Ecto controla a concorrência e uma falha
-impede o servidor de iniciar (`&&`). Não executa seeds nem rollback automático.
+impede o servidor de iniciar (`&&`). Após as migrations, importa o catálogo IBGE
+versionado de forma idempotente, sem acesso à API externa. Não executa seeds
+genéricos nem rollback automático. O catálogo adiciona 5.598 registros; considere
+esse volume ao dimensionar o limite de linhas do banco.
 Migrations longas exigem planejamento separado por causa do timeout de startup.
 
 HTTPS termina no proxy do Gigalixir; Phoenix usa `x-forwarded-proto` para evitar

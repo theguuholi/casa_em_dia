@@ -2,8 +2,8 @@
 
 Aplicativo em Phoenix LiveView para organizar etapas da construção e reunir
 documentos, decisões e informações para consultar a história de um imóvel.
-O repositório contém a base Phoenix com autenticação; as funcionalidades do
-produto ainda serão implementadas.
+O cadastro de projetos reúne localização e objetivos da obra, com acesso privado
+por usuário. Veja [o modelo e a operação do cadastro](docs/PROJECTS.md).
 
 ## Desenvolvimento
 
@@ -34,7 +34,8 @@ A primeira execução do Dialyzer cria o cache PLT e pode levar alguns minutos.
 GitHub Actions executa os controles em PRs, pushes para `master` e manualmente.
 Os testes rodam uma vez, junto da cobertura; o relatório fica nos artifacts.
 São três jobs: qualidade, Dialyzer e testes/cobertura, com setup compartilhado.
-Não há deploy automático configurado.
+Após os checks, pushes em `master` podem fazer deploy no Gigalixir conforme
+a configuração descrita no guia de deploy.
 
 ## Harness e regras
 

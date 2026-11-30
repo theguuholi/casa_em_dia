@@ -1,12 +1,13 @@
 defmodule CasaEmDia.Release do
   @moduledoc """
-  Runs database migrations from a production release without starting the web server.
+  Runs migrations and imports the bundled IBGE catalog before starting the web server.
   Startup stops on migration failure so the application never serves an outdated schema.
   """
 
   @doc """
   Applies pending migrations for every configured repository and returns `:ok`.
-  Raises if a repository cannot start or a migration fails. Already applied migrations
+  Imports the bundled geography catalog idempotently after migrations.
+  Raises if a repository cannot start, a migration fails, or the import fails. Already applied migrations
   are skipped by Ecto, which also locks migrations against concurrent startup attempts.
   """
   @spec migrate() :: :ok
@@ -14,7 +15,11 @@ defmodule CasaEmDia.Release do
     Application.load(:casa_em_dia)
 
     for repo <- Application.fetch_env!(:casa_em_dia, :ecto_repos) do
-      {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :up, all: true))
+      {:ok, _, _} =
+        Ecto.Migrator.with_repo(repo, fn started_repo ->
+          Ecto.Migrator.run(started_repo, :up, all: true)
+          CasaEmDia.Geography.Catalog.import!(started_repo)
+        end)
     end
 
     :ok

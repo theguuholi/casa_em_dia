@@ -1,0 +1,24 @@
+<section class="settings-shell" aria-labelledby="project-title">
+  <.link navigate={~p"/projects"} class="text-link text-sm">Meus projetos</.link>
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+    <h1 id="project-title" class="break-words text-2xl font-semibold">{@project.name}</h1>
+    <.link id="edit-project" navigate={~p"/projects/#{@project}/edit"} class="ui-button">Editar projeto</.link>
+  </div>
+  <div class="settings-panel mt-6">
+    <.list>
+      <:item title="Estado">{@project.city.state.name}</:item>
+      <:item title="Cidade">{@project.city.name}</:item>
+      <:item title="Endereço"><span class="break-words">{@project.address}</span></:item>
+      <:item title="Financiamento aprovado">
+        {if @project.financing_approved, do: "Sim", else: "Não"}
+      </:item>
+      <:item title="Prazo para morar">{@project.target_months} meses</:item>
+      <:item title="Moradores hoje">{@project.current_residents}</:item>
+      <:item title="Moradores em 10–15 anos">{@project.future_residents}</:item>
+      <:item title="Padrão pretendido">{@standard}</:item>
+    </.list>
+    <p class="mt-6 text-sm text-zinc-600">
+      O padrão pretendido é uma referência. Nenhum cálculo de CUB está sendo realizado nesta etapa.
+    </p>
+  </div>
+</section>

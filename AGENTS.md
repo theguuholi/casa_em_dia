@@ -5,6 +5,7 @@ Casa em Dia is an Elixir 1.18 application built with Phoenix 1.7, LiveView, Ecto
 ## Project facts
 
 - Reuse the existing Finch HTTP client; Req is not installed.
+- Persist enum fields as `:string` columns and declare allowed values with `Ecto.Enum` in schemas. Never use native PostgreSQL enums or integer-backed enum mappings.
 - Inspect `lib/casa_em_dia_web/router.ex` before placing routes; preserve existing pipelines and live sessions.
 - Authentication uses `current_user` through UserAuth, not `current_scope`.
 - Preserve the app.html.heex layout. Shared components are grouped into CoreComponents, FormComponents, InputComponents, FeedbackComponents, ModalComponents and DataComponents; import them through CasaEmDiaWeb.

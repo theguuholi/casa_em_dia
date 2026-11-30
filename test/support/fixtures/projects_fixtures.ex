@@ -1,0 +1,25 @@
+defmodule CasaEmDia.ProjectsFixtures do
+  @moduledoc "Project fixtures that always declare an owning account and valid IBGE references."
+  alias CasaEmDia.GeographyFixtures
+  alias CasaEmDia.Projects
+
+  def project_attributes(attrs \\ %{}) do
+    Enum.into(attrs, %{
+      name: "Casa Peniel",
+      address: "Rua das Flores, 100, casa 2",
+      state_id: 35,
+      city_ibge_code: 3_533_403,
+      financing_approved: true,
+      target_months: 12,
+      current_residents: 4,
+      future_residents: 4,
+      construction_standard: :normal
+    })
+  end
+
+  def project_fixture(user, attrs \\ %{}) do
+    GeographyFixtures.geography_fixture()
+    {:ok, project} = Projects.create_project(user, project_attributes(attrs))
+    Projects.get_project!(user, project.id)
+  end
+end

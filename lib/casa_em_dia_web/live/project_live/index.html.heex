@@ -1,0 +1,45 @@
+<section class="mx-auto max-w-3xl" aria-labelledby="projects-title">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 id="projects-title" class="text-2xl font-semibold">Meus projetos</h1><p class="mt-2 text-sm text-zinc-600">
+        O começo da organização da sua obra.
+      </p>
+    </div>
+    <.link id="new-project" navigate={~p"/projects/new"} class="ui-button">Novo projeto</.link>
+  </div>
+  <div
+    :if={@empty?}
+    id="projects-empty"
+    class="mt-8 rounded-xl border border-dashed border-slate-300 p-8 text-center"
+  >
+    <h2 class="text-lg font-semibold">Sua próxima obra começa aqui</h2>
+    <p class="mt-2 text-sm text-zinc-600">
+      Cadastre o endereço e os objetivos do seu primeiro projeto.
+    </p>
+  </div>
+  <div id="projects" phx-update="stream" class="mt-8 space-y-4">
+    <article
+      :for={{dom_id, project} <- @streams.projects}
+      id={dom_id}
+      class="rounded-xl border border-slate-200 bg-white p-6"
+    >
+      <h2 class="break-words text-lg font-semibold">
+        <.link navigate={~p"/projects/#{project}"} class="text-link">{project.name}</.link>
+      </h2>
+      <p class="mt-2 text-sm text-zinc-600">
+        {project.city.name} / {project.city.state.abbreviation}
+      </p>
+      <p class="mt-1 break-words text-sm text-zinc-600">{project.address}</p>
+      <div class="mt-5 flex flex-wrap gap-5 text-sm">
+        <.link navigate={~p"/projects/#{project}/edit"} class="text-link">Editar</.link>
+        <button
+          type="button"
+          phx-click="delete"
+          phx-value-id={project.id}
+          data-confirm="Excluir este projeto? Esta ação não pode ser desfeita."
+          class="font-semibold text-red-700 underline underline-offset-4"
+        >Excluir</button>
+      </div>
+    </article>
+  </div>
+</section>

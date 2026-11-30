@@ -1,0 +1,121 @@
+<section class="settings-shell" aria-labelledby="project-form-title">
+  <.link navigate={~p"/projects"} class="text-link text-sm">Meus projetos</.link>
+  <h1 id="project-form-title" class="mt-6 text-2xl font-semibold">{@page_title}</h1>
+  <p class="mt-2 text-sm text-zinc-600">
+    Informe o local e os objetivos da obra. Você pode editar estes dados depois.
+  </p>
+  <div class="settings-panel mt-6">
+    <.simple_form for={@form} id="project-form" phx-change="validate" phx-submit="save">
+      <.input
+        field={@form[:name]}
+        label="Nome do projeto"
+        placeholder="Ex.: Casa Peniel"
+        maxlength="120"
+        required
+      />
+      <.input
+        field={@form[:state_id]}
+        type="select"
+        label="Estado"
+        prompt="Selecione o estado"
+        options={Enum.map(@states, &{&1.name, &1.id})}
+        required
+      />
+      <.input
+        name="city_search"
+        id="city-search"
+        value={@city_search}
+        label="Buscar cidade"
+        placeholder="Digite parte do nome"
+        phx-debounce="300"
+        disabled={@form[:state_id].value in [nil, ""]}
+      />
+      <.input
+        field={@form[:city_ibge_code]}
+        type="select"
+        label="Cidade"
+        prompt="Selecione a cidade"
+        options={Enum.map(@cities, &{&1.name, &1.id})}
+        required
+        disabled={@form[:state_id].value in [nil, ""]}
+      />
+      <p
+        :if={@cities == [] and @form[:state_id].value not in [nil, ""]}
+        id="cities-empty"
+        class="text-sm text-zinc-600"
+      >
+        Nenhuma cidade encontrada. Confira o estado e a busca.
+      </p>
+      <.input
+        field={@form[:address]}
+        label="Endereço completo"
+        placeholder="Rua, número e unidade, se houver"
+        maxlength="300"
+        required
+      />
+      <aside
+        :if={@similar_projects != []}
+        id="duplicate-warning"
+        role="status"
+        class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+      >
+        <p>
+          Você já tem projetos nesta cidade com o mesmo endereço. Pode continuar se for outra obra.
+        </p>
+        <ul class="mt-2 space-y-2">
+          <li :for={project <- @similar_projects}>
+            <.link navigate={~p"/projects/#{project}"} class="text-link">{project.name}</.link>
+          </li>
+        </ul>
+      </aside>
+      <.input
+        field={@form[:financing_approved]}
+        type="select"
+        label="Tem aprovação de financiamento?"
+        options={[{"Não", false}, {"Sim", true}]}
+        required
+      />
+      <.input
+        field={@form[:target_months]}
+        type="number"
+        label="Prazo para estar morando no imóvel (meses)"
+        min="1"
+        max="2147483647"
+        required
+      />
+      <.input
+        field={@form[:current_residents]}
+        type="number"
+        label="Número de moradores hoje"
+        min="1"
+        max="2147483647"
+        required
+      />
+      <.input
+        field={@form[:future_residents]}
+        type="number"
+        label="Moradores previstos em 10–15 anos"
+        min="1"
+        max="2147483647"
+        required
+      />
+      <.input
+        field={@form[:construction_standard]}
+        type="select"
+        label="Padrão pretendido"
+        prompt="Selecione o padrão"
+        options={[{"Baixo", :low}, {"Normal", :normal}, {"Alto", :high}]}
+        required
+      />
+      <p class="text-sm text-zinc-600">
+        Referência para um orçamento futuro. Este cadastro não calcula o CUB.
+      </p>
+      <:actions>
+        <.button phx-disable-with="Salvando...">Salvar projeto</.button><.link
+          navigate={~p"/projects"}
+          class="text-link text-sm"
+        >Cancelar</.link>
+      </:actions>
+    </.simple_form>
+  </div>
+</section>

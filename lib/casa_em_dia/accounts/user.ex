@@ -13,6 +13,42 @@ defmodule CasaEmDia.Accounts.User do
     timestamps(type: :utc_datetime)
   end
 
+  @typedoc "Persisted account identifier."
+  @type id :: Ecto.UUID.t() | nil
+
+  @typedoc "Account email address."
+  @type email :: String.t() | nil
+
+  @typedoc "Virtual password, removed after hashing."
+  @type password :: String.t() | nil
+
+  @typedoc "Stored Bcrypt password hash."
+  @type hashed_password :: String.t() | nil
+
+  @typedoc "Virtual password used for sensitive account updates."
+  @type current_password :: String.t() | nil
+
+  @typedoc "Email confirmation timestamp."
+  @type confirmed_at :: DateTime.t() | nil
+
+  @typedoc "Account creation timestamp."
+  @type inserted_at :: DateTime.t() | nil
+
+  @typedoc "Last account update timestamp."
+  @type updated_at :: DateTime.t() | nil
+
+  @typedoc "Persisted or newly built user record."
+  @type t :: %__MODULE__{
+          id: id(),
+          email: email(),
+          password: password(),
+          hashed_password: hashed_password(),
+          current_password: current_password(),
+          confirmed_at: confirmed_at(),
+          inserted_at: inserted_at(),
+          updated_at: updated_at()
+        }
+
   @doc """
   A user changeset for registration.
 
