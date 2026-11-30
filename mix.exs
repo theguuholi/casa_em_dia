@@ -10,7 +10,7 @@ defmodule CasaEmDia.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
-      test_coverage: [summary: [threshold: 80]],
+      test_coverage: [tool: ExCoveralls],
       dialyzer: [
         plt_file: {:no_warn, "priv/plts/dialyzer.plt"},
         plt_add_apps: [:mix, :ex_unit],
@@ -19,7 +19,15 @@ defmodule CasaEmDia.MixProject do
     ]
   end
 
-  def cli, do: [preferred_envs: [precommit: :test]]
+  def cli,
+    do: [
+      preferred_envs: [
+        precommit: :test,
+        coveralls: :test,
+        "coveralls.html": :test,
+        "coveralls.json": :test
+      ]
+    ]
 
   # Configuration for the OTP application.
   #
@@ -40,6 +48,7 @@ defmodule CasaEmDia.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
+      {:excoveralls, "~> 0.18", only: :test},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:sobelow, "~> 0.14", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
@@ -88,7 +97,7 @@ defmodule CasaEmDia.MixProject do
         "credo --strict",
         "sobelow --config",
         "dialyzer",
-        "test --cover",
+        "coveralls.html",
         "assets.build"
       ],
       setup: ["deps.get", "ecto.setup", "assets.setup", "assets.build"],

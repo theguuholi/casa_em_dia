@@ -27,7 +27,8 @@ mix precommit
 ```
 
 Executa compilação sem warnings, verificação de dependências, formatação,
-Credo, Sobelow, Dialyzer, testes com cobertura e build dos assets.
+Credo, Sobelow, Dialyzer, testes com ExCoveralls exigindo 100% de cobertura e build dos assets.
+O relatório HTML é gerado em `cover/excoveralls.html`, sem exclusões de arquivos.
 A primeira execução do Dialyzer cria o cache PLT e pode levar alguns minutos.
 
 GitHub Actions executa os controles em PRs, pushes para `master` e manualmente.

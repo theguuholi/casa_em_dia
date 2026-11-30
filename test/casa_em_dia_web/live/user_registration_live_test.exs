@@ -37,6 +37,22 @@ defmodule CasaEmDiaWeb.UserRegistrationLiveTest do
   end
 
   describe "register user" do
+    test "given a rejected submission, when corrected, then validation clears the error", %{
+      conn: conn
+    } do
+      {:ok, view, _html} = live(conn, ~p"/users/register")
+
+      view
+      |> form("#registration_form", user: %{email: "invalid", password: "short"})
+      |> render_submit()
+
+      assert has_element?(view, "#registration_form", "Oops, something went wrong!")
+
+      view |> form("#registration_form", user: valid_user_attributes()) |> render_change()
+      refute has_element?(view, "#registration_form", "Oops, something went wrong!")
+      refute has_element?(view, "#registration_form", "must have the @ sign")
+    end
+
     test "creates account and logs the user in", %{conn: conn} do
       {:ok, lv, _html} = live(conn, ~p"/users/register")
 

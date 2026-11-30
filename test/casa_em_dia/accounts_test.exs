@@ -222,6 +222,12 @@ defmodule CasaEmDia.AccountsTest do
       assert Repo.get_by(UserToken, user_id: user.id)
     end
 
+    test "rejects malformed base64 without changing the email", %{user: user} do
+      assert Accounts.update_user_email(user, "!invalid-token!") == :error
+      assert Repo.get!(User, user.id).email == user.email
+      assert Repo.get_by(UserToken, user_id: user.id)
+    end
+
     test "does not update email if user email changed", %{user: user, token: token} do
       assert Accounts.update_user_email(%{user | email: "current@example.com"}, token) == :error
       assert Repo.get!(User, user.id).email == user.email

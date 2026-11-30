@@ -23,15 +23,16 @@ MIX_ENV=test mix compile --warnings-as-errors
 MIX_ENV=test mix credo --strict
 MIX_ENV=test mix sobelow --config
 MIX_ENV=test mix dialyzer
-mix test --cover
+mix coveralls.html
 mix assets.build
 ```
 
 Credo segue o estilo da referência. Sobelow usa o router local e falha em achados
 de alta severidade, sem copiar exceções de infraestrutura. Dialyzer guarda o PLT
-em priv/plts/, ignorado pelo Git. Cobertura exige no mínimo 80% sobre todos os módulos, incluindo o scaffold e
-os helpers de teste. É o piso inicial deste projeto; não importa as exclusões
-nem o limite de 93,5% do aplicativo de referência.
+em priv/plts/, ignorado pelo Git. ExCoveralls exige 100% das linhas relevantes, incluindo os helpers de teste,
+sem excluir arquivos. O limite está em coveralls.json e valores são arredondados
+para baixo. Arquivos sem linhas executáveis são apresentados como cobertos.
+O relatório HTML fica em cover/excoveralls.html; o comando falha abaixo de 100%.
 
 ## Pipeline
 
