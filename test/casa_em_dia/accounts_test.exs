@@ -1,9 +1,9 @@
 defmodule CasaEmDia.AccountsTest do
   use CasaEmDia.DataCase
 
-  alias CasaEmDia.Accounts
-
   import CasaEmDia.AccountsFixtures
+
+  alias CasaEmDia.Accounts
   alias CasaEmDia.Accounts.{User, UserToken}
 
   describe "get_user_by_email/1" do
@@ -218,6 +218,12 @@ defmodule CasaEmDia.AccountsTest do
 
     test "does not update email with invalid token", %{user: user} do
       assert Accounts.update_user_email(user, "oops") == :error
+      assert Repo.get!(User, user.id).email == user.email
+      assert Repo.get_by(UserToken, user_id: user.id)
+    end
+
+    test "rejects malformed base64 without changing the email", %{user: user} do
+      assert Accounts.update_user_email(user, "!invalid-token!") == :error
       assert Repo.get!(User, user.id).email == user.email
       assert Repo.get_by(UserToken, user_id: user.id)
     end

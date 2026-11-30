@@ -1,9 +1,10 @@
 defmodule CasaEmDiaWeb.UserSettingsLiveTest do
   use CasaEmDiaWeb.ConnCase, async: true
 
-  alias CasaEmDia.Accounts
   import Phoenix.LiveViewTest
   import CasaEmDia.AccountsFixtures
+
+  alias CasaEmDia.Accounts
 
   describe "Settings page" do
     test "renders settings page", %{conn: conn} do

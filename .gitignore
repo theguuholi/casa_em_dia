@@ -35,3 +35,9 @@ casa_em_dia-*.tar
 npm-debug.log
 /assets/node_modules/
 
+
+# Local analysis caches and secrets
+/priv/plts/
+.env
+.env.*
+!.env.example

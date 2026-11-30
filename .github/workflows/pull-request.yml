@@ -1,0 +1,71 @@
+name: Pull Request Checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  MIX_ENV: test
+
+jobs:
+  checks:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Quality
+            task: ci.quality
+            cache-plt: "false"
+          - name: Dialyzer
+            task: ci.analysis
+            cache-plt: "true"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-elixir
+        with:
+          cache-plt: ${{ matrix.cache-plt }}
+      - name: Run checks
+        run: mix ${{ matrix.task }}
+
+  coverage:
+    name: Tests and Coverage (100%)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: casa_em_dia_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-elixir
+      - name: Run tests and enforce coverage
+        run: mix ci.coverage
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: cover/
+          retention-days: 7

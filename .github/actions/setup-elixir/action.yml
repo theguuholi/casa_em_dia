@@ -1,0 +1,47 @@
+name: Setup Elixir Project
+description: Install the repository toolchain and restore BEAM caches
+
+inputs:
+  cache-plt:
+    description: Restore the Dialyzer cache for analysis jobs
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: erlef/setup-beam@v1
+      with:
+        version-file: .tool-versions
+        version-type: strict
+
+    - uses: actions/cache@v5
+      id: build-cache
+      with:
+        path: |
+          deps
+          _build
+        key: ${{ runner.os }}-${{ runner.arch }}-mix-v4-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.exs', 'mix.lock') }}-${{ github.sha }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-mix-v4-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.exs', 'mix.lock') }}-
+          ${{ runner.os }}-${{ runner.arch }}-mix-v3-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.lock') }}
+
+    - name: Cache Dialyzer PLT
+      if: inputs.cache-plt == 'true'
+      uses: actions/cache@v5
+      with:
+        path: priv/plts
+        key: ${{ runner.os }}-${{ runner.arch }}-plt-v4-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.exs', 'mix.lock') }}-${{ github.sha }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-plt-v4-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.exs', 'mix.lock') }}-
+          ${{ runner.os }}-${{ runner.arch }}-plt-v3-${{ hashFiles('.tool-versions') }}-${{ hashFiles('mix.lock') }}
+
+    # setup-beam already installs Hex and Rebar. Validate the lock on every run.
+    - name: Verify dependencies
+      shell: bash
+      run: mix deps.get --check-locked
+
+    - name: Compile dependencies
+      if: steps.build-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: mix deps.compile

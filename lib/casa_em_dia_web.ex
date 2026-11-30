@@ -87,8 +87,13 @@ defmodule CasaEmDiaWeb do
 
       # HTML escaping functionality
       import Phoenix.HTML
-      # Core UI components
+      # Shared components, grouped by responsibility
       import CasaEmDiaWeb.CoreComponents
+      import CasaEmDiaWeb.DataComponents
+      import CasaEmDiaWeb.FeedbackComponents
+      import CasaEmDiaWeb.FormComponents
+      import CasaEmDiaWeb.InputComponents
+      import CasaEmDiaWeb.ModalComponents
 
       # Shortcut for generating JS commands
       alias Phoenix.LiveView.JS
