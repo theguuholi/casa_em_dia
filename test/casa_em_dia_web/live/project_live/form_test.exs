@@ -23,9 +23,27 @@ defmodule CasaEmDiaWeb.ProjectLive.FormTest do
   end
 
   describe "handle_params/3 - new and edit" do
+    test "given an open form, when returning to projects, then the list is displayed", %{
+      conn: conn
+    } do
+      {:ok, view, _html} = live(conn, ~p"/projects/new")
+
+      result =
+        view
+        |> element(
+          "section[aria-labelledby='project-form-title'] a[href='/projects']",
+          "Voltar aos projetos"
+        )
+        |> render_click()
+
+      {:ok, index, _html} = follow_redirect(result, conn, ~p"/projects")
+      assert has_element?(index, "#projects-title", "Meus projetos")
+      assert has_element?(index, "#projects-empty")
+    end
+
     test "given a new project route, when opened, then the form is empty", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/projects/new")
-      assert has_element?(view, "#project-form-title", "Novo projeto")
+      assert has_element?(view, "header h1#project-form-title", "Novo projeto")
       assert has_element?(view, "#project_name:not([value])")
     end
 
@@ -35,7 +53,7 @@ defmodule CasaEmDiaWeb.ProjectLive.FormTest do
     } do
       project = project_fixture(user)
       {:ok, view, _html} = live(conn, ~p"/projects/#{project}/edit")
-      assert has_element?(view, "#project-form-title", "Editar projeto")
+      assert has_element?(view, "header h1#project-form-title", "Editar projeto")
       assert has_element?(view, "#project_name[value='#{project.name}']")
       assert has_element?(view, "#project_state_id option[value='35'][selected]")
       assert has_element?(view, "#project_city_ibge_code option[value='3533403'][selected]")
