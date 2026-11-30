@@ -30,6 +30,7 @@ config :casa_em_dia, CasaEmDiaWeb.Endpoint,
 # For production it's recommended to configure a different adapter
 # at the `config/runtime.exs`.
 config :casa_em_dia, CasaEmDia.Mailer, adapter: Swoosh.Adapters.Local
+config :casa_em_dia, :email_sender, {"Casa em Dia", "contact@example.com"}
 
 # Configure esbuild (the version is required)
 config :esbuild,

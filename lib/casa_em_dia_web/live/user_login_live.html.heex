@@ -1,30 +1,25 @@
-<section class="auth-grid" aria-labelledby="login-title">
-  <div class="auth-intro">
-    <p class="intro-label">Seu caderno da casa</p>
-    <h1 id="login-title">Bom ter você<br />por aqui.</h1>
-    <p>Entre na sua conta para continuar construindo essa história.</p>
-    <.link href={~p"/"} class="text-link">Conheça o Casa em Dia</.link>
-  </div>
-  <div class="auth-panel">
-    <h2>Entrar na sua conta</h2>
-    <p class="auth-description">
-      Ainda não tem uma?
-      <.link id="login-register" navigate={~p"/users/register"} class="text-link">Criar conta</.link>
-    </p>
-    <.simple_form for={@form} id="login_form" action={~p"/users/log_in"} phx-update="ignore">
-      <.input field={@form[:email]} type="email" label="E-mail" autocomplete="username" required />
-      <.input
-        field={@form[:password]}
-        type="password"
-        label="Senha"
-        autocomplete="current-password"
-        required
-      />
-      <:actions>
-        <.input field={@form[:remember_me]} type="checkbox" label="Manter conectado" />
-        <.link id="login-reset" href={~p"/users/reset_password"} class="text-link text-sm">Esqueci minha senha</.link>
-      </:actions>
-      <:actions><.button phx-disable-with="Entrando..." class="w-full">Entrar</.button></:actions>
-    </.simple_form>
-  </div>
+<section class="auth-form-shell auth-panel" aria-labelledby="login-title">
+  <h1 id="login-title">Entrar na sua conta</h1>
+  <p class="auth-description">
+    Ainda não tem uma?
+    <.link id="login-register" navigate={~p"/users/register"} class="text-link">Criar conta</.link>
+  </p>
+  <.simple_form for={@form} id="login_form" action={~p"/users/log_in"} phx-update="ignore">
+    <.input field={@form[:email]} type="email" label="E-mail" autocomplete="username" required />
+    <.input
+      field={@form[:password]}
+      type="password"
+      label="Senha"
+      autocomplete="current-password"
+      required
+    />
+    <:actions>
+      <.input field={@form[:remember_me]} type="checkbox" label="Manter conectado" />
+      <.link id="login-reset" href={~p"/users/reset_password"} class="text-link text-sm">Esqueci minha senha</.link>
+    </:actions>
+    <:actions><.button phx-disable-with="Entrando..." class="w-full">Entrar</.button></:actions>
+  </.simple_form>
+  <p class="auth-secondary">
+    <.link id="login-confirm" href={~p"/users/confirm"} class="text-link">Reenviar confirmação de e-mail</.link>
+  </p>
 </section>

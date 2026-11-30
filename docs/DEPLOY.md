@@ -98,9 +98,14 @@ Isso não interrompe um deploy já iniciado. Para voltar código, reverta o comm
 `master` e passe pelo CI. Mudanças de banco precisam ser compatíveis com a versão
 anterior; voltar código não desfaz migrations. Configure backups no novo provedor.
 
-O envio real de e-mail ainda precisa de um adapter/provedor de produção; o adapter
-Local atual não entrega confirmação de conta nem recuperação de senha. As chaves
-antigas de Brevo/Stripe/etc. não configuram esses serviços automaticamente neste app.
+Em produção, o mailer usa Brevo com `BREVO_API_KEY` e `MAIL_FROM` obrigatórios.
+`MAIL_FROM` deve ser um remetente ativo e autorizado na conta Brevo. O transporte
+HTTP reutiliza Finch. Desenvolvimento mantém o adapter Local e testes usam Test.
+Nunca habilite o adapter Local em produção: o armazenamento local está desativado.
+Se a entrega falhar depois da criação da conta, o cadastro orienta a entrar com
+senha e reenviar a confirmação, sem derrubar o LiveView nem pedir novo cadastro.
+Verificar remetente na API não garante entrega na caixa de entrada; a validação
+final de envio deve ser feita pelo responsável após o deploy.
 
 Referências: [releases](https://docs.gigalixir.com/modify-app/releases),
 [migrations no startup](https://docs.gigalixir.com/database),

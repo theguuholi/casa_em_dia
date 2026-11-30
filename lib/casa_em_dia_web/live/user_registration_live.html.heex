@@ -1,0 +1,35 @@
+<section class="auth-form-shell auth-panel" aria-labelledby="registration-title">
+  <h1 id="registration-title">Criar sua conta</h1>
+  <p class="auth-description">
+    Já tem uma conta?
+    <.link id="registration-login" navigate={~p"/users/log_in"} class="text-link">Entrar</.link>
+  </p>
+  <.simple_form
+    for={@form}
+    id="registration_form"
+    phx-submit="save"
+    phx-change="validate"
+    phx-trigger-action={@trigger_submit}
+    action={~p"/users/log_in?_action=registered"}
+    method="post"
+  >
+    <.error :if={@check_errors}>Confira os campos abaixo para continuar.</.error>
+    <.input field={@form[:email]} type="email" label="E-mail" autocomplete="username" required />
+    <div>
+      <.input
+        field={@form[:password]}
+        type="password"
+        label="Senha"
+        autocomplete="new-password"
+        aria-describedby="password-guidance"
+        required
+      />
+      <p id="password-guidance" class="password-help">
+        Use pelo menos 12 caracteres, com maiúscula, minúscula e número ou símbolo.
+      </p>
+    </div>
+    <:actions>
+      <.button phx-disable-with="Criando conta..." class="w-full">Criar conta</.button>
+    </:actions>
+  </.simple_form>
+</section>
