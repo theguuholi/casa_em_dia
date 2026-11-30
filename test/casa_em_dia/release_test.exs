@@ -31,7 +31,7 @@ defmodule CasaEmDia.ReleaseTest do
     try do
       assert :ok = CasaEmDia.Release.migrate()
 
-      assert %{rows: [["users"], ["users_tokens"]]} =
+      assert %{rows: [["cities"], ["projects"], ["states"], ["users"], ["users_tokens"]]} =
                Ecto.Adapters.SQL.query!(
                  MigrationRepo,
                  "SELECT table_name FROM information_schema.tables " <>

@@ -46,7 +46,7 @@ defmodule CasaEmDiaWeb.ConnCase do
   """
   def register_and_log_in_user(%{conn: conn}) do
     user = CasaEmDia.AccountsFixtures.user_fixture()
-    %{conn: log_in_user(conn, user), user: user}
+    %{conn: log_in_user(conn, user), user: user, scope: CasaEmDia.Accounts.Scope.for_user(user)}
   end
 
   @doc """

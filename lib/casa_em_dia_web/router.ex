@@ -15,7 +15,7 @@ defmodule CasaEmDiaWeb.Router do
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
     }
 
-    plug :fetch_current_user
+    plug :fetch_current_scope_for_user
   end
 
   pipeline :api do
@@ -71,6 +71,10 @@ defmodule CasaEmDiaWeb.Router do
 
     live_session :require_authenticated_user,
       on_mount: [{CasaEmDiaWeb.UserAuth, :ensure_authenticated}] do
+      live "/projects", ProjectLive.Index, :index
+      live "/projects/new", ProjectLive.Form, :new
+      live "/projects/:id/edit", ProjectLive.Form, :edit
+      live "/projects/:id", ProjectLive.Show, :show
       live "/users/settings", UserSettingsLive, :edit
       live "/users/settings/confirm_email/:token", UserSettingsLive, :confirm_email
     end
@@ -81,8 +85,8 @@ defmodule CasaEmDiaWeb.Router do
 
     delete "/users/log_out", UserSessionController, :delete
 
-    live_session :current_user,
-      on_mount: [{CasaEmDiaWeb.UserAuth, :mount_current_user}] do
+    live_session :current_scope,
+      on_mount: [{CasaEmDiaWeb.UserAuth, :mount_current_scope}] do
       live "/users/confirm/:token", UserConfirmationLive, :edit
       live "/users/confirm", UserConfirmationInstructionsLive, :new
     end

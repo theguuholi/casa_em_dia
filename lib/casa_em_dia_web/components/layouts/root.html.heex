@@ -25,9 +25,12 @@
       Casa em Dia</a>
       <nav aria-label="Navegação principal">
         <ul class="flex flex-wrap items-center justify-end gap-4">
-          <%= if @current_user do %>
+          <%= if @current_scope do %>
+            <li>
+              <.link href={~p"/projects"} class="text-sm font-semibold">Meus projetos</.link>
+            </li>
             <li class="text-[0.8125rem] leading-6 text-zinc-900">
-              {@current_user.email}
+              {@current_scope.user.email}
             </li>
             <li>
               <.link

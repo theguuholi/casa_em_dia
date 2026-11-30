@@ -9,11 +9,26 @@ Enforce invariants at the changeset and database layers, and enforce ownership a
 
 ## Schema and changeset
 
-- Use `:string` in `Ecto.Schema` for both varchar and text-backed string columns; the migration chooses `:string` or `:text` storage.
+- For ordinary text fields, use `:string` in `Ecto.Schema`; migrations choose `:string` or `:text`. Enum fields follow the convention below.
 - Cast only user-editable fields. Set trusted ownership or system fields such as `user_id`, status transitions, and audit values explicitly from trusted context.
 - In changeset implementation code, use `Ecto.Changeset.get_field/2` for the effective value and `Ecto.Changeset.get_change/2` only when behavior must distinguish a submitted change from existing data. Never use Access syntax such as `changeset[:field]`.
 - Do not pass unsupported options such as `allow_nil` to `validate_number/3`; validations run only for present non-nil changes unless presence is separately required.
 - Mirror important uniqueness and referential invariants with database constraints and translate them through changeset constraint functions.
+
+## Enum convention
+
+- Persist enum fields as `:string` columns; never use native PostgreSQL enums or integer-backed mappings.
+- Declare allowed values using `Ecto.Enum` in schemas and cast through changesets, not validation only in the UI.
+- Use atom lists (which dump to strings) or explicit string mappings. Defaults are strings in migrations and corresponding atoms in schemas.
+- Check generator output: `enum` syntax is allowed when it generates string storage and `Ecto.Enum`.
+- Test accepted values, rejection of unknown values, and persistence/loading.
+
+```elixir
+# Migration
+add :construction_standard, :string, null: false
+# Schema
+field :construction_standard, Ecto.Enum, values: [:low, :normal, :high]
+```
 
 ## Schema documentation and tests
 
@@ -30,7 +45,7 @@ Enforce invariants at the changeset and database layers, and enforce ownership a
 ## Context and ownership
 
 - Keep persistence and business validation in context functions rather than templates or controllers.
-- For user-scoped resources, accept `current_user` first and apply it to list, get, create, update, and delete operations.
+- For user-scoped resources, accept `current_scope` (`Accounts.Scope`) first and apply it to list, get, create, update, and delete operations.
 - Query ownership before returning the record. Avoid fetching globally by ID and checking ownership afterward when that reveals existence or risks a missed check.
 - Derive foreign ownership fields from the trusted scope, never submitted params.
 - Give system/admin bypasses separate explicit APIs with tests; do not silently disable scope filters.

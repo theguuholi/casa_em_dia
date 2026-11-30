@@ -5,8 +5,9 @@ Casa em Dia is an Elixir 1.18 application built with Phoenix 1.7, LiveView, Ecto
 ## Project facts
 
 - Reuse the existing Finch HTTP client; Req is not installed.
+- Persist enum fields as `:string` columns and declare allowed values with `Ecto.Enum` in schemas. Never use native PostgreSQL enums or integer-backed enum mappings.
 - Inspect `lib/casa_em_dia_web/router.ex` before placing routes; preserve existing pipelines and live sessions.
-- Authentication uses `current_user` through UserAuth, not `current_scope`.
+- Authentication assigns `current_scope` (`Accounts.Scope`) through UserAuth. Pass the scope first to owned-resource contexts; access the account through `current_scope.user`. Phoenix 1.7 generators require manual scoping despite the configured scope metadata.
 - Preserve the app.html.heex layout. Shared components are grouped into CoreComponents, FormComponents, InputComponents, FeedbackComponents, ModalComponents and DataComponents; import them through CasaEmDiaWeb.
 - There is no JavaScript test runner or hook registry yet; add them with the first custom hook and wire their tests into CI.
 - Run `mix precommit` before reporting Elixir/Phoenix work complete.
@@ -18,7 +19,7 @@ Read every applicable skill before changing code. Tasks often require more than 
 
 - Use `$elixir-development` for Elixir modules, OTP, concurrency, Mix commands, and general Elixir code review.
 - Use `$phoenix-development` for Phoenix routes, function components, HEEx, layouts, inputs, icons, Tailwind, and frontend assets.
-- Use `$phoenix-authentication` for authentication, authorization, protected routes, `live_session`, `current_user`, and scoped context APIs.
+- Use `$phoenix-authentication` for authentication, authorization, protected routes, `live_session`, `current_scope`, and scoped context APIs.
 - Use `$phoenix-liveview` for LiveViews, navigation, socket state, streams, events, LiveComponents, and forms.
 - Use `$phoenix-js-hooks` whenever adding or changing `phx-hook`, colocated hooks, `assets/js` hook code, client-owned DOM, or client/server events.
 - Use `$phoenix-liveview-testing` for LiveView tests, HEEx selectors, form interactions, navigation, stream assertions, and hook markup integration.
@@ -33,6 +34,7 @@ Follow [docs/UI.md](docs/UI.md) for visual tokens, component reuse, accessible f
 - Follow the user's requested scope and preserve unrelated changes.
 - Prefer existing project patterns and dependencies.
 - Add stable DOM IDs to interactive elements and test targets.
+- LiveView tests interact through `live`, `element`, `form` and rendered DOM/navigation. Never call application contexts or Repo for assertions; fixtures establish Given state only. Group scenarios in `describe` by callback. Express DOM hierarchy with Emmet-style planning and executable CSS selectors.
 - Run the narrowest relevant checks while iterating, then the project completion checks above.
 
 - Keep estimates, quotations, contracts and payments distinct.

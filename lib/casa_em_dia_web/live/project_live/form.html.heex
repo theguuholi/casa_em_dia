@@ -1,0 +1,109 @@
+<section class="mx-auto max-w-xl" aria-labelledby="project-form-title">
+  <.back navigate={~p"/projects"} class="mb-6">Voltar aos projetos</.back>
+  <.header title_id="project-form-title">
+    {@page_title}
+    <:subtitle>
+      Informe o local e os objetivos da obra. Você pode editar estes dados depois.
+    </:subtitle>
+  </.header>
+  <.simple_form for={@form} id="project-form" phx-change="validate" phx-submit="save">
+    <.input
+      field={@form[:name]}
+      label="Nome do projeto"
+      placeholder="Ex.: Casa Peniel"
+      maxlength="120"
+      required
+    />
+    <.input
+      field={@form[:state_id]}
+      type="select"
+      label="Estado"
+      prompt="Selecione o estado"
+      options={Enum.map(@states, &{&1.name, &1.id})}
+      required
+    />
+    <.input
+      field={@form[:city_ibge_code]}
+      type="select"
+      label="Cidade"
+      prompt="Selecione a cidade"
+      options={Enum.map(@cities, &{&1.name, &1.id})}
+      required
+      disabled={@form[:state_id].value in [nil, ""]}
+    />
+    <p
+      :if={@cities == [] and @form[:state_id].value not in [nil, ""]}
+      id="cities-empty"
+      class="text-sm text-zinc-600"
+    >
+      Nenhuma cidade disponível para este estado.
+    </p>
+    <.input
+      field={@form[:address]}
+      label="Endereço completo"
+      placeholder="Rua, número e unidade, se houver"
+      maxlength="300"
+      required
+    />
+    <aside
+      :if={@similar_projects != []}
+      id="duplicate-warning"
+      role="status"
+      class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+    >
+      <p>
+        Você já tem projetos nesta cidade com o mesmo endereço. Pode continuar se for outra obra.
+      </p>
+      <ul class="mt-2 space-y-2">
+        <li :for={project <- @similar_projects}>
+          <.link navigate={~p"/projects/#{project}"} class="text-link">{project.name}</.link>
+        </li>
+      </ul>
+    </aside>
+    <.input
+      field={@form[:financing_approved]}
+      type="select"
+      label="Tem aprovação de financiamento?"
+      options={[{"Não", false}, {"Sim", true}]}
+      required
+    />
+    <.input
+      field={@form[:target_months]}
+      type="number"
+      label="Prazo para estar morando no imóvel (meses)"
+      min="1"
+      max="2147483647"
+      required
+    />
+    <.input
+      field={@form[:current_residents]}
+      type="number"
+      label="Número de moradores hoje"
+      min="1"
+      max="2147483647"
+      required
+    />
+    <.input
+      field={@form[:future_residents]}
+      type="number"
+      label="Moradores previstos em 10–15 anos"
+      min="1"
+      max="2147483647"
+      required
+    />
+    <.input
+      field={@form[:construction_standard]}
+      type="select"
+      label="Padrão pretendido"
+      prompt="Selecione o padrão"
+      options={[{"Baixo", :low}, {"Normal", :normal}, {"Alto", :high}]}
+      required
+    />
+    <p class="text-sm text-zinc-600">
+      Referência para um orçamento futuro. Este cadastro não calcula o CUB.
+    </p>
+    <:actions>
+      <.button type="submit" phx-disable-with="Salvando...">Salvar projeto</.button>
+    </:actions>
+  </.simple_form>
+</section>
