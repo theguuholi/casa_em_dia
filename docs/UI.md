@@ -27,9 +27,10 @@ Títulos alinhados à esquerda; 36–60 px no hero, 24–40 px em seções, 16 p
 Espaçamento em múltiplos de 4 px; 24 px de margem lateral; blocos separados por 32–64 px.
 Largura máxima de 1280 px na landing e 1152 px no app. Uma coluna no celular;
 duas somente quando há espaço para manter a leitura. Cantos de 8 px em controles,
-12 px em painéis. Sombra no caderno ilustrativo para representar suas folhas; cards de projetos podem
-receber sombra suave e elevação de 2 px no hover, com borda também destacada ao
-foco. Respeitar `prefers-reduced-motion` e não tornar o card inteiro clicável.
+12 px em painéis. Sombra no caderno ilustrativo para representar suas folhas; cards de projetos usam
+transição de 240 ms na borda e no fundo, sem deslocamento ou sombra no hover.
+Ações têm transições de 180 ms e foco visível. Respeitar
+`prefers-reduced-motion` e não tornar o card inteiro clicável.
 
 ## Componentes e responsabilidades
 

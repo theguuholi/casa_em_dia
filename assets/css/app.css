@@ -22,14 +22,33 @@
   .ui-button:hover { background: var(--color-ink); }
   .ui-button-danger { color: #b91c1c; background: transparent; }
   .ui-button-danger:hover { color: #991b1b; background: #fef2f2; }
-  .project-card { border-color: var(--color-line); transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
-  .project-card:focus-within { border-color: var(--color-brand); box-shadow: 0 4px 16px rgb(24 51 66 / 8%); }
+  .project-card {
+    border-color: var(--color-line);
+    background: #fff;
+    transition: border-color 240ms ease, background-color 240ms ease;
+  }
+  .project-card:focus-within { border-color: #8aa5b3; background: #f9fbfc; }
+  .project-title-link {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 5px;
+    transition: color 180ms ease, text-decoration-color 180ms ease;
+  }
+  .project-title-link:hover, .project-title-link:focus-visible { color: var(--color-brand); text-decoration-color: currentColor; }
+  .project-actions { border-top: 1px solid #edf1f3; }
+  .project-edit-link {
+    @apply inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 font-semibold;
+    color: var(--color-brand);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  .project-edit-link:hover { color: var(--color-ink); background: #eaf0f3; }
+  .project-actions .ui-button-danger { @apply gap-2 px-3; transition: background-color 180ms ease, color 180ms ease; }
   @media (hover: hover) {
-    .project-card:hover { border-color: var(--color-brand); box-shadow: 0 8px 24px rgb(24 51 66 / 10%); transform: translateY(-2px); }
+    .project-card:hover { border-color: #a4bac5; background: #f9fbfc; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .project-card { transition: none; }
-    .project-card:hover { transform: none; }
+    .project-card, .project-title-link, .project-edit-link, .project-actions .ui-button-danger { transition: none; }
   }
   .text-link { @apply font-semibold underline underline-offset-4; color: var(--color-brand); }
   .text-link:hover { text-decoration-thickness: 2px; }

@@ -20,10 +20,10 @@
     <article
       :for={{dom_id, project} <- @streams.projects}
       id={dom_id}
-      class="project-card rounded-xl border bg-white p-6"
+      class="project-card rounded-xl border p-6"
     >
       <h2 class="break-words text-lg font-semibold">
-        <.link navigate={~p"/projects/#{project}"} class="text-link">{project.name}</.link>
+        <.link navigate={~p"/projects/#{project}"} class="project-title-link">{project.name}</.link>
       </h2>
       <p class="mt-2 text-sm text-zinc-600">
         {project.city.name} / {project.city.state.abbreviation}
@@ -31,16 +31,20 @@
       <p class="mt-1 break-words text-sm text-zinc-600">{project.address}</p>
       <nav
         aria-label={"Ações de #{project.name}"}
-        class="mt-5 flex flex-wrap items-center gap-5 text-sm"
+        class="project-actions mt-5 flex flex-wrap items-center justify-between gap-3 pt-3 text-sm"
       >
-        <.link navigate={~p"/projects/#{project}/edit"} class="text-link">Editar</.link>
+        <.link navigate={~p"/projects/#{project}/edit"} class="project-edit-link">
+          <.icon name="hero-pencil-square" class="h-4 w-4" /> Editar
+        </.link>
         <.button
           variant="danger"
           type="button"
           phx-click="delete"
           phx-value-id={project.id}
           data-confirm="Excluir este projeto? Esta ação não pode ser desfeita."
-        >Excluir</.button>
+        >
+          <.icon name="hero-trash" class="h-4 w-4" /> Excluir
+        </.button>
       </nav>
     </article>
   </div>
