@@ -23,6 +23,9 @@ defmodule CasaEmDia.MixProject do
     do: [
       preferred_envs: [
         precommit: :test,
+        "ci.quality": :test,
+        "ci.analysis": :test,
+        "ci.coverage": :test,
         coveralls: :test,
         "coveralls.html": :test,
         "coveralls.json": :test
@@ -90,16 +93,18 @@ defmodule CasaEmDia.MixProject do
   # See the documentation for `Mix` for more info on aliases.
   defp aliases do
     [
-      precommit: [
+      precommit: ["ci.quality", "ci.analysis", "ci.coverage"],
+      "ci.quality": [
         "compile --warnings-as-errors",
         "deps.unlock --check-unused",
         "format --check-formatted",
         "credo --strict",
         "sobelow --config",
-        "dialyzer",
-        "coveralls.html",
+        "assets.setup",
         "assets.build"
       ],
+      "ci.analysis": ["dialyzer"],
+      "ci.coverage": ["coveralls.html"],
       setup: ["deps.get", "ecto.setup", "assets.setup", "assets.build"],
       "ecto.setup": ["ecto.create", "ecto.migrate", "run priv/repo/seeds.exs"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],

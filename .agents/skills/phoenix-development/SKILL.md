@@ -28,13 +28,13 @@ When approved, use a function component with explicit `attr` and `slot` contract
 ## Phoenix 1.7 components
 
 - Preserve the app.html.heex layout configured in the web module; this project does not define a Layouts.app function component.
-- Keep the shared flash group in the existing app layout, using CoreComponents.flash_group.
+- Keep the shared flash group in the existing app layout, using FeedbackComponents.flash_group.
 - Use the imported `<.icon>` component rather than calling an icon library module directly.
 - Use the application's imported `<.input>` component when available. Supplying a custom `class` replaces its default classes, so provide the complete styling intentionally.
 - Build nested component forms with `Phoenix.Component.inputs_for/1`; do not reintroduce legacy `Phoenix.HTML.form_for` or `Phoenix.HTML.inputs_for` APIs.
-- Inspect `CoreComponents` and nearby feature components before creating new markup. Reuse a component only when its semantic contract, heading level, slots, DOM contract, and styling responsibility fit the new region; do not force reuse through incorrect headings or extensive overrides.
+- Inspect the modules under `components/` (Core, Form, Input, Feedback, Modal and Data components) and nearby feature components before creating new markup. Reuse a component only when its semantic contract, heading level, slots, DOM contract, and styling responsibility fit the new region; do not force reuse through incorrect headings or extensive overrides.
 - When one page contains several substantial, conceptually independent sections that are not reused elsewhere, define them as function components in a `components.ex` file beside that page. Keep the page template as a semantic composition of those sections, and keep section-specific child markup inside its owning component.
-- Promote a page-local component to `CoreComponents` or shared HTML helpers only after multiple pages genuinely reuse it. Name local components for the content responsibility or purpose they render, such as `toolkit_introduction`, not for their container tag or visual styling.
+- Promote a page-local component to the shared component module that owns that responsibility only after multiple pages genuinely reuse it. Name local components for the content responsibility or purpose they render, such as `toolkit_introduction`, not for their container tag or visual styling.
 - Put shared imports and aliases in the web module's `html_helpers` block when they genuinely apply to all HTML modules.
 
 ## HEEx rules

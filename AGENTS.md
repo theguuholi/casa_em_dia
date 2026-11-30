@@ -7,7 +7,7 @@ Casa em Dia is an Elixir 1.18 application built with Phoenix 1.7, LiveView, Ecto
 - Reuse the existing Finch HTTP client; Req is not installed.
 - Inspect `lib/casa_em_dia_web/router.ex` before placing routes; preserve existing pipelines and live sessions.
 - Authentication uses `current_user` through UserAuth, not `current_scope`.
-- Preserve the app.html.heex layout and CoreComponents.
+- Preserve the app.html.heex layout. Shared components are grouped into CoreComponents, FormComponents, InputComponents, FeedbackComponents, ModalComponents and DataComponents; import them through CasaEmDiaWeb.
 - There is no JavaScript test runner or hook registry yet; add them with the first custom hook and wire their tests into CI.
 - Run `mix precommit` before reporting Elixir/Phoenix work complete.
 - The precommit alias runs in MIX_ENV=test and requires PostgreSQL. See docs/HARNESS.md.

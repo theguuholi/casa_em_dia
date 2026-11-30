@@ -32,7 +32,8 @@ O relatório HTML é gerado em `cover/excoveralls.html`, sem exclusões de arqui
 A primeira execução do Dialyzer cria o cache PLT e pode levar alguns minutos.
 
 GitHub Actions executa os controles em PRs, pushes para `master` e manualmente.
-Os testes usam quatro partições e o relatório de cobertura fica nos artifacts.
+Os testes rodam uma vez, junto da cobertura; o relatório fica nos artifacts.
+São três jobs: qualidade, Dialyzer e testes/cobertura, com setup compartilhado.
 Não há deploy automático configurado.
 
 ## Harness e regras
