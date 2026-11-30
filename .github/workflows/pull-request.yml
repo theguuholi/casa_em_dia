@@ -5,6 +5,11 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy master after all checks pass
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -69,3 +74,29 @@ jobs:
           name: coverage-report
           path: cover/
           retention-days: 7
+
+  deploy:
+    name: Deploy to Gigalixir
+    needs: [checks, coverage]
+    if: >-
+      github.ref == 'refs/heads/master' &&
+      vars.GIGALIXIR_DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    concurrency:
+      group: gigalixir-alchemistdrops
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Deploy the verified commit
+        uses: gigalixir/gigalixir-action@a2754eccff8e85944f57165ec7fccc567db4f452 # v1
+        with:
+          gigalixir_email: ${{ secrets.GIGALIXIR_EMAIL }}
+          gigalixir_api_key: ${{ secrets.GIGALIXIR_API_KEY }}
+          app_name: alchemistdrops
+          git_ref: ${{ github.sha }}
+          deploy_timeout: '600'
+          clean_build_cache: ${{ vars.GIGALIXIR_CLEAN_BUILD == 'true' }}

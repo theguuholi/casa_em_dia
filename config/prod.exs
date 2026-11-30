@@ -6,7 +6,7 @@ import Config
 # which you should run after static files are built and
 # before starting your production server.
 config :casa_em_dia, CasaEmDiaWeb.Endpoint,
-  force_ssl: [hsts: true],
+  force_ssl: [hsts: true, rewrite_on: [:x_forwarded_proto]],
   cache_static_manifest: "priv/static/cache_manifest.json"
 
 # Configures Swoosh API Client

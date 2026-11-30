@@ -1,0 +1,108 @@
+# Deploy no Gigalixir
+
+Destino autorizado: app **alchemistdrops**, substituindo o código anterior e
+preservando os domínios cadastrados. O release Elixir se chama **casa_em_dia**.
+Será usado um **novo banco PostgreSQL**; não reutilize a DATABASE_URL antiga.
+
+## Preparação antes de ativar
+
+1. No console Gigalixir, em `alchemistdrops` → configuração, cadastre:
+   - `DATABASE_URL`: conexão do novo banco, com senha escapada como URL.
+   - `SECRET_KEY_BASE`: gere com `mix phx.gen.secret` e cole no console.
+   - `PHX_HOST`: domínio principal já cadastrado, sem `https://` ou caminho.
+     Preserve o valor atual se ele for o domínio desejado.
+   - `POOL_SIZE`: número de conexões permitido pelo novo provedor (padrão 10).
+   - Se o provedor exigir TLS, use os parâmetros de conexão suportados pelo
+     Postgrex e verifique o certificado conforme a documentação do provedor.
+     Confirme essa configuração antes do primeiro deploy.
+   - Remova qualquer override antigo de `MIX_ENV` que não seja `prod`.
+
+   O Procfile ativa `PHX_SERVER` ao iniciar o servidor. Não é necessário SSH
+   para migrations. Não coloque credenciais em arquivos versionados ou no PR.
+   Configure o banco enquanto o app antigo estiver parado, como está atualmente.
+   O usuário PostgreSQL precisa criar tabelas, índices e a extensão `citext`.
+
+2. Cadastre os secrets do repositório GitHub (os comandos pedem os valores):
+
+   ```sh
+   gh secret set GIGALIXIR_EMAIL --repo theguuholi/casa_em_dia
+   gh secret set GIGALIXIR_API_KEY --repo theguuholi/casa_em_dia
+   ```
+
+   Use o e-mail da conta e uma API key do Gigalixir. A chave não é a senha do
+   banco. Não reutilize uma chave SSH; a action v1 não precisa dela.
+
+3. O app foi encontrado com **zero réplicas**. No console, configure uma réplica
+   quando estiver pronto para colocar o Casa em Dia no ar. Faça isso depois de
+   preparar banco e secrets. Ajuste o tamanho conforme o plano contratado.
+   Se houver um release antigo, escalar antes de substituí-lo pode iniciá-lo;
+   nesse caso mantenha zero réplicas até o novo build ser enviado e então escale
+   durante a espera de rollout do primeiro deploy (10 minutos).
+
+4. Como o app tinha outro código, limpe o cache no primeiro deploy:
+
+   ```sh
+   gh variable set GIGALIXIR_CLEAN_BUILD --body true --repo theguuholi/casa_em_dia
+   ```
+
+   Após o primeiro deploy bem-sucedido, altere essa variável para `false` para
+   reutilizar o cache e acelerar os próximos builds.
+
+5. Só depois de confirmar o banco novo e as configurações, habilite o deploy:
+
+   ```sh
+   gh variable set GIGALIXIR_DEPLOY_ENABLED --body true --repo theguuholi/casa_em_dia
+   ```
+
+## Depois do merge
+
+Cada push em `master` passa por Quality (Credo/Sobelow/assets), Dialyzer e testes
+com cobertura mínima de **100%**. Só então o job Deploy envia exatamente o commit
+validado para `alchemistdrops`. PRs nunca fazem deploy. A chave de ativação ausente
+ou diferente de `true` mantém o job desativado, evitando uso acidental do banco antigo.
+
+Para executar depois de configurar os secrets, ou repetir um deploy:
+
+```sh
+gh workflow run pull-request.yml --ref master -f deploy=true --repo theguuholi/casa_em_dia
+```
+
+Esse comando também roda todos os checks. Acompanhe o job no GitHub Actions e os
+logs no console Gigalixir. Confira a página inicial, login/cadastro e HTTPS nos
+domínios existentes. A action aguarda o rollout por até 600 segundos; zero réplicas
+não constitui validação de uma aplicação disponível.
+
+## Build e migrations
+
+O buildpack Elixir usa `.tool-versions` e executa `mix assets.deploy` depois de
+compilar. O buildpack de releases gera o release, incluindo `rel/overlays/Procfile`.
+Não há instalação npm adicional: os wrappers Mix de Tailwind e esbuild baixam os
+binários usados pelo projeto.
+
+O comando de startup executa `CasaEmDia.Release.migrate()` antes do servidor.
+Migrations já aplicadas são ignoradas, Ecto controla a concorrência e uma falha
+impede o servidor de iniciar (`&&`). Não executa seeds nem rollback automático.
+Migrations longas exigem planejamento separado por causa do timeout de startup.
+
+HTTPS termina no proxy do Gigalixir; Phoenix usa `x-forwarded-proto` para evitar
+loops de redirecionamento. O banco novo não recebe tabelas ou usuários do app antigo.
+
+## Operação
+
+Para suspender próximos deploys automáticos:
+
+```sh
+gh variable set GIGALIXIR_DEPLOY_ENABLED --body false --repo theguuholi/casa_em_dia
+```
+
+Isso não interrompe um deploy já iniciado. Para voltar código, reverta o commit em
+`master` e passe pelo CI. Mudanças de banco precisam ser compatíveis com a versão
+anterior; voltar código não desfaz migrations. Configure backups no novo provedor.
+
+O envio real de e-mail ainda precisa de um adapter/provedor de produção; o adapter
+Local atual não entrega confirmação de conta nem recuperação de senha. As chaves
+antigas de Brevo/Stripe/etc. não configuram esses serviços automaticamente neste app.
+
+Referências: [releases](https://docs.gigalixir.com/modify-app/releases),
+[migrations no startup](https://docs.gigalixir.com/database),
+[action oficial](https://github.com/gigalixir/gigalixir-action).
