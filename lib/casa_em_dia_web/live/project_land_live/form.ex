@@ -11,13 +11,6 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
 
   @components %{1 => Terrain, 2 => Values, 3 => Documents, 4 => Review}
   @steps ["Terreno", "Valores", "Documentos", "Revisão"]
-  @fields %{
-    1 =>
-      ~w(area_m2 slope_percent property_type solar_orientation network_available individual_registration)a,
-    2 => ~w(asking_price market_reference_price infrastructure_estimate)a,
-    3 => [:checks]
-  }
-
   @impl true
   def mount(_params, _session, socket), do: {:ok, assign(socket, project: nil, steps: @steps)}
 
@@ -69,12 +62,10 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
          |> push_navigate(to: ~p"/projects/#{socket.assigns.project}/land")}
 
       {:error, changeset} ->
-        socket = assign_form(socket, changeset, changeset.action)
-
         {:noreply,
-         push_patch(socket,
-           to: "#{socket.assigns.path}?#{URI.encode_query(%{step: error_step(changeset)})}"
-         )}
+         socket
+         |> assign_form(changeset, changeset.action)
+         |> put_flash(:error, "Não foi possível salvar. Revise os campos das etapas.")}
     end
   end
 
@@ -82,23 +73,23 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
     if socket.assigns.project && socket.assigns.project.id == project.id do
       assign(socket, :project, project)
     else
-      initialize_form(socket, project)
-    end
-  end
+      land = Lands.get_land(socket.assigns.current_scope, project.id)
+      socket = assign(socket, project: project, page_title: "Terreno — #{project.name}")
 
-  defp initialize_form(socket, project) do
-    land = Lands.get_land(socket.assigns.current_scope, project.id)
-    socket = assign(socket, project: project, page_title: "Terreno — #{project.name}")
+      case {socket.assigns.live_action, land} do
+        {:new, %{}} ->
+          push_navigate(socket, to: ~p"/projects/#{project}/land/edit")
 
-    case {socket.assigns.live_action, land} do
-      {:new, %{}} ->
-        push_navigate(socket, to: ~p"/projects/#{project}/land/edit")
+        {:edit, nil} ->
+          push_navigate(socket, to: ~p"/projects/#{project}/land/new")
 
-      {:edit, nil} ->
-        push_navigate(socket, to: ~p"/projects/#{project}/land/new")
-
-      _ ->
-        assign_form(socket, Lands.change_land(socket.assigns.current_scope, project.id, %{}), nil)
+        _ ->
+          assign_form(
+            socket,
+            Lands.change_land(socket.assigns.current_scope, project.id, %{}),
+            nil
+          )
+      end
     end
   end
 
@@ -113,15 +104,5 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
       form: to_form(changeset, as: :land, action: action),
       dashboard: Presentation.dashboard(changeset)
     )
-  end
-
-  defp error_step(changeset) do
-    errors = Keyword.keys(changeset.errors)
-    invalid_checks? = Enum.any?(Map.get(changeset.changes, :checks, []), &(!&1.valid?))
-    errors = if invalid_checks?, do: [:checks | errors], else: errors
-
-    Enum.find(1..3, 4, fn step ->
-      Enum.any?(Map.fetch!(@fields, step), &(&1 in errors))
-    end)
   end
 end

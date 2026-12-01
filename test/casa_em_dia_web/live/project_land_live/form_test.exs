@@ -216,7 +216,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       assert has_element?(view, "#save-land", "Salvar terreno")
     end
 
-    test "given invalid step data, when changing steps and saving, then errors route back to their panel",
+    test "given invalid step data, when changing steps and saving, then the current step remains and errors persist when revisiting",
          ctx do
       land_fixture(ctx.user, ctx.project)
       {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
@@ -228,7 +228,18 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
 
       assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?step=3")
       assert has_element?(view, "#analysis-pending")
+      view |> form("#land-form") |> put_submitter("#next-step") |> render_submit()
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?step=4")
       view |> form("#land-form") |> render_submit()
+      assert has_element?(view, "#step-revisao")
+
+      assert has_element?(
+               view,
+               "#flash-error",
+               "Não foi possível salvar. Revise os campos das etapas."
+             )
+
+      view |> form("#land-form") |> put_submitter("#navigate-2") |> render_submit()
       assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?step=2")
       assert has_element?(view, "#step-valores:not([hidden])")
       assert has_element?(view, "#land_asking_price[value='abc']")
@@ -237,6 +248,8 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       |> form("#land-form", land: %{asking_price: "300000.00"})
       |> render_submit(%{"land" => %{"checks" => %{"0" => %{"answer" => "invalid"}}}})
 
+      assert has_element?(view, "#step-valores")
+      view |> form("#land-form") |> put_submitter("#navigate-3") |> render_submit()
       assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?step=3")
       assert has_element?(view, "#step-documentos:not([hidden]) p", "is invalid")
     end

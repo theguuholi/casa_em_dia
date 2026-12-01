@@ -14,8 +14,11 @@
     <div>
       <dt>Veredito final</dt>
       <dd id="land-status" class="land-status">{@dashboard.status}</dd>
-      <dd :if={!@saved?} class="land-help">Resultado preliminar. Confirme ao salvar.</dd>
-      <dd :if={@saved?} class="land-help">Calculado com as informações salvas do terreno.</dd>
+      <dd class="land-help">
+        {if @saved?,
+          do: "Calculado com as informações salvas do terreno.",
+          else: "Resultado preliminar. Confirme ao salvar."}
+      </dd>
     </div>
     <div>
       <dt>Custo real total de implantação</dt><dd id="land-total">{@dashboard.total}</dd><dd class="land-help">

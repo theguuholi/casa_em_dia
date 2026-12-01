@@ -67,7 +67,7 @@ usam Decimal. Resultados monetários são arredondados half-up para centavos.
 `handle_params` seleciona `?step=1|2|3|4`. A LiveView
 mantém um formulário compartilhado pelos LiveComponents; a navegação captura os
 valores antes do patch. Salvar grava todas as etapas atomicamente. Recarregar ou
-sair descarta o rascunho. Erros retornam à etapa correspondente.
+sair descarta o rascunho. Ao falhar, salvar mantém a etapa atual e exibe uma mensagem; os erros dos campos aparecem ao consultar cada etapa.
 
 O contexto sempre autoriza o projeto com `Accounts.Scope`. Há uma ficha por projeto,
 seis verificações e enums string controlados pelos schemas. Metadados de autoria
