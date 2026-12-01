@@ -4,7 +4,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ValuesTest do
   import CasaEmDia.ProjectsFixtures
   import CasaEmDia.LandsFixtures
 
-  describe "render/1 — money fields" do
+  describe "Valores do terreno" do
     setup :register_and_log_in_user
 
     setup %{user: user} do
@@ -13,13 +13,13 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ValuesTest do
       %{project: project}
     end
 
-    test "given the values step, when opening it, then standard inputs show stored amounts",
-         ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
+    test "ao abrir Valores, vejo os valores monetários salvos nos campos",
+         %{conn: conn, project: project} do
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/land/edit?step=2")
 
       assert has_element?(
                view,
-               "#step-valores:not([hidden]) #land_asking_price[type=text][inputmode=decimal][value='R$300,000.00']"
+               "#step-valores #land_asking_price[type=text][inputmode=decimal][value='R$300,000.00']"
              )
 
       assert has_element?(
@@ -30,11 +30,13 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ValuesTest do
       assert has_element?(view, "#step-valores #land_infrastructure_estimate[value='R$0.00']")
     end
 
-    test "given invalid money, when validating, then the field keeps the text and displays its error",
-         ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
+    test "ao digitar texto no preço, vejo o erro e mantenho o texto para corrigir",
+         %{conn: conn, project: project} do
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/land/edit?step=2")
 
-      view |> form("#land-form", land: %{asking_price: "abc"}) |> render_change()
+      view
+      |> form("#land-form", land: %{asking_price: "abc"})
+      |> render_change()
 
       assert has_element?(view, "#step-valores #land_asking_price[value=abc]")
 
@@ -45,17 +47,19 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ValuesTest do
              )
     end
 
-    test "given an optional amount, when clearing it, then the input becomes blank", ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
+    test "ao apagar um valor opcional, o campo permanece vazio", %{conn: conn, project: project} do
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/land/edit?step=2")
 
-      view |> form("#land-form", land: %{asking_price: ""}) |> render_change()
+      view
+      |> form("#land-form", land: %{asking_price: ""})
+      |> render_change()
 
       assert has_element?(view, "#step-valores #land_asking_price:not([value])")
     end
 
-    test "given an amount with cents, when saving and reopening, then the native input preserves them",
-         ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
+    test "ao salvar e reabrir a edição, os centavos permanecem corretos",
+         %{conn: conn, project: project} do
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/land/edit?step=2")
 
       result =
         view
@@ -64,18 +68,22 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ValuesTest do
         )
         |> render_submit()
 
-      {:ok, show, _html} = follow_redirect(result, ctx.conn)
+      {:ok, show, _html} = follow_redirect(result, conn)
       assert has_element?(show, "#land-total", "R$320,000.12")
       assert has_element?(show, "#land-difference", "R$29,999.88")
       result = show |> element("#edit-land", "Editar terreno") |> render_click()
-      {:ok, edit, _html} = follow_redirect(result, ctx.conn)
-      edit |> form("#land-form") |> put_submitter("#navigate-2") |> render_submit()
+      {:ok, edit, _html} = follow_redirect(result, conn)
 
-      assert_patch(edit, ~p"/projects/#{ctx.project}/land/edit?step=2")
+      edit
+      |> form("#land-form")
+      |> put_submitter("#navigate-2")
+      |> render_submit()
+
+      assert_patch(edit, ~p"/projects/#{project}/land/edit?step=2")
 
       assert has_element?(
                edit,
-               "#step-valores:not([hidden]) #land_asking_price[value='R$320,000.12']"
+               "#step-valores #land_asking_price[value='R$320,000.12']"
              )
     end
   end

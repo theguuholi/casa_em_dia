@@ -8,28 +8,32 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ShowTest do
   setup :register_and_log_in_user
   setup %{user: user}, do: %{project: project_fixture(user)}
 
-  describe "mount/3 - authentication" do
-    test "given no login, when opening a dossier, then login is required", ctx do
+  describe "Acesso à consulta do terreno" do
+    test "preciso entrar na conta para consultar o terreno", %{project: project} do
       assert {:error, {:redirect, %{to: "/users/log_in"}}} =
-               live(build_conn(), ~p"/projects/#{ctx.project}/land")
+               live(build_conn(), ~p"/projects/#{project}/land")
     end
   end
 
-  describe "handle_params/3 - dossier" do
-    test "given no land, when navigating from the project, then the empty state links to creation",
-         ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}")
+  describe "Consultar e editar o terreno" do
+    test "ao clicar em Terreno e Cadastrar terreno, abro o formulário",
+         %{conn: conn, project: project} do
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}")
       result = view |> element("#project-land", "Terreno") |> render_click()
-      {:ok, show, _html} = follow_redirect(result, ctx.conn)
+      {:ok, show, _html} = follow_redirect(result, conn)
       assert has_element?(show, "#land-empty")
       result = show |> element("#new-land", "Cadastrar terreno") |> render_click()
-      {:ok, form_view, _html} = follow_redirect(result, ctx.conn)
+      {:ok, form_view, _html} = follow_redirect(result, conn)
       assert has_element?(form_view, "#land-form")
     end
 
-    test "given saved values, when opening and editing, then the form retains them", ctx do
-      land_fixture(ctx.user, ctx.project, %{property_type: :subdivision})
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land")
+    test "ao clicar em Editar terreno, encontro os dados salvos", %{
+      conn: conn,
+      project: project,
+      user: user
+    } do
+      land_fixture(user, project, %{property_type: :subdivision})
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/land")
       assert has_element?(view, "#land-details dd", "Loteamento")
 
       assert has_element?(
@@ -39,16 +43,16 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ShowTest do
              )
 
       result = view |> element("#edit-land", "Editar terreno") |> render_click()
-      {:ok, form_view, _html} = follow_redirect(result, ctx.conn)
+      {:ok, form_view, _html} = follow_redirect(result, conn)
       assert has_element?(form_view, "#land_property_type option[value=subdivision][selected]")
       refute has_element?(form_view, "#land_market_reference_source")
     end
 
-    test "given foreign or invalid IDs, when opening, then access is rejected", ctx do
+    test "não consigo consultar o terreno de outro usuário ou projeto inexistente", %{conn: conn} do
       other = project_fixture(user_fixture())
 
       for id <- [other.id, Ecto.UUID.generate(), "invalid"] do
-        assert_raise Ecto.NoResultsError, fn -> live(ctx.conn, ~p"/projects/#{id}/land") end
+        assert_raise Ecto.NoResultsError, fn -> live(conn, ~p"/projects/#{id}/land") end
       end
     end
   end

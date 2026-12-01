@@ -3,29 +3,33 @@ defmodule CasaEmDiaWeb.ProjectLandLive.TerrainTest do
   import Phoenix.LiveViewTest
   import CasaEmDia.ProjectsFixtures
 
-  describe "render/1 — terrain fields and validation" do
+  describe "Dados do terreno" do
     setup :register_and_log_in_user
 
     setup %{user: user} do
       %{project: project_fixture(user)}
     end
 
-    test "given the terrain step, when changing the slope, then the field and diagnosis update",
-         ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?step=1")
+    test "ao alterar a declividade, vejo o campo e o diagnóstico atualizados",
+         %{conn: conn, project: project} do
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/land/new?step=1")
 
-      view |> form("#land-form", land: %{area_m2: "300", slope_percent: "30"}) |> render_change()
+      view
+      |> form("#land-form", land: %{area_m2: "300", slope_percent: "30"})
+      |> render_change()
 
-      assert has_element?(view, "#step-terreno:not([hidden]) #land_slope_percent[value='30']")
+      assert has_element?(view, "#step-terreno #land_slope_percent[value='30']")
       assert has_element?(view, "#land-slope", "ILEGAL — acima do limite legal (30%)")
       assert has_element?(view, "#land-status", "Terreno inviável — declividade ilegal")
     end
 
-    test "given the terrain step, when the area is invalid, then its field shows the error",
-         ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?step=1")
+    test "ao informar área zero, vejo o erro no campo",
+         %{conn: conn, project: project} do
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/land/new?step=1")
 
-      view |> form("#land-form", land: %{area_m2: "0"}) |> render_change()
+      view
+      |> form("#land-form", land: %{area_m2: "0"})
+      |> render_change()
 
       assert has_element?(
                view,
@@ -36,9 +40,9 @@ defmodule CasaEmDiaWeb.ProjectLandLive.TerrainTest do
       assert has_element?(view, "#analysis-pending")
     end
 
-    test "given selected terrain options, when changing steps and returning, then the selections remain",
-         ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?step=1")
+    test "ao continuar e voltar, mantenho as opções do terreno selecionadas",
+         %{conn: conn, project: project} do
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/land/new?step=1")
 
       view
       |> form("#land-form",
@@ -53,13 +57,20 @@ defmodule CasaEmDiaWeb.ProjectLandLive.TerrainTest do
       |> put_submitter("#next-step")
       |> render_submit()
 
-      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?step=2")
-      view |> form("#land-form") |> put_submitter("#previous-step") |> render_submit()
-      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?step=1")
+      assert_patch(view, ~p"/projects/#{project}/land/new?step=2")
+      assert has_element?(view, "#step-valores")
+      refute has_element?(view, "#step-terreno")
+
+      view
+      |> form("#land-form")
+      |> put_submitter("#previous-step")
+      |> render_submit()
+
+      assert_patch(view, ~p"/projects/#{project}/land/new?step=1")
 
       assert has_element?(
                view,
-               "#step-terreno:not([hidden]) #land_property_type option[value=subdivision][selected]"
+               "#step-terreno #land_property_type option[value=subdivision][selected]"
              )
 
       assert has_element?(

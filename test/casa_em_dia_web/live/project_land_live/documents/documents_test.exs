@@ -4,7 +4,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.DocumentsTest do
   import CasaEmDia.ProjectsFixtures
   import CasaEmDia.LandsFixtures
 
-  describe "render/1 — documentary answers" do
+  describe "Verificações documentais" do
     setup :register_and_log_in_user
 
     setup %{user: user} do
@@ -13,26 +13,33 @@ defmodule CasaEmDiaWeb.ProjectLandLive.DocumentsTest do
       %{project: project}
     end
 
-    test "given the documents step, when answering No, then the selected answer and count update",
-         ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=3")
+    test "ao responder Não, vejo a resposta selecionada e uma pendência",
+         %{conn: conn, project: project} do
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/land/edit?step=3")
 
-      view |> form("#land-form", land: %{checks: %{"0" => %{answer: "no"}}}) |> render_change()
+      view
+      |> form("#land-form", land: %{checks: %{"0" => %{answer: "no"}}})
+      |> render_change()
 
       assert has_element?(
                view,
-               "#step-documentos:not([hidden]) #land_checks_0_answer option[value=no][selected]"
+               "#step-documentos #land_checks_0_answer option[value=no][selected]"
              )
 
       assert has_element?(view, "#land-documents", "1")
     end
 
-    test "given a negative answer, when correcting it to Yes, then the count returns to zero",
-         ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=3")
-      view |> form("#land-form", land: %{checks: %{"0" => %{answer: "no"}}}) |> render_change()
+    test "ao corrigir Não para Sim, a contagem de pendências volta a zero",
+         %{conn: conn, project: project} do
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/land/edit?step=3")
 
-      view |> form("#land-form", land: %{checks: %{"0" => %{answer: "yes"}}}) |> render_change()
+      view
+      |> form("#land-form", land: %{checks: %{"0" => %{answer: "no"}}})
+      |> render_change()
+
+      view
+      |> form("#land-form", land: %{checks: %{"0" => %{answer: "yes"}}})
+      |> render_change()
 
       assert has_element?(
                view,

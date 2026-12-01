@@ -4,14 +4,14 @@ defmodule CasaEmDiaWeb.ProjectLandLive.DashboardTest do
   import CasaEmDia.ProjectsFixtures
   import CasaEmDia.LandsFixtures
 
-  describe "render/1 — diagnosis preview" do
+  describe "Prévia do diagnóstico" do
     setup :register_and_log_in_user
     setup %{user: user}, do: %{project: project_fixture(user)}
 
-    test "given valid inputs, when the form changes, then the dashboard displays the worksheet results",
-         ctx do
-      land_fixture(ctx.user, ctx.project)
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
+    test "ao alterar valores válidos, vejo os resultados da planilha no dashboard",
+         %{conn: conn, project: project, user: user} do
+      land_fixture(user, project)
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/land/edit?step=2")
 
       view
       |> form("#land-form", land: %{asking_price: "300000", market_reference_price: "320000"})
@@ -26,12 +26,14 @@ defmodule CasaEmDiaWeb.ProjectLandLive.DashboardTest do
       refute has_element?(view, "#analysis-pending")
     end
 
-    test "given a valid preview, when an input becomes invalid, then stale results disappear",
-         ctx do
-      land_fixture(ctx.user, ctx.project)
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
+    test "ao digitar um valor inválido, o diagnóstico anterior deixa de aparecer",
+         %{conn: conn, project: project, user: user} do
+      land_fixture(user, project)
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/land/edit?step=2")
 
-      view |> form("#land-form", land: %{asking_price: "abc"}) |> render_change()
+      view
+      |> form("#land-form", land: %{asking_price: "abc"})
+      |> render_change()
 
       assert has_element?(view, "#analysis-pending")
       assert has_element?(view, "#land-status", "Diagnóstico pendente")
@@ -40,10 +42,10 @@ defmodule CasaEmDiaWeb.ProjectLandLive.DashboardTest do
     end
   end
 
-  describe "render/1 — saved diagnosis" do
+  describe "Diagnóstico salvo" do
     setup :register_and_log_in_user
 
-    test "given a saved dossier, when opening it, then the dashboard identifies saved results", %{
+    test "ao consultar o terreno, identifico os resultados como salvos", %{
       conn: conn,
       user: user
     } do

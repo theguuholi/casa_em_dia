@@ -34,7 +34,7 @@ Follow [docs/UI.md](docs/UI.md) for visual tokens, component reuse, accessible f
 - Follow the user's requested scope and preserve unrelated changes.
 - Prefer existing project patterns and dependencies.
 - Add stable DOM IDs to interactive elements and test targets.
-- LiveView tests interact through `live`, `element`, `form` and rendered DOM/navigation. Never call application contexts or Repo for assertions; fixtures establish Given state only. Group scenarios in `describe` by callback. Express DOM hierarchy with Emmet-style planning and executable CSS selectors.
+- LiveView tests interact through `live`, `element`, `form` and rendered DOM/navigation. Never call application contexts or Repo for assertions; fixtures establish Given state only. Group LiveView scenarios in `describe` by user journey or QA behavior, not by callback names. Use readable scenario titles and explicit form inputs. Exercise navigation through the actual links or submit buttons (`element`/`render_click`, or `form`/`put_submitter`/`render_submit`); assert both the destination URL and visible content. Direct `render_patch` is only for explicit URL manipulation scenarios, never a substitute for testing navigation controls. Express DOM hierarchy with Emmet-style planning and executable CSS selectors.
 - Run the narrowest relevant checks while iterating, then the project completion checks above.
 
 - Keep estimates, quotations, contracts and payments distinct.
