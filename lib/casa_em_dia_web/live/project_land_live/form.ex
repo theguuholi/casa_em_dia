@@ -13,20 +13,18 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
   @steps ["Terreno", "Valores", "Documentos", "Revisão"]
   @impl true
   def mount(_params, _session, socket),
-    do: {:ok, assign(socket, project: nil, steps: @steps, components: @components)}
+    do: {:ok, assign(socket, steps: @steps, components: @components)}
 
   @impl true
   def handle_params(%{"project_id" => id} = params, uri, socket) do
     project = Projects.get_project!(socket.assigns.current_scope, id)
-    socket = load_form(socket, project)
-
     step = params |> Map.get("step", "1") |> String.to_integer()
 
     {:noreply,
-     assign(socket,
-       step: step,
-       path: URI.parse(uri).path
-     )}
+     socket
+     |> assign(project: project, page_title: "Terreno — #{project.name}")
+     |> assign(step: step, path: URI.parse(uri).path)
+     |> apply_action(socket.assigns.live_action)}
   end
 
   @impl true
@@ -65,27 +63,23 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
     end
   end
 
-  defp load_form(socket, project) do
-    if socket.assigns.project && socket.assigns.project.id == project.id do
-      assign(socket, :project, project)
-    else
-      land = Lands.get_land(socket.assigns.current_scope, project.id)
-      socket = assign(socket, project: project, page_title: "Terreno — #{project.name}")
+  defp apply_action(%{assigns: %{form: form, project: project}} = socket, _action)
+       when form.data.project_id == project.id,
+       do: socket
 
-      case {socket.assigns.live_action, land} do
-        {:new, %{}} ->
-          push_navigate(socket, to: ~p"/projects/#{project}/land/edit")
+  defp apply_action(socket, action) do
+    %{current_scope: scope, project: project} = socket.assigns
+    changeset = Lands.change_land(scope, project.id, %{})
 
-        {:edit, nil} ->
-          push_navigate(socket, to: ~p"/projects/#{project}/land/new")
+    case {action, changeset.data.id} do
+      {:new, id} when not is_nil(id) ->
+        push_navigate(socket, to: ~p"/projects/#{project}/land/edit")
 
-        _ ->
-          assign_form(
-            socket,
-            Lands.change_land(socket.assigns.current_scope, project.id, %{}),
-            nil
-          )
-      end
+      {:edit, nil} ->
+        push_navigate(socket, to: ~p"/projects/#{project}/land/new")
+
+      _ ->
+        assign_form(socket, changeset, nil)
     end
   end
 
