@@ -12,7 +12,8 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
   @components %{1 => Terrain, 2 => Values, 3 => Documents, 4 => Review}
   @steps ["Terreno", "Valores", "Documentos", "Revisão"]
   @impl true
-  def mount(_params, _session, socket), do: {:ok, assign(socket, project: nil, steps: @steps)}
+  def mount(_params, _session, socket),
+    do: {:ok, assign(socket, project: nil, steps: @steps, components: @components)}
 
   @impl true
   def handle_params(%{"project_id" => id} = params, uri, socket) do
@@ -24,7 +25,6 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
     {:noreply,
      assign(socket,
        step: step,
-       component: Map.fetch!(@components, step),
        path: URI.parse(uri).path
      )}
   end

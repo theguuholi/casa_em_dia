@@ -45,7 +45,7 @@
       {translate_error(error)}
     </p>
     <.live_component
-      module={@component}
+      module={Map.fetch!(@components, @step)}
       id={"land-step-#{@step}"}
       form={@form}
       project={@project}
