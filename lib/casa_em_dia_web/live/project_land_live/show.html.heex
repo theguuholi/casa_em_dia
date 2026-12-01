@@ -45,12 +45,12 @@
           <:item title="Matrícula individualizada">
             {Presentation.label(:individual_registration, @land.individual_registration)}
           </:item>
-          <:item title="Preço anunciado">{Presentation.money(@land.asking_price)}</:item>
+          <:item title="Preço anunciado">{@land.asking_price || "Aguardando informação"}</:item>
           <:item title="Referência de mercado">
-            {Presentation.money(@land.market_reference_price)}
+            {@land.market_reference_price || "Aguardando informação"}
           </:item>
           <:item title="Infraestrutura adicional">
-            {Presentation.money(@land.infrastructure_estimate)}
+            {@land.infrastructure_estimate || "Aguardando informação"}
           </:item>
         </.list>
       </section>

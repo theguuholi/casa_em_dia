@@ -6,24 +6,26 @@ defmodule CasaEmDia.Lands.Analysis do
   @doc "Evaluates worksheet formulas. Blank local numeric cells act as zero. A missing external construction base blocks dependent results when the rate is nonzero."
   @spec calculate(ProjectLand.t(), Money.t() | nil) :: map()
   def calculate(land, construction_base \\ nil) do
+    price = land.asking_price || Money.new(0)
+    reference = land.market_reference_price || Money.new(0)
     slope = land.slope_percent || D.new(0)
     rate = reference_rate(slope)
     containment = containment(construction_base, rate)
 
     infrastructure =
       if land.network_available == :no,
-        do: amount(land.infrastructure_estimate),
-        else: amount(nil)
+        do: land.infrastructure_estimate || Money.new(0),
+        else: Money.new(0)
 
     total =
       if containment,
-        do: land.asking_price |> amount() |> Money.add(containment) |> Money.add(infrastructure)
+        do: price |> Money.add(containment) |> Money.add(infrastructure)
 
-    difference = if total, do: Money.subtract(amount(land.market_reference_price), total)
+    difference = if total, do: Money.subtract(reference, total)
     negative = Enum.count(land.checks, &(&1.answer == :no))
 
     %{
-      discount: discount(amount(land.asking_price), amount(land.market_reference_price)),
+      discount: discount(price, reference),
       rate: rate,
       containment: containment,
       total: total,
@@ -34,9 +36,6 @@ defmodule CasaEmDia.Lands.Analysis do
       slope: slope_label(slope)
     }
   end
-
-  defp amount(nil), do: Money.new(0, :BRL)
-  defp amount(value), do: value
 
   defp reference_rate(slope) do
     cond do
@@ -56,15 +55,11 @@ defmodule CasaEmDia.Lands.Analysis do
     end
   end
 
-  defp containment(_base, nil), do: Money.new(0, :BRL)
-  defp containment(_base, %D{coef: 0}), do: Money.new(0, :BRL)
+  defp containment(_base, nil), do: Money.new(0)
+  defp containment(_base, %D{coef: 0}), do: Money.new(0)
   defp containment(nil, _rate), do: nil
 
-  defp containment(base, rate) do
-    Decimal.Context.with(%Decimal.Context{Decimal.Context.get() | rounding: :half_up}, fn ->
-      Money.multiply(base, D.div(rate, 100))
-    end)
-  end
+  defp containment(base, rate), do: Money.multiply(base, D.div(rate, 100))
 
   defp solar_alert(:west),
     do: "Risco alto — fachada oeste exige proteção solar (brise/vidro especial)"

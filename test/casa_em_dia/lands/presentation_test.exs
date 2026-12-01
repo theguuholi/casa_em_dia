@@ -3,13 +3,9 @@ defmodule CasaEmDia.Lands.PresentationTest do
   alias CasaEmDia.Lands.Presentation
   alias CasaEmDia.Lands.ProjectLand
 
-  test "formats decimals, unknown amounts and Brazilian currency without floats" do
+  test "formats decimal values and missing information" do
     assert Presentation.number(nil) == "Aguardando informação"
     assert Presentation.number(Decimal.new("6.3")) == "6,3"
-    assert Presentation.money(nil) == "Aguardando informação"
-    assert Presentation.money(Money.new(30_000_000, :BRL)) == "R$300,000.00"
-    assert Presentation.money(Money.new(150, :BRL)) == "R$1.50"
-    assert Presentation.money(Money.new(-123_457, :BRL)) == "-R$1,234.57"
   end
 
   test "labels every enum and accepts string check keys without creating atoms" do
@@ -68,7 +64,7 @@ defmodule CasaEmDia.Lands.PresentationTest do
       saved = Presentation.dashboard(land)
       assert saved.status == "Terreno seguro"
       assert saved.tone == :good
-      assert saved.difference == "R$20,000.00"
+      assert saved.difference == Money.new(2_000_000)
       assert saved.documents == "0"
 
       assert Presentation.dashboard(Ecto.Changeset.change(land)).status ==
@@ -97,7 +93,7 @@ defmodule CasaEmDia.Lands.PresentationTest do
         Presentation.dashboard(%{land | asking_price: Money.new(33_000_000, :BRL)})
 
       assert expensive.comparison_tone == :warning
-      assert expensive.difference == "-R$10,000.00"
+      assert expensive.difference == Money.new(-1_000_000)
       assert expensive.comparison == "Acima da referência de mercado"
     end
   end

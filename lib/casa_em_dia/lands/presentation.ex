@@ -50,12 +50,6 @@ defmodule CasaEmDia.Lands.Presentation do
     |> String.replace(".", ",")
   end
 
-  @doc "Formats money using the library defaults."
-  @spec money(Money.t() | nil) :: String.t()
-  def money(nil), do: "Aguardando informação"
-
-  def money(value), do: Money.to_string(value)
-
   @doc "Builds dashboard display values from a valid dossier or changeset; invalid input pauses the preview."
   @spec dashboard(ProjectLand.t() | Ecto.Changeset.t()) :: map()
   def dashboard(%Ecto.Changeset{valid?: false}) do
@@ -89,11 +83,11 @@ defmodule CasaEmDia.Lands.Presentation do
       tone: tone,
       status: status,
       explanation: result.verdict,
-      total: money(result.total),
+      total: result.total || "Aguardando informação",
       difference: difference,
       comparison: comparison,
       comparison_tone: comparison_tone,
-      reference: money(land.market_reference_price),
+      reference: land.market_reference_price || "Aguardando informação",
       slope: result.slope,
       solar: result.solar,
       documents: to_string(result.negative),
@@ -114,8 +108,8 @@ defmodule CasaEmDia.Lands.Presentation do
 
   defp comparison(difference) do
     if Money.negative?(difference),
-      do: {money(difference), "Acima da referência de mercado", :warning},
-      else: {money(difference), "Dentro da referência de mercado", :good}
+      do: {difference, "Acima da referência de mercado", :warning},
+      else: {difference, "Dentro da referência de mercado", :good}
   end
 
   defp analysis_rows(result) do
@@ -126,9 +120,9 @@ defmodule CasaEmDia.Lands.Presentation do
       {"Alerta de declividade", result.slope},
       {"Percentual de custo de contenção/terraplenagem (sobre o custo base da obra)",
        if(result.rate, do: number(result.rate), else: "N/A — inviável")},
-      {"Custo estimado de contenção (R$)", money(result.containment)},
-      {"Custo real total de implantação (R$)", money(result.total)},
-      {"Diferença vs. valor de mercado (R$)", money(result.difference)},
+      {"Custo estimado de contenção (R$)", result.containment || "Aguardando informação"},
+      {"Custo real total de implantação (R$)", result.total || "Aguardando informação"},
+      {"Diferença vs. valor de mercado (R$)", result.difference || "Aguardando informação"},
       {"Alerta de orientação solar", result.solar},
       {"Veredito final", result.verdict}
     ]

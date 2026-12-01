@@ -107,7 +107,9 @@ Não criar parser, tipo especial de input ou conversão nos eventos LiveView.
 A configuração global define somente `default_currency: :BRL`. Os inputs usam o
 formato nativo da biblioteca, com ponto decimal (ex.: `320000.12`); valores
 carregados podem aparecer como `R$320,000.12`. O cast aceita esse mesmo formato.
-Na consulta, use `Money.to_string/1`, sem opções adicionais.
+No HEEx, renderize o valor Money diretamente: `{@land.asking_price}`. A biblioteca
+implementa `Phoenix.HTML.Safe` e usa sua formatação padrão. Para valores opcionais,
+use `{@land.asking_price || "Aguardando informação"}`; não crie um formatador próprio.
 Strings do formulário representam reais; inteiros no cast Ecto e `Money.new/2`
 representam centavos. Parse, arredondamento e erros seguem o contrato da biblioteca.
 

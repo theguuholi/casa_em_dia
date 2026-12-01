@@ -60,7 +60,9 @@ vazia e não é silenciosamente convertida em custo zero.
 Valores monetários usam `Money` em BRL e bigint em centavos. O schema faz cast
 direto com `Money.Ecto.Amount.Type`, sem parser próprio. Inputs padrão usam ponto
 decimal, como `300000.12`; inteiros na API Ecto representam centavos. Percentuais e áreas
-usam Decimal. Resultados monetários são arredondados half-up para centavos.
+usam Decimal. O cálculo usa `Money.add/2`, `Money.subtract/2` e `Money.multiply/2`,
+com o arredondamento padrão da biblioteca (half-up). O HEEx renderiza Money
+diretamente pelo protocolo HTML da biblioteca.
 
 ## Estado e persistência
 

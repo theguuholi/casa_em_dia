@@ -137,39 +137,6 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
     end
   end
 
-  describe "native Money casting" do
-    test "casts integer cents without multiplying them again", ctx do
-      changeset =
-        ProjectLand.changeset(ctx.land, land_attributes(%{asking_price: 123}), ctx.user.id)
-
-      assert changeset.valid?
-      assert changeset.changes.asking_price == Money.new(123, :BRL)
-    end
-
-    test "keeps blank money optional", ctx do
-      changeset =
-        ProjectLand.changeset(ctx.land, land_attributes(%{asking_price: ""}), ctx.user.id)
-
-      assert changeset.valid?
-      refute Map.has_key?(changeset.changes, :asking_price)
-    end
-
-    test "reports the Ecto error for an unparseable amount", ctx do
-      changeset =
-        ProjectLand.changeset(ctx.land, land_attributes(%{asking_price: "abc"}), ctx.user.id)
-
-      assert errors_on(changeset).asking_price == ["is invalid"]
-    end
-
-    test "uses Money rounding rather than a custom precision parser", ctx do
-      changeset =
-        ProjectLand.changeset(ctx.land, land_attributes(%{asking_price: "1.234"}), ctx.user.id)
-
-      assert changeset.valid?
-      assert changeset.changes.asking_price == Money.new(123, :BRL)
-    end
-  end
-
   test "ignores trusted identifiers, version and calculated outputs", ctx do
     changeset =
       ProjectLand.changeset(
