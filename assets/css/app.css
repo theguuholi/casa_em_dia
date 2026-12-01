@@ -2,6 +2,26 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
+@layer components {
+  .rooms-page { @apply mx-auto max-w-6xl; }
+  .rooms-page input:not([type="hidden"]), .rooms-page select { @apply min-h-11; }
+  .rooms-summary { @apply grid gap-6 rounded-xl border p-5 sm:grid-cols-2 sm:p-6; border-color: var(--color-line); background: #eaf1d7; }
+  .rooms-summary h2 { @apply text-sm font-semibold; }
+  .rooms-total { @apply my-2 text-4xl font-semibold tabular-nums; }
+  .rooms-status { @apply my-4 text-sm; color: var(--color-muted); }
+  .rooms-saving { display: none; }
+  .phx-change-loading .rooms-saving { display: inline; }
+  .phx-change-loading .rooms-saved { display: none; }
+  .room-fields { @apply min-w-0 rounded-xl border bg-white p-4 sm:p-5; border-color: var(--color-line); }
+  .room-inputs { @apply grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_44px]; }
+  .room-inputs > * { @apply min-w-0; }
+  .room-inputs > button { @apply self-end px-3; }
+  .rooms-add { @apply mt-6 rounded-xl border bg-white p-5 sm:p-6; border-color: var(--color-line); }
+  .rooms-empty { @apply rounded-xl border border-dashed p-8 text-center; border-color: var(--color-line); }
+  .rooms-empty h2 { @apply mb-2 text-lg font-semibold; }
+  .rooms-empty p, .rooms-add > p { color: var(--color-muted); }
+}
+
 /* This file is for your main application CSS */
 
 @layer base {
