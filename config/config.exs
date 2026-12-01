@@ -7,13 +7,7 @@
 # General application configuration
 import Config
 
-config :money,
-  default_currency: :BRL,
-  separator: ".",
-  delimiter: ",",
-  symbol: true,
-  symbol_space: true,
-  minus_sign_first: false
+config :money, default_currency: :BRL
 
 config :casa_em_dia,
   ecto_repos: [CasaEmDia.Repo],

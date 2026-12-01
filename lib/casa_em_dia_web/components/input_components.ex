@@ -18,8 +18,6 @@ defmodule CasaEmDiaWeb.InputComponents do
 
   This function accepts all HTML input types, considering that:
 
-    * `type="money"` accepts reais and displays Brazilian currency without a symbol.
-
     * You may also set `type="select"` to render a `<select>` tag
 
     * `type="checkbox"` is used exclusively to render boolean values
@@ -66,19 +64,6 @@ defmodule CasaEmDiaWeb.InputComponents do
     |> assign(:errors, Enum.map(errors, &translate_error(&1)))
     |> assign_new(:name, fn -> if assigns.multiple, do: field.name <> "[]", else: field.name end)
     |> assign_new(:value, fn -> field.value end)
-    |> input()
-  end
-
-  def input(%{type: "money"} = assigns) do
-    assigns
-    |> assign(type: "text", value: CasaEmDia.Currency.input_value(assigns.value))
-    |> assign(
-      :rest,
-      Map.merge(
-        %{inputmode: "decimal", placeholder: "0,00", "phx-debounce": "blur"},
-        assigns.rest
-      )
-    )
     |> input()
   end
 

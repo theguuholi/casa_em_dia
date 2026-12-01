@@ -99,8 +99,14 @@ foco visível, nomes acessíveis e transições respeitando movimento reduzido.
 
 ## Inputs de dinheiro
 
-Use `<.input type="money" field={@form[:amount]} label="Valor (R$)" />`.
-O componente existente oferece texto com `inputmode="decimal"`, exemplo `0,00`
-e atualização ao sair do campo. Exibe `320.000,00`, sem controles de incremento.
-Valores inválidos permanecem visíveis junto ao erro. Não use `type="number"`
-para dinheiro nem confunda valor em reais digitado com centavos persistidos.
+Use o input padrão, como no formulário de preço do FoodOrder:
+`<.input field={@form[:amount]} label="Valor (R$)" inputmode="decimal" placeholder="0.00" />`.
+O schema declara `Money.Ecto.Amount.Type`; `Ecto.Changeset.cast/4` trata os params.
+Não criar parser, tipo especial de input ou conversão nos eventos LiveView.
+
+A configuração global define somente `default_currency: :BRL`. Os inputs usam o
+formato nativo da biblioteca, com ponto decimal (ex.: `320000.12`); valores
+carregados podem aparecer como `R$320,000.12`. O cast aceita esse mesmo formato.
+Na consulta, use as opções de `Money.to_string/2` para apresentação brasileira.
+Strings do formulário representam reais; inteiros no cast Ecto e `Money.new/2`
+representam centavos. Parse, arredondamento e erros seguem o contrato da biblioteca.

@@ -141,12 +141,12 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?etapa=valores")
 
       view
-      |> form("#land-form", land: land_attributes(%{asking_price: "321.000,12"}))
+      |> form("#land-form", land: land_attributes(%{asking_price: "321000.12"}))
       |> render_change()
 
       render_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=documentos")
       render_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=valores")
-      assert has_element?(view, "#land_asking_price[value='321.000,12']")
+      assert has_element?(view, "#land_asking_price[value='R$321,000.12']")
       assert has_element?(view, "#land_area_m2[value='300']")
       assert has_element?(view, "#land-total", "R$ 321.000,12")
     end
@@ -173,7 +173,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?etapa=valores")
 
       view
-      |> form("#land-form", land: land_attributes(%{asking_price: "310.000,12"}))
+      |> form("#land-form", land: land_attributes(%{asking_price: "310000.12"}))
       |> put_submitter("#next-step")
       |> render_submit()
 
@@ -189,7 +189,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       |> render_submit()
 
       assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=valores")
-      assert has_element?(view, "#land_asking_price[value='310.000,12']")
+      assert has_element?(view, "#land_asking_price[value='R$310,000.12']")
       assert has_element?(view, "#check-subdivision_approval option[value=yes][selected]")
       view |> form("#land-form") |> put_submitter("#navigate-revisao") |> render_submit()
       assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=revisao")
@@ -214,7 +214,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       assert has_element?(view, "#land_asking_price[value='abc']")
 
       view
-      |> form("#land-form", land: %{asking_price: "300.000,00"})
+      |> form("#land-form", land: %{asking_price: "300000.00"})
       |> render_submit(%{"land" => %{"checks" => %{"0" => %{"answer" => "invalid"}}}})
 
       assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?etapa=documentos")
@@ -244,7 +244,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
   end
 
   describe "handle_event/3 - validate" do
-    test "given localized money inputs, when validating and saving, then cents and Brazilian formatting are preserved",
+    test "given standard money inputs, when validating and saving, then saving and editing preserve cents",
          ctx do
       {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new")
 
@@ -252,24 +252,23 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
             ~w(asking_price market_reference_price infrastructure_estimate) do
         assert has_element?(
                  view,
-                 "#land_#{field}[type='text'][inputmode='decimal'][phx-debounce='blur']"
+                 "#land_#{field}[type='text'][inputmode='decimal']"
                )
       end
 
-      view |> form("#land-form", land: %{asking_price: "12x"}) |> render_change()
-      assert has_element?(view, "#land_asking_price[value='12x']")
+      view |> form("#land-form", land: %{asking_price: "abc"}) |> render_change()
+      assert has_element?(view, "#land_asking_price[value='abc']")
 
       assert has_element?(
                view,
                "#land-form div:has(> input#land_asking_price) p",
-               "informe um valor em reais"
+               "is invalid"
              )
 
       result =
         view
         |> form("#land-form",
-          land:
-            land_attributes(%{asking_price: "320.000,12", market_reference_price: "350.000,00"})
+          land: land_attributes(%{asking_price: "320000.12", market_reference_price: "350000.00"})
         )
         |> render_submit()
 
@@ -278,9 +277,9 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       assert has_element?(show, "#land-analysis dd", "R$ 29.999,88")
       result = show |> element("#edit-land", "Editar terreno") |> render_click()
       {:ok, edit, _html} = follow_redirect(result, ctx.conn)
-      assert has_element?(edit, "#land_asking_price[value='320.000,12']")
+      assert has_element?(edit, "#land_asking_price[value='R$320,000.12']")
       edit |> form("#land-form", land: %{asking_price: ""}) |> render_change()
-      assert has_element?(edit, "#land_asking_price[value='']")
+      assert has_element?(edit, "#land_asking_price:not([value])")
     end
 
     test "given the spreadsheet example, when filling values, then estimates update without navigation",
@@ -428,7 +427,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
          ctx do
       {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit")
       view |> form("#land-form", land: %{asking_price: "-1"}) |> render_submit()
-      assert has_element?(view, "#land_asking_price[value='-1,00']")
+      assert has_element?(view, "#land_asking_price[value='-R$1.00']")
 
       assert has_element?(
                view,

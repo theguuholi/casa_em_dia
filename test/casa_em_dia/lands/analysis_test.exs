@@ -1,137 +1,324 @@
 defmodule CasaEmDia.Lands.AnalysisTest do
   use ExUnit.Case, async: true
-  alias CasaEmDia.Lands.{Analysis, LandCheck, ProjectLand}
-  alias Decimal, as: D
 
-  defp money(reais), do: Money.parse!(D.new(reais), :BRL)
+  alias CasaEmDia.Lands.Analysis
+  alias CasaEmDia.Lands.LandCheck
+  alias CasaEmDia.Lands.ProjectLand
 
-  defp land(attrs \\ %{}) do
-    struct!(
-      ProjectLand,
-      Map.merge(
-        %{
-          asking_price: money("300000"),
-          market_reference_price: money("320000"),
-          slope_percent: D.new(2),
-          network_available: :yes,
-          solar_orientation: :east,
-          individual_registration: :yes,
-          checks: Enum.map(LandCheck.keys(), &%LandCheck{key: &1, answer: :yes})
-        },
-        attrs
-      )
-    )
+  setup do
+    land = %ProjectLand{
+      asking_price: Money.new(30_000_000, :BRL),
+      market_reference_price: Money.new(32_000_000, :BRL),
+      slope_percent: Decimal.new(2),
+      network_available: :yes,
+      solar_orientation: :east,
+      individual_registration: :yes,
+      checks: [
+        %LandCheck{key: :subdivision_approval, answer: :yes},
+        %LandCheck{key: :urban_parameters, answer: :yes},
+        %LandCheck{key: :environmental_restrictions, answer: :yes},
+        %LandCheck{key: :seller_records, answer: :yes},
+        %LandCheck{key: :closing_costs, answer: :yes},
+        %LandCheck{key: :condominium_rules, answer: :yes}
+      ]
+    }
+
+    %{land: land}
   end
 
-  describe "calculate/2 — worksheet 3 formula parity" do
-    test "B7 and B23:B33 reproduce the supplied worksheet example" do
-      result = Analysis.calculate(land(), money("504201.77"))
-      assert D.equal?(result.discount, "6.3")
-      assert result.negative == 0
+  describe "discount" do
+    test "displays the worksheet discount with one decimal place", %{land: land} do
+      result = Analysis.calculate(land)
+
+      assert Decimal.equal?(result.discount, "6.3")
+    end
+
+    test "leaves the discount blank when the reference is zero", %{land: land} do
+      land = %{land | market_reference_price: Money.new(0, :BRL)}
+
+      result = Analysis.calculate(land)
+
+      assert result.discount == nil
+    end
+
+    test "treats a blank asking price as zero", %{land: land} do
+      result = Analysis.calculate(%{land | asking_price: nil})
+
+      assert Decimal.equal?(result.discount, 100)
+    end
+  end
+
+  describe "containment" do
+    test "does not require a construction base when the rate is zero", %{land: land} do
+      result = Analysis.calculate(land)
+
+      assert result.rate == Decimal.new(0)
+      assert result.containment == Money.new(0, :BRL)
       assert result.slope == "Baixo"
-      assert D.equal?(result.rate, 0)
-      assert result.containment == money("0")
-      assert result.solar == "Neutro"
-      assert result.total == money("300000")
-      assert result.difference == money("20000")
-      assert result.verdict == "Terreno seguro"
     end
 
-    test "B26:B28 preserve every boundary, including N/A producing zero containment" do
-      for {slope, rate, cost, label} <- [
-            {"0", 0, "0", "Baixo"},
-            {"4.9999", 0, "0", "Baixo"},
-            {"5", 5, "25000", "Médio — contenção simples"},
-            {"14.9999", 5, "25000", "Médio — contenção simples"},
-            {"15", 15, "75000", "Alto — exige contenção robusta"},
-            {"29.9999", 15, "75000", "Alto — exige contenção robusta"},
-            {"30", nil, "0", "ILEGAL — acima do limite legal (30%)"},
-            {"31", nil, "0", "ILEGAL — acima do limite legal (30%)"}
-          ] do
-        result = Analysis.calculate(land(%{slope_percent: D.new(slope)}), money("500000"))
-        assert result.rate == if(rate, do: D.new(rate))
-        assert result.slope == label
-        assert result.containment == money(cost)
-        assert result.total == Money.add(money("300000"), money(cost))
-      end
-    end
+    test "waits for the external construction base when the rate is positive", %{land: land} do
+      land = %{land | slope_percent: Decimal.new(5)}
 
-    test "B28 obtains its base only from the external argument and rounds BRL cents" do
-      assert Analysis.calculate(land(%{slope_percent: D.new(5)}), money("100.10")).containment ==
-               money("5.01")
+      result = Analysis.calculate(land)
 
-      result = Analysis.calculate(land(%{slope_percent: D.new(5)}))
       assert result.containment == nil
       assert result.total == nil
       assert result.difference == nil
       assert result.verdict == "Aguardando custo base da obra (aba 5)"
-      assert Analysis.calculate(land()).containment == money("0")
-      assert Analysis.calculate(land(%{slope_percent: D.new(30)})).containment == money("0")
     end
 
-    test "B30 only adds B14 when the combined network answer is No" do
-      for network <- [:yes, :unknown] do
-        assert Analysis.calculate(
-                 land(%{network_available: network, infrastructure_estimate: money("10000")})
-               ).total == money("300000")
-      end
+    test "rounds the containment cost to cents", %{land: land} do
+      land = %{land | slope_percent: Decimal.new(5)}
+      construction_base = Money.new(10_010, :BRL)
 
-      assert Analysis.calculate(
-               land(%{network_available: :no, infrastructure_estimate: money("10000")})
-             ).total == money("310000")
+      result = Analysis.calculate(land, construction_base)
 
-      assert Analysis.calculate(land(%{network_available: :no})).total == money("300000")
+      assert result.containment == Money.new(501, :BRL)
+    end
+  end
+
+  describe "slope boundaries" do
+    test "uses 0% containment at 0% slope", %{land: land} do
+      land = %{land | slope_percent: Decimal.new("0")}
+      construction_base = Money.new(50_000_000, :BRL)
+
+      result = Analysis.calculate(land, construction_base)
+
+      assert result.rate == Decimal.new(0)
+      assert result.containment == Money.new(0, :BRL)
+      assert result.total == Money.new(30_000_000, :BRL)
+      assert result.slope == "Baixo"
     end
 
-    test "blank local cells follow spreadsheet arithmetic and B7 guards zero reference" do
+    test "uses 0% containment at 4.9999% slope", %{land: land} do
+      land = %{land | slope_percent: Decimal.new("4.9999")}
+      construction_base = Money.new(50_000_000, :BRL)
+
+      result = Analysis.calculate(land, construction_base)
+
+      assert result.rate == Decimal.new(0)
+      assert result.containment == Money.new(0, :BRL)
+      assert result.total == Money.new(30_000_000, :BRL)
+      assert result.slope == "Baixo"
+    end
+
+    test "uses 5% containment at 5% slope", %{land: land} do
+      land = %{land | slope_percent: Decimal.new("5")}
+      construction_base = Money.new(50_000_000, :BRL)
+
+      result = Analysis.calculate(land, construction_base)
+
+      assert result.rate == Decimal.new(5)
+      assert result.containment == Money.new(2_500_000, :BRL)
+      assert result.total == Money.new(32_500_000, :BRL)
+      assert result.slope == "Médio — contenção simples"
+    end
+
+    test "uses 5% containment at 14.9999% slope", %{land: land} do
+      land = %{land | slope_percent: Decimal.new("14.9999")}
+      construction_base = Money.new(50_000_000, :BRL)
+
+      result = Analysis.calculate(land, construction_base)
+
+      assert result.rate == Decimal.new(5)
+      assert result.containment == Money.new(2_500_000, :BRL)
+      assert result.total == Money.new(32_500_000, :BRL)
+      assert result.slope == "Médio — contenção simples"
+    end
+
+    test "uses 15% containment at 15% slope", %{land: land} do
+      land = %{land | slope_percent: Decimal.new("15")}
+      construction_base = Money.new(50_000_000, :BRL)
+
+      result = Analysis.calculate(land, construction_base)
+
+      assert result.rate == Decimal.new(15)
+      assert result.containment == Money.new(7_500_000, :BRL)
+      assert result.total == Money.new(37_500_000, :BRL)
+      assert result.slope == "Alto — exige contenção robusta"
+    end
+
+    test "uses 15% containment at 29.9999% slope", %{land: land} do
+      land = %{land | slope_percent: Decimal.new("29.9999")}
+      construction_base = Money.new(50_000_000, :BRL)
+
+      result = Analysis.calculate(land, construction_base)
+
+      assert result.rate == Decimal.new(15)
+      assert result.containment == Money.new(7_500_000, :BRL)
+      assert result.total == Money.new(37_500_000, :BRL)
+      assert result.slope == "Alto — exige contenção robusta"
+    end
+
+    test "uses N/A containment at 30% slope", %{land: land} do
+      land = %{land | slope_percent: Decimal.new("30")}
+      construction_base = Money.new(50_000_000, :BRL)
+
+      result = Analysis.calculate(land, construction_base)
+
+      assert result.rate == nil
+      assert result.containment == Money.new(0, :BRL)
+      assert result.total == Money.new(30_000_000, :BRL)
+      assert result.slope == "ILEGAL — acima do limite legal (30%)"
+    end
+
+    test "uses N/A containment at 31% slope", %{land: land} do
+      land = %{land | slope_percent: Decimal.new("31")}
+      construction_base = Money.new(50_000_000, :BRL)
+
+      result = Analysis.calculate(land, construction_base)
+
+      assert result.rate == nil
+      assert result.containment == Money.new(0, :BRL)
+      assert result.total == Money.new(30_000_000, :BRL)
+      assert result.slope == "ILEGAL — acima do limite legal (30%)"
+    end
+  end
+
+  describe "solar orientation" do
+    test "classifies north orientation", %{land: land} do
+      result = Analysis.calculate(%{land | solar_orientation: :north})
+
+      assert result.solar == "Favorável — boa captação solar de inverno"
+    end
+
+    test "classifies west orientation", %{land: land} do
+      result = Analysis.calculate(%{land | solar_orientation: :west})
+
+      assert result.solar ==
+               "Risco alto — fachada oeste exige proteção solar (brise/vidro especial)"
+    end
+
+    test "classifies east orientation", %{land: land} do
+      result = Analysis.calculate(%{land | solar_orientation: :east})
+
+      assert result.solar == "Neutro"
+    end
+
+    test "classifies south orientation", %{land: land} do
+      result = Analysis.calculate(%{land | solar_orientation: :south})
+
+      assert result.solar == "Neutro"
+    end
+
+    test "classifies unknown orientation", %{land: land} do
+      result = Analysis.calculate(%{land | solar_orientation: :unknown})
+
+      assert result.solar == "Neutro"
+    end
+  end
+
+  describe "infrastructure" do
+    test "adds the solution cost when the network is unavailable", %{land: land} do
+      land = %{land | network_available: :no, infrastructure_estimate: Money.new(1_000_000, :BRL)}
+
+      result = Analysis.calculate(land)
+
+      assert result.total == Money.new(31_000_000, :BRL)
+    end
+
+    test "ignores the solution cost when the network is available", %{land: land} do
+      land = %{
+        land
+        | network_available: :yes,
+          infrastructure_estimate: Money.new(1_000_000, :BRL)
+      }
+
+      result = Analysis.calculate(land)
+
+      assert result.total == Money.new(30_000_000, :BRL)
+    end
+
+    test "does not add the solution cost for a blank network answer", %{land: land} do
+      land = %{
+        land
+        | network_available: :unknown,
+          infrastructure_estimate: Money.new(1_000_000, :BRL)
+      }
+
+      result = Analysis.calculate(land)
+
+      assert result.total == Money.new(30_000_000, :BRL)
+    end
+
+    test "treats a blank solution cost as zero", %{land: land} do
+      result = Analysis.calculate(%{land | network_available: :no})
+
+      assert result.total == Money.new(30_000_000, :BRL)
+    end
+  end
+
+  describe "verdict" do
+    test "reproduces the worksheet example", %{land: land} do
+      result = Analysis.calculate(land)
+
+      assert result.negative == 0
+      assert result.total == Money.new(30_000_000, :BRL)
+      assert result.difference == Money.new(2_000_000, :BRL)
+      assert result.verdict == "Terreno seguro"
+    end
+
+    test "prioritizes steep slope over missing registration", %{land: land} do
+      land = %{land | slope_percent: Decimal.new(30), individual_registration: :no}
+
+      result = Analysis.calculate(land)
+
+      assert result.verdict == "Terreno inviável — declividade ilegal"
+    end
+
+    test "prioritizes missing registration over a negative checklist answer", %{land: land} do
+      land = %{land | individual_registration: :no, checks: [%LandCheck{answer: :no}]}
+
+      result = Analysis.calculate(land)
+
+      assert result.verdict == "Terreno com risco investigável — sem matrícula individualizada"
+    end
+
+    test "prioritizes a negative checklist answer over financial risk", %{land: land} do
+      land = %{
+        land
+        | asking_price: Money.new(33_000_000, :BRL),
+          checks: [%LandCheck{answer: :no}]
+      }
+
+      result = Analysis.calculate(land)
+
+      assert result.negative == 1
+      assert result.verdict == "Terreno com risco investigável — pendência no checklist jurídico"
+    end
+
+    test "reports financial risk and preserves the negative difference", %{land: land} do
+      land = %{land | asking_price: Money.new(33_000_000, :BRL)}
+
+      result = Analysis.calculate(land)
+
+      assert result.difference == Money.new(-1_000_000, :BRL)
+
+      assert result.verdict ==
+               "Terreno com risco investigável — custo real supera o valor de mercado"
+    end
+
+    test "accepts a cost equal to the market reference", %{land: land} do
+      result = Analysis.calculate(%{land | asking_price: Money.new(32_000_000, :BRL)})
+
+      assert result.verdict == "Terreno seguro"
+    end
+
+    test "does not count a blank answer as No", %{land: land} do
+      result = Analysis.calculate(%{land | checks: [%LandCheck{answer: :pending}]})
+
+      assert result.negative == 0
+    end
+
+    test "uses spreadsheet arithmetic for blank local cells" do
       result = Analysis.calculate(%ProjectLand{checks: []})
-      assert result.total == money("0")
-      assert result.difference == money("0")
+
+      assert result.total == Money.new(0, :BRL)
+      assert result.difference == Money.new(0, :BRL)
       assert result.discount == nil
       assert result.slope == "Baixo"
-      assert result.solar == "Neutro"
       assert result.verdict == "Terreno seguro"
-      assert Analysis.calculate(land(%{market_reference_price: money("0")})).discount == nil
-      assert D.equal?(Analysis.calculate(land(%{asking_price: nil})).discount, 100)
-    end
-
-    test "B29 applies the exact four orientation choices" do
-      assert Analysis.calculate(land(%{solar_orientation: :north})).solar ==
-               "Favorável — boa captação solar de inverno"
-
-      assert Analysis.calculate(land(%{solar_orientation: :west})).solar ==
-               "Risco alto — fachada oeste exige proteção solar (brise/vidro especial)"
-
-      for direction <- [:east, :south, :unknown],
-          do: assert(Analysis.calculate(land(%{solar_orientation: direction})).solar == "Neutro")
-    end
-
-    test "B23 and B33 keep the original precedence and negative comparison" do
-      no_checks = Enum.map(LandCheck.keys(), &%LandCheck{key: &1, answer: :no})
-
-      risk =
-        land(%{checks: no_checks, individual_registration: :no, asking_price: money("330000")})
-
-      assert Analysis.calculate(%{risk | slope_percent: D.new(30)}).verdict ==
-               "Terreno inviável — declividade ilegal"
-
-      assert Analysis.calculate(risk).verdict ==
-               "Terreno com risco investigável — sem matrícula individualizada"
-
-      assert Analysis.calculate(%{risk | individual_registration: :yes}).verdict ==
-               "Terreno com risco investigável — pendência no checklist jurídico"
-
-      assert Analysis.calculate(risk).negative == 6
-      expensive = Analysis.calculate(land(%{asking_price: money("330000")}))
-      assert expensive.difference == money("-10000")
-
-      assert expensive.verdict ==
-               "Terreno com risco investigável — custo real supera o valor de mercado"
-
-      assert Analysis.calculate(land(%{asking_price: money("320000")})).verdict ==
-               "Terreno seguro"
-
-      assert Analysis.calculate(land(%{checks: [%LandCheck{answer: :pending}]})).negative == 0
     end
   end
 end

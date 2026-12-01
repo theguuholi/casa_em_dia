@@ -55,7 +55,14 @@ defmodule CasaEmDia.Lands.Presentation do
   @spec money(Money.t() | nil) :: String.t()
   def money(nil), do: "Aguardando informação"
 
-  def money(value), do: Money.to_string(value)
+  def money(value),
+    do:
+      Money.to_string(value,
+        separator: ".",
+        delimiter: ",",
+        symbol_space: true,
+        minus_sign_first: false
+      )
 
   @doc "Builds dashboard display values from a valid dossier or changeset; invalid input pauses the preview. Saved mode labels persisted results only."
   @spec dashboard(ProjectLand.t() | Ecto.Changeset.t(), boolean()) :: map()

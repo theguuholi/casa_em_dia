@@ -2,7 +2,6 @@ defmodule CasaEmDia.Lands.ProjectLand do
   @moduledoc "One optional land dossier per project. Editable estimates remain distinct from technical verification; ownership comes from the project."
   use Ecto.Schema
   import Ecto.Changeset
-  alias CasaEmDia.Currency
   alias CasaEmDia.Lands.LandCheck
 
   @primary_key {:id, :binary_id, autogenerate: true}
@@ -105,8 +104,7 @@ defmodule CasaEmDia.Lands.ProjectLand do
   def changeset(land, attrs, actor_id) do
     land
     |> prepare_checks(attrs)
-    |> cast(attrs, @editable -- @amounts)
-    |> Currency.cast_fields(@amounts)
+    |> cast(attrs, @editable)
     |> validate_required([
       :area_m2,
       :property_type,

@@ -50,7 +50,7 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
             :market_reference_price,
             :infrastructure_estimate
           ],
-          value <- [-1, 1_000_000_000_000],
+          value <- ["-1", "1000000000000"],
           do: {field, value}
 
     enums =
@@ -65,10 +65,7 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
     decimals =
       for field <- [
             :area_m2,
-            :slope_percent,
-            :asking_price,
-            :market_reference_price,
-            :infrastructure_estimate
+            :slope_percent
           ],
           do: {field, "1.00001"}
 
@@ -104,11 +101,11 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
     assert ProjectLand.changeset(ctx.land, attrs, ctx.user.id).valid?
   end
 
-  test "loads monetary fields as BRL Money and stores cents, including localized input", ctx do
+  test "loads monetary fields as BRL Money and stores cents, using the native Ecto cast", ctx do
     attrs =
       land_attributes(%{
-        asking_price: "320.000,12",
-        market_reference_price: "R$ 350.000,00",
+        asking_price: "320000.12",
+        market_reference_price: "R$350,000.00",
         infrastructure_estimate: Money.new(123, :BRL)
       })
 
@@ -138,6 +135,39 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
         )
 
       refute invalid.valid?
+    end
+  end
+
+  describe "native Money casting" do
+    test "casts integer cents without multiplying them again", ctx do
+      changeset =
+        ProjectLand.changeset(ctx.land, land_attributes(%{asking_price: 123}), ctx.user.id)
+
+      assert changeset.valid?
+      assert changeset.changes.asking_price == Money.new(123, :BRL)
+    end
+
+    test "keeps blank money optional", ctx do
+      changeset =
+        ProjectLand.changeset(ctx.land, land_attributes(%{asking_price: ""}), ctx.user.id)
+
+      assert changeset.valid?
+      refute Map.has_key?(changeset.changes, :asking_price)
+    end
+
+    test "reports the Ecto error for an unparseable amount", ctx do
+      changeset =
+        ProjectLand.changeset(ctx.land, land_attributes(%{asking_price: "abc"}), ctx.user.id)
+
+      assert errors_on(changeset).asking_price == ["is invalid"]
+    end
+
+    test "uses Money rounding rather than a custom precision parser", ctx do
+      changeset =
+        ProjectLand.changeset(ctx.land, land_attributes(%{asking_price: "1.234"}), ctx.user.id)
+
+      assert changeset.valid?
+      assert changeset.changes.asking_price == Money.new(123, :BRL)
     end
   end
 
