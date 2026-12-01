@@ -89,7 +89,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
   defp assign_form(socket, changeset, action) do
     assign(socket,
       form: to_form(changeset, as: :land, action: action),
-      dashboard: Presentation.dashboard(changeset, false)
+      dashboard: Presentation.dashboard(changeset)
     )
   end
 

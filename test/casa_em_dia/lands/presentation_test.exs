@@ -33,7 +33,7 @@ defmodule CasaEmDia.Lands.PresentationTest do
   end
 
   test "displays only worksheet calculated rows and the N/A percentage" do
-    rows = Presentation.analysis_rows(%ProjectLand{slope_percent: Decimal.new(30), checks: []})
+    rows = Presentation.dashboard(%ProjectLand{slope_percent: Decimal.new(30), checks: []}).rows
     assert length(rows) == 9
 
     assert {"Percentual de custo de contenção/terraplenagem (sobre o custo base da obra)",
@@ -44,7 +44,7 @@ defmodule CasaEmDia.Lands.PresentationTest do
            end)
   end
 
-  describe "dashboard/2" do
+  describe "dashboard/1" do
     setup do
       land = %ProjectLand{
         area_m2: Decimal.new(300),
@@ -64,37 +64,37 @@ defmodule CasaEmDia.Lands.PresentationTest do
       %{land: land}
     end
 
-    test "distinguishes saved results from valid preview and invalid inputs", %{land: land} do
-      saved = Presentation.dashboard(land, true)
+    test "formats valid data and pauses the preview for invalid inputs", %{land: land} do
+      saved = Presentation.dashboard(land)
       assert saved.status == "Terreno seguro"
       assert saved.tone == :good
       assert saved.difference == "R$ 20.000,00"
       assert saved.documents == "0"
 
-      assert Presentation.dashboard(Ecto.Changeset.change(land), false).status ==
+      assert Presentation.dashboard(Ecto.Changeset.change(land)).status ==
                "Terreno seguro"
 
       invalid = land |> Ecto.Changeset.change() |> Ecto.Changeset.add_error(:area_m2, "invalid")
-      assert %{valid?: false, rows: [], tone: :pending} = Presentation.dashboard(invalid, false)
+      assert %{valid?: false, rows: [], tone: :pending} = Presentation.dashboard(invalid)
     end
 
     test "shows incomplete, steep and documentary risk without claiming a safe status", %{
       land: land
     } do
-      assert Presentation.dashboard(%{land | slope_percent: Decimal.new(5)}, false).comparison_tone ==
+      assert Presentation.dashboard(%{land | slope_percent: Decimal.new(5)}).comparison_tone ==
                :pending
 
-      assert Presentation.dashboard(%{land | slope_percent: Decimal.new(5)}, false).status ==
+      assert Presentation.dashboard(%{land | slope_percent: Decimal.new(5)}).status ==
                "Aguardando aba 5"
 
-      assert Presentation.dashboard(%{land | slope_percent: Decimal.new(30)}, true).status ==
+      assert Presentation.dashboard(%{land | slope_percent: Decimal.new(30)}).status ==
                "Terreno inviável — declividade ilegal"
 
-      assert Presentation.dashboard(%{land | individual_registration: :no}, true).status ==
+      assert Presentation.dashboard(%{land | individual_registration: :no}).status ==
                "Risco investigável"
 
       expensive =
-        Presentation.dashboard(%{land | asking_price: Money.new(33_000_000, :BRL)}, false)
+        Presentation.dashboard(%{land | asking_price: Money.new(33_000_000, :BRL)})
 
       assert expensive.comparison_tone == :warning
       assert expensive.difference == "R$ -10.000,00"

@@ -144,17 +144,12 @@
   .land-step-panel h2 { @apply text-xl font-bold; }
   .land-step-intro { @apply mb-6 mt-2 max-w-2xl text-sm; color: var(--color-muted); }
   .land-fields { @apply grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-x-7; }
-  .land-fields > details, .land-fields > p, .land-fields > div:has(textarea) { @apply col-span-full; }
   .land-fields label { @apply text-xs; }
   .land-fields input, .land-fields select { min-height: 44px; }
-  .land-optional { @apply border-t pt-4; border-color: #e8eff2; }
-  .land-optional > summary, .land-observation > summary { @apply cursor-pointer text-xs; color: var(--color-muted); }
-  .land-optional > div, .land-observation > div { @apply mt-4; }
   .land-check-row { @apply border-b py-4; border-color: var(--color-line); }
   .land-check-row:first-of-type { @apply pt-0; }
   .land-check-row > div:first-of-type { @apply grid items-center gap-3 sm:grid-cols-[1fr_150px]; }
   .land-check-row select { @apply mt-0 min-h-[44px]; }
-  .land-observation { @apply mt-3; }
   .land-review-result { @apply rounded-lg border p-4; border-color: var(--color-line); background: #f7f9fa; }
   .land-review-result h3 { @apply mb-2 font-semibold; }
   .land-review-result p { @apply text-sm; }

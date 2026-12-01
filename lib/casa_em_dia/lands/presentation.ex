@@ -5,18 +5,17 @@ defmodule CasaEmDia.Lands.Presentation do
   alias Decimal, as: D
 
   @labels %{
-    subdivision_approval: "Loteamento aprovado pela prefeitura?",
-    urban_parameters: "Parâmetros urbanísticos (Guia Amarela) conferidos?",
-    environmental_restrictions: "Terreno fora de Área de Preservação Permanente (APP)?",
-    seller_records: "Vendedor sem pendências judiciais relevantes?",
-    closing_costs: "Custo de fechamento (ITBI, escritura, registro) já conferido?",
-    condominium_rules: "Natureza do condomínio (taxa obrigatória) esclarecida?"
+    "subdivision_approval" => "Loteamento aprovado pela prefeitura?",
+    "urban_parameters" => "Parâmetros urbanísticos (Guia Amarela) conferidos?",
+    "environmental_restrictions" => "Terreno fora de Área de Preservação Permanente (APP)?",
+    "seller_records" => "Vendedor sem pendências judiciais relevantes?",
+    "closing_costs" => "Custo de fechamento (ITBI, escritura, registro) já conferido?",
+    "condominium_rules" => "Natureza do condomínio (taxa obrigatória) esclarecida?"
   }
 
   @doc "Labels a known documentary check key."
   @spec check_label(atom() | String.t()) :: String.t()
-  @string_labels Map.new(@labels, fn {key, label} -> {Atom.to_string(key), label} end)
-  def check_label(key), do: Map.get(@string_labels, to_string(key), "Verificação inválida")
+  def check_label(key), do: Map.get(@labels, to_string(key), "Verificação inválida")
 
   @doc "Returns labeled choices for a dossier enum or checklist answer."
   @spec options(atom()) :: [{String.t(), atom()}]
@@ -64,9 +63,9 @@ defmodule CasaEmDia.Lands.Presentation do
         minus_sign_first: false
       )
 
-  @doc "Builds dashboard display values from a valid dossier or changeset; invalid input pauses the preview. Saved mode labels persisted results only."
-  @spec dashboard(ProjectLand.t() | Ecto.Changeset.t(), boolean()) :: map()
-  def dashboard(%Ecto.Changeset{valid?: false}, _saved?) do
+  @doc "Builds dashboard display values from a valid dossier or changeset; invalid input pauses the preview."
+  @spec dashboard(ProjectLand.t() | Ecto.Changeset.t()) :: map()
+  def dashboard(%Ecto.Changeset{valid?: false}) do
     %{
       valid?: false,
       tone: :pending,
@@ -84,12 +83,12 @@ defmodule CasaEmDia.Lands.Presentation do
     }
   end
 
-  def dashboard(%Ecto.Changeset{} = changeset, saved?),
-    do: changeset |> Ecto.Changeset.apply_changes() |> dashboard(saved?)
+  def dashboard(%Ecto.Changeset{} = changeset),
+    do: changeset |> Ecto.Changeset.apply_changes() |> dashboard()
 
-  def dashboard(%ProjectLand{} = land, saved?) do
+  def dashboard(%ProjectLand{} = land) do
     result = Analysis.calculate(land)
-    {tone, status} = status(result.verdict, saved?)
+    {tone, status} = status(result.verdict)
     {difference, comparison, comparison_tone} = comparison(result.difference)
 
     %{
@@ -105,18 +104,18 @@ defmodule CasaEmDia.Lands.Presentation do
       slope: result.slope,
       solar: result.solar,
       documents: to_string(result.negative),
-      rows: analysis_rows(land)
+      rows: analysis_rows(result)
     }
   end
 
-  defp status("Terreno seguro", _saved?), do: {:good, "Terreno seguro"}
+  defp status("Terreno seguro"), do: {:good, "Terreno seguro"}
 
-  defp status("Aguardando custo base" <> _, _saved?), do: {:pending, "Aguardando aba 5"}
+  defp status("Aguardando custo base" <> _), do: {:pending, "Aguardando aba 5"}
 
-  defp status("Terreno inviável" <> _, _saved?),
+  defp status("Terreno inviável" <> _),
     do: {:warning, "Terreno inviável — declividade ilegal"}
 
-  defp status(_verdict, _saved?), do: {:warning, "Risco investigável"}
+  defp status(_verdict), do: {:warning, "Risco investigável"}
 
   defp comparison(nil), do: {"—", "Aguardando referência e custos", :pending}
 
@@ -126,11 +125,7 @@ defmodule CasaEmDia.Lands.Presentation do
       else: {money(difference), "Dentro da referência de mercado", :good}
   end
 
-  @doc "Formats the calculated analysis as labeled values for the existing list component."
-  @spec analysis_rows(ProjectLand.t()) :: [{String.t(), String.t()}]
-  def analysis_rows(land) do
-    result = Analysis.calculate(land)
-
+  defp analysis_rows(result) do
     [
       {"Desconto real em relação ao mercado",
        if(result.discount, do: number(result.discount) <> "%", else: "")},

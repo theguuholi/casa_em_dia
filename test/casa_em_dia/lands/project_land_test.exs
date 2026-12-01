@@ -32,7 +32,6 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
       assert "can't be blank" in Map.fetch!(errors_on(changeset), field)
     end
 
-    assert %ProjectLand{}.analysis_version == "v1"
     assert ProjectLand.__schema__(:association, :checks).related == LandCheck
   end
 

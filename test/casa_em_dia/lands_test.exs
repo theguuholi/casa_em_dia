@@ -19,8 +19,8 @@ defmodule CasaEmDia.LandsTest do
       assert length(land.checks) == 6
       assert Enum.all?(land.checks, &(&1.answer == :pending and is_nil(&1.answered_at)))
       assert land.asking_price == nil
-      assert land.analysis_version == "v1"
-      attrs = %{checks: Enum.map(land.checks, &%{id: &1.id, answer: :yes, notes: "Conferido"})}
+
+      attrs = %{checks: Enum.map(land.checks, &%{id: &1.id, answer: :yes})}
       assert {:ok, updated} = Lands.update_land(ctx.scope, ctx.project.id, attrs)
       assert Enum.all?(updated.checks, &(&1.answer == :yes and &1.answered_by_id == ctx.user.id))
       assert length(Lands.get_land(ctx.scope, ctx.project.id).checks) == 6
@@ -47,7 +47,7 @@ defmodule CasaEmDia.LandsTest do
 
       assert {:ok, land} = Lands.create_land(ctx.scope, ctx.project.id, attrs)
       assert land.project_id == ctx.project.id
-      assert land.analysis_version == "v1"
+
       assert {:error, changeset} = Lands.create_land(ctx.scope, ctx.project.id, land_attributes())
       assert errors_on(changeset).project_id == ["este projeto já possui uma ficha de terreno"]
     end

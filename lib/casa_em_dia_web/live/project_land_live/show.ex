@@ -11,7 +11,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Show do
   def handle_params(%{"project_id" => id}, _url, socket) do
     project = Projects.get_project!(socket.assigns.current_scope, id)
     land = Lands.get_land(socket.assigns.current_scope, project.id)
-    dashboard = if land, do: Presentation.dashboard(land, true)
+    dashboard = if land, do: Presentation.dashboard(land)
 
     {:noreply,
      assign(socket,

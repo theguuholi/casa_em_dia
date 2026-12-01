@@ -27,7 +27,6 @@ defmodule CasaEmDia.Lands.ProjectLand do
 
     field :individual_registration, Ecto.Enum, values: [:yes, :no, :unknown], default: :unknown
     field :infrastructure_estimate, Money.Ecto.Amount.Type
-    field :analysis_version, :string, default: "v1"
     has_many :checks, LandCheck, on_replace: :mark_as_invalid, preload_order: [asc: :key]
     timestamps(type: :utc_datetime)
   end
@@ -65,9 +64,6 @@ defmodule CasaEmDia.Lands.ProjectLand do
   @typedoc "Project id in the land record."
   @type project_id :: Ecto.UUID.t() | nil
 
-  @typedoc "Analysis version in the land record."
-  @type analysis_version :: String.t()
-
   @typedoc "Checks in the land record."
   @type checks :: [LandCheck.t()] | Ecto.Association.NotLoaded.t()
 
@@ -90,7 +86,6 @@ defmodule CasaEmDia.Lands.ProjectLand do
           infrastructure_estimate: infrastructure_estimate(),
           id: id(),
           project_id: project_id(),
-          analysis_version: analysis_version(),
           checks: checks(),
           inserted_at: inserted_at(),
           updated_at: updated_at()
