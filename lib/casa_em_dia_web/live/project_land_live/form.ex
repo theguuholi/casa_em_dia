@@ -21,7 +21,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
      |> assign(project: project)
      |> assign(steps: @steps, components: @components)
      |> assign_form(changeset, nil)
-     |> apply_action(socket.assigns.live_action, changeset.data.id)}
+     |> apply_action()}
   end
 
   @impl true
@@ -57,15 +57,22 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
     save(socket, socket.assigns.live_action, attrs)
   end
 
-  defp apply_action(socket, :new, nil), do: assign(socket, :page_title, "Novo terreno")
+  defp apply_action(socket) do
+    %{live_action: action, project: project, form: form} = socket.assigns
+    title = if action == :new, do: "Novo terreno", else: "Editar terreno"
+    socket = assign(socket, :page_title, title)
 
-  defp apply_action(socket, :edit, nil),
-    do: push_navigate(socket, to: ~p"/projects/#{socket.assigns.project}/land/new")
+    case {action, form.data.id} do
+      {:new, id} when not is_nil(id) ->
+        push_navigate(socket, to: ~p"/projects/#{project}/land/edit")
 
-  defp apply_action(socket, :new, _id),
-    do: push_navigate(socket, to: ~p"/projects/#{socket.assigns.project}/land/edit")
+      {:edit, nil} ->
+        push_navigate(socket, to: ~p"/projects/#{project}/land/new")
 
-  defp apply_action(socket, :edit, _id), do: assign(socket, :page_title, "Editar terreno")
+      _ ->
+        socket
+    end
+  end
 
   defp save(socket, :new, attrs) do
     result = Lands.create_land(socket.assigns.current_scope, socket.assigns.project.id, attrs)
