@@ -99,17 +99,15 @@ defmodule CasaEmDiaWeb.DataComponents do
 
   def list(assigns) do
     ~H"""
-    <div class="mt-14">
-      <dl class="-my-4 divide-y divide-zinc-100">
-        <div
-          :for={item <- @item}
-          class="flex flex-col gap-1 py-4 text-sm leading-6 sm:flex-row sm:gap-8"
-        >
-          <dt class="min-w-0 break-words text-zinc-500 sm:w-1/4 sm:flex-none">{item.title}</dt>
-          <dd class="min-w-0 break-words text-zinc-700">{render_slot(item)}</dd>
-        </div>
-      </dl>
-    </div>
+    <dl class="mt-10 divide-y divide-zinc-100 break-words text-sm leading-6">
+      <div
+        :for={item <- @item}
+        class="flex flex-col gap-1 py-4 sm:flex-row sm:gap-8"
+      >
+        <dt class="min-w-0 text-zinc-500 sm:w-1/4 sm:flex-none">{item.title}</dt>
+        <dd class="min-w-0 text-zinc-700">{render_slot(item)}</dd>
+      </div>
+    </dl>
     """
   end
 end

@@ -107,6 +107,18 @@ Não criar parser, tipo especial de input ou conversão nos eventos LiveView.
 A configuração global define somente `default_currency: :BRL`. Os inputs usam o
 formato nativo da biblioteca, com ponto decimal (ex.: `320000.12`); valores
 carregados podem aparecer como `R$320,000.12`. O cast aceita esse mesmo formato.
-Na consulta, use as opções de `Money.to_string/2` para apresentação brasileira.
+Na consulta, use `Money.to_string/1`, sem opções adicionais.
 Strings do formulário representam reais; inteiros no cast Ecto e `Money.new/2`
 representam centavos. Parse, arredondamento e erros seguem o contrato da biblioteca.
+
+## Organização dos LiveComponents
+
+Cada LiveComponent possui uma pasta própria com módulo e template: por exemplo,
+`project_land_live/terrain/terrain.ex` e `terrain.html.heex`. Testes ficam em
+`test/.../project_land_live/terrain/terrain_test.exs` e exercitam o componente pela
+LiveView hospedeira, com `live`, `form`, `element`, DOM e navegação.
+
+Use `update/2` ou `handle_event/3` quando o componente tiver preparação de estado
+ou eventos próprios. Componentes que apenas recebem assigns usam o comportamento
+padrão do LiveView. O formulário compartilhado continua pertencendo à LiveView;
+não duplicar changesets nem salvar cada etapa separadamente.

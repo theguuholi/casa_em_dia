@@ -50,18 +50,11 @@ defmodule CasaEmDia.Lands.Presentation do
     |> String.replace(".", ",")
   end
 
-  @doc "Formats money with two decimal places and Brazilian separators."
+  @doc "Formats money using the library defaults."
   @spec money(Money.t() | nil) :: String.t()
   def money(nil), do: "Aguardando informação"
 
-  def money(value),
-    do:
-      Money.to_string(value,
-        separator: ".",
-        delimiter: ",",
-        symbol_space: true,
-        minus_sign_first: false
-      )
+  def money(value), do: Money.to_string(value)
 
   @doc "Builds dashboard display values from a valid dossier or changeset; invalid input pauses the preview."
   @spec dashboard(ProjectLand.t() | Ecto.Changeset.t()) :: map()
