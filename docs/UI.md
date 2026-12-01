@@ -78,3 +78,49 @@ Mudanças visuais não introduzem métodos novos de autenticação.
 
 Configurações de conta usam uma coluna de até 576 px, com painéis separados
 para e-mail e senha. Campos não ocupam a largura inteira do layout geral.
+
+## Diagnóstico e formulário do terreno
+
+O dashboard abre a página com resultado, implantação e diferença para o mercado.
+Declividade, orientação e documentos ficam em uma faixa compacta; cálculos e
+regras detalhadas são expansíveis. Identifique claramente prévia e dados salvos.
+O resultado depende dos dados, nunca apenas do clique em salvar.
+
+Distribua a edição em Terreno, Valores, Documentos e Revisão, com etapa ativa na
+URL. Compartilhe o formulário da LiveView entre os LiveComponents e reutilize o
+dashboard na consulta. Use os componentes existentes para cabeçalho, campos,
+lista, mensagens e botões. A ficha reúne dados do terreno, valores e verificações documentais. O custo base
+da construção pertence ao orçamento da obra e não deve ser um ajuste manual nesta ficha.
+
+A barra inferior mantém Voltar e a próxima ação acessíveis. Reserve espaço no fim
+da página para não cobrir o último campo. No celular, campos e listas de detalhes
+ficam em uma coluna; valores e rótulos devem quebrar sem se sobrepor. Preserve
+foco visível, nomes acessíveis e transições respeitando movimento reduzido.
+
+## Inputs de dinheiro
+
+Use o input padrão, como no formulário de preço do FoodOrder:
+`<.input field={@form[:amount]} label="Valor (R$)" inputmode="decimal" placeholder="0.00" />`.
+O schema declara `Money.Ecto.Amount.Type`; `Ecto.Changeset.cast/4` trata os params.
+Não criar parser, tipo especial de input ou conversão nos eventos LiveView.
+
+A configuração global define somente `default_currency: :BRL`. Os inputs usam o
+formato nativo da biblioteca, com ponto decimal (ex.: `320000.12`); valores
+carregados podem aparecer como `R$320,000.12`. O cast aceita esse mesmo formato.
+No HEEx, renderize o valor Money diretamente: `{@land.asking_price}`. A biblioteca
+implementa `Phoenix.HTML.Safe` e usa sua formatação padrão. Para valores opcionais,
+use `{@land.asking_price || "Aguardando informação"}`; não crie um formatador próprio.
+Strings do formulário representam reais; inteiros no cast Ecto e `Money.new/2`
+representam centavos. Parse, arredondamento e erros seguem o contrato da biblioteca.
+
+## Organização dos LiveComponents
+
+Cada LiveComponent possui uma pasta própria com módulo e template: por exemplo,
+`project_land_live/terrain/terrain.ex` e `terrain.html.heex`. Testes ficam em
+`test/.../project_land_live/terrain/terrain_test.exs` e exercitam o componente pela
+LiveView hospedeira, com `live`, `form`, `element`, DOM e navegação.
+
+Use `update/2` ou `handle_event/3` quando o componente tiver preparação de estado
+ou eventos próprios. Componentes que apenas recebem assigns usam o comportamento
+padrão do LiveView. O formulário compartilhado continua pertencendo à LiveView;
+não duplicar changesets nem salvar cada etapa separadamente.

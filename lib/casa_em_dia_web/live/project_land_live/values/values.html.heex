@@ -1,0 +1,30 @@
+<section
+  id="step-valores"
+  aria-labelledby="valores-title"
+  class="land-step-panel"
+>
+  <h2 id="valores-title">Valores do terreno</h2>
+  <p class="land-step-intro">
+    Informe o preço do terreno, a referência de mercado e os custos de infraestrutura.
+  </p>
+  <div class="land-fields">
+    <.input
+      field={@form[:asking_price]}
+      label="Preço anunciado do terreno (R$)"
+      inputmode="decimal"
+      placeholder="0.00"
+    />
+    <.input
+      field={@form[:market_reference_price]}
+      label="Valor de mercado da região, equivalente (R$)"
+      inputmode="decimal"
+      placeholder="0.00"
+    />
+    <.input
+      field={@form[:infrastructure_estimate]}
+      label="Custo estimado de solução de água/esgoto, se não houver rede (R$)"
+      inputmode="decimal"
+      placeholder="0.00"
+    />
+  </div>
+</section>

@@ -31,11 +31,31 @@ defmodule CasaEmDia.ReleaseTest do
     try do
       assert :ok = CasaEmDia.Release.migrate()
 
-      assert %{rows: [["cities"], ["projects"], ["states"], ["users"], ["users_tokens"]]} =
+      assert %{
+               rows: [
+                 ["cities"],
+                 ["land_checks"],
+                 ["project_lands"],
+                 ["projects"],
+                 ["states"],
+                 ["users"],
+                 ["users_tokens"]
+               ]
+             } =
                Ecto.Adapters.SQL.query!(
                  MigrationRepo,
                  "SELECT table_name FROM information_schema.tables " <>
                    "WHERE table_schema = $1 AND table_name != '#{prefix}_versions' ORDER BY table_name",
+                 [prefix]
+               )
+
+      assert %{rows: [["integer"], ["integer"], ["integer"], ["integer"]]} =
+               Ecto.Adapters.SQL.query!(
+                 MigrationRepo,
+                 "SELECT data_type FROM information_schema.columns " <>
+                   "WHERE table_schema = $1 AND table_name = 'project_lands' " <>
+                   "AND column_name IN ('asking_price', 'market_reference_price', " <>
+                   "'infrastructure_estimate', 'construction_base_estimate') ORDER BY column_name",
                  [prefix]
                )
 

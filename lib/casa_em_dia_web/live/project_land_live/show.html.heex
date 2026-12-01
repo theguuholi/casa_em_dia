@@ -1,0 +1,68 @@
+<section class="land-page" aria-labelledby="land-title">
+  <.back navigate={~p"/projects/#{@project}"} class="mb-6">Voltar ao projeto</.back>
+  <.header title_id="land-title" class="land-page-header">
+    Terreno de {@project.name}
+    <:subtitle>
+      {@project.address} · {@project.city.name} / {@project.city.state.abbreviation}
+    </:subtitle>
+    <:actions>
+      <.link
+        :if={@land}
+        id="edit-land"
+        navigate={~p"/projects/#{@project}/land/edit"}
+        class="ui-button"
+      >Editar terreno</.link>
+    </:actions>
+  </.header>
+  <div :if={!@land} id="land-empty" class="mt-8 space-y-4">
+    <p>Cadastre os dados do lote e acompanhe o que ainda precisa ser verificado.</p>
+    <.link id="new-land" navigate={~p"/projects/#{@project}/land/new"} class="ui-button">Cadastrar terreno</.link>
+  </div>
+  <.live_component
+    :if={@land}
+    module={Dashboard}
+    id="diagnosis-dashboard"
+    dashboard={@dashboard}
+    saved?={true}
+  />
+  <details :if={@land} id="saved-land-information" class="land-saved-information">
+    <summary>Consultar informações e verificações do terreno</summary>
+    <div class="mt-6 space-y-8">
+      <section id="land-details" aria-labelledby="land-details-title">
+        <h2 id="land-details-title" class="text-lg font-semibold">Dados do terreno</h2>
+        <.list>
+          <:item title="Área do lote (m²)">{Presentation.number(@land.area_m2)}</:item>
+          <:item title="Declividade (%)">{Presentation.number(@land.slope_percent)}</:item>
+          <:item title="Tipologia">
+            {Presentation.label(:property_type, @land.property_type)}
+          </:item>
+          <:item title="Orientação solar">
+            {Presentation.label(:solar_orientation, @land.solar_orientation)}
+          </:item>
+          <:item title="Tem rede de água/esgoto?">
+            {Presentation.label(:individual_registration, @land.network_available)}
+          </:item>
+          <:item title="Matrícula individualizada">
+            {Presentation.label(:individual_registration, @land.individual_registration)}
+          </:item>
+          <:item title="Preço anunciado">{@land.asking_price || "Aguardando informação"}</:item>
+          <:item title="Referência de mercado">
+            {@land.market_reference_price || "Aguardando informação"}
+          </:item>
+          <:item title="Infraestrutura adicional">
+            {@land.infrastructure_estimate || "Aguardando informação"}
+          </:item>
+        </.list>
+      </section>
+      <section id="land-checklist" aria-labelledby="land-checklist-title">
+        <h2 id="land-checklist-title" class="text-lg font-semibold">Verificações documentais</h2>
+        <ul class="mt-4 divide-y divide-slate-200">
+          <li :for={check <- @land.checks} id={"check-#{check.key}"} class="space-y-2 py-4">
+            <h3 class="font-semibold">{Presentation.check_label(check.key)}</h3>
+            <p>{Presentation.label(:answer, check.answer)}</p>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </details>
+</section>

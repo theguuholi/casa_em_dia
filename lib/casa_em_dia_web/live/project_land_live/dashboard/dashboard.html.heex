@@ -1,0 +1,71 @@
+<section
+  id="land-analysis"
+  class="land-dashboard"
+  aria-labelledby="land-analysis-title"
+  data-tone={@dashboard.tone}
+>
+  <header class="land-dashboard-header">
+    <h2 id="land-analysis-title">Diagnóstico do terreno</h2>
+    <span id="diagnosis-mode" class="land-mode">{if @saved?,
+      do: "Diagnóstico salvo",
+      else: "Em edição · prévia"}</span>
+  </header>
+  <dl class="land-metrics" aria-live="polite">
+    <div>
+      <dt>Veredito final</dt>
+      <dd id="land-status" class="land-status">{@dashboard.status}</dd>
+      <dd class="land-help">
+        {if @saved?,
+          do: "Calculado com as informações salvas do terreno.",
+          else: "Resultado preliminar. Confirme ao salvar."}
+      </dd>
+    </div>
+    <div>
+      <dt>Custo real total de implantação</dt><dd id="land-total">{@dashboard.total}</dd><dd class="land-help">
+        Terreno + contenção + solução de água/esgoto
+      </dd>
+    </div>
+    <div>
+      <dt>Diferença vs. valor de mercado</dt><dd
+        id="land-difference"
+        data-tone={@dashboard.comparison_tone}
+      >
+        {@dashboard.difference}
+      </dd><dd class="land-help">{@dashboard.comparison}</dd><dd class="land-help">
+        Referência: {@dashboard.reference}
+      </dd>
+    </div>
+  </dl>
+  <p :if={!@dashboard.valid?} id="analysis-pending" class="land-validation" role="status">
+    Preencha a área e corrija os campos inválidos para visualizar a análise.
+  </p>
+  <div class="land-alerts">
+    <div>
+      <.icon name="hero-arrow-trending-up" class="h-4 w-4" /><span>Declividade
+      <strong id="land-slope">{@dashboard.slope}</strong></span>
+    </div>
+    <div>
+      <.icon name="hero-sun" class="h-4 w-4" /><span>Orientação solar
+      <strong id="land-solar">{@dashboard.solar}</strong></span>
+    </div>
+    <div>
+      <.icon name="hero-document-check" class="h-4 w-4" /><span>Itens marcados “Não”
+      <strong id="land-documents">{@dashboard.documents}</strong></span>
+    </div>
+  </div>
+  <details id="diagnosis-details" class="land-diagnosis-details">
+    <summary>Ver composição do custo e regras do diagnóstico</summary>
+    <.list>
+      <:item :for={{label, value} <- @dashboard.rows} title={label}>{value}</:item>
+    </.list>
+    <p class="land-help mt-4">
+      A estimativa de contenção depende do custo base da construção, ainda não disponível neste cadastro. Quando necessário, os valores de contenção e implantação ficam aguardando essa informação.
+    </p>
+    <p id="land-applicability" class="land-help mt-3">
+      Este diagnóstico se aplica à construção em terreno próprio.
+    </p>
+  </details>
+  <p class="land-dashboard-note">
+    O diagnóstico apresenta estimativas e alertas para orientar a análise do terreno. Não substitui uma avaliação técnica ou jurídica do imóvel.
+  </p>
+</section>

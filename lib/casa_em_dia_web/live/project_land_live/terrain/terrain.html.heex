@@ -1,0 +1,52 @@
+<section
+  id="step-terreno"
+  aria-labelledby="terreno-title"
+  class="land-step-panel"
+>
+  <h2 id="terreno-title">O terreno que você tem em vista</h2>
+  <p class="land-step-intro">
+    Comece pelas características do lote. Você pode revisar essas informações depois.
+  </p>
+  <div class="land-fields">
+    <.input
+      field={@form[:area_m2]}
+      label="Área do lote (m²)"
+      type="number"
+      min="0.0001"
+      step="0.0001"
+      required
+    />
+    <.input
+      field={@form[:slope_percent]}
+      label="Declividade estimada (%)"
+      type="number"
+      min="0"
+      max="1000"
+      step="0.0001"
+    />
+    <.input
+      field={@form[:property_type]}
+      label="Tipologia"
+      type="select"
+      options={Presentation.options(:property_type)}
+    />
+    <.input
+      field={@form[:solar_orientation]}
+      label="Orientação solar predominante do lote"
+      type="select"
+      options={Presentation.options(:solar_orientation)}
+    />
+    <.input
+      field={@form[:network_available]}
+      label="Tem rede de água/esgoto?"
+      type="select"
+      options={Presentation.options(:individual_registration)}
+    />
+    <.input
+      field={@form[:individual_registration]}
+      label="Tem matrícula individualizada?"
+      type="select"
+      options={Presentation.options(:individual_registration)}
+    />
+  </div>
+</section>

@@ -101,3 +101,65 @@
   .settings-panel > p { @apply mt-2 text-sm leading-6; color: var(--color-muted); }
   .settings-panel input:not([type="hidden"]) { min-height: 44px; }
 }
+
+@layer components {
+  .land-page { @apply mx-auto max-w-6xl; }
+  .land-editor { padding-bottom: 110px; }
+  .land-page-header { @apply mb-6; }
+  .land-page-header h1 { @apply text-2xl font-bold; color: var(--color-ink); }
+  .land-page-header p { color: var(--color-muted); }
+  .land-dashboard { @apply mb-6 overflow-hidden rounded-xl border bg-white; border-color: var(--color-line); }
+  .land-dashboard-header { @apply flex items-center justify-between gap-3 border-b px-5 py-4; border-color: var(--color-line); }
+  .land-dashboard-header h2 { @apply text-sm font-semibold sm:text-base; }
+  .land-mode { @apply rounded-full px-3 py-1 text-center text-xs font-medium; background: #e8eff2; color: var(--color-brand); }
+  .land-metrics { @apply grid grid-cols-2 sm:grid-cols-3; }
+  .land-metrics > div { @apply min-w-0 border-t p-4 sm:border-t-0 sm:px-5 sm:py-6; border-color: var(--color-line); }
+  .land-metrics > div:first-child { @apply col-span-2 border-t-0 sm:col-span-1; }
+  .land-metrics > div:last-child { @apply border-l; }
+  .land-metrics dt { @apply mb-2 text-xs; color: var(--color-muted); }
+  .land-metrics dd { @apply break-words text-xl font-bold tabular-nums sm:text-2xl; }
+  .land-metrics .land-status { @apply text-xl; }
+  #land-total, #land-difference { @apply text-lg sm:text-2xl; }
+  .land-dashboard[data-tone="good"] .land-status, #land-difference[data-tone="good"] { color: #206448; }
+  .land-dashboard[data-tone="warning"] .land-status, #land-difference[data-tone="warning"] { color: #885819; }
+  .land-help { @apply text-xs font-normal leading-relaxed; color: var(--color-muted); }
+  .land-metrics .land-help { @apply mt-1 text-xs font-normal; }
+  .land-alerts { @apply grid grid-cols-2 gap-4 border-y px-5 py-3 text-xs sm:grid-cols-3; border-color: var(--color-line); background: #f7f9fa; }
+  .land-alerts > div { @apply flex min-w-0 items-start gap-2; color: var(--color-muted); }
+  .land-alerts strong { @apply mt-1 block font-semibold; color: var(--color-ink); }
+  .land-alerts .h-4 { @apply mt-0.5 shrink-0; }
+  .land-diagnosis-details { @apply px-5 py-3; }
+  .land-diagnosis-details > summary, .land-saved-information > summary { @apply cursor-pointer text-sm font-semibold; color: var(--color-brand); }
+  .land-dashboard-note { @apply border-t px-5 py-2 text-xs leading-relaxed; border-color: var(--color-line); color: var(--color-muted); }
+  .land-step-navigation ol { @apply mb-4 grid grid-cols-4 border-b; border-color: var(--color-line); }
+  .land-step-navigation button { @apply flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-t-lg border-b-2 border-transparent p-2 text-xs font-semibold sm:flex-row sm:justify-start sm:gap-3 sm:px-4 sm:text-sm; color: var(--color-muted); transition: background-color 180ms ease; }
+  .land-step-navigation button:hover { background: #edf2f4; }
+  .land-step-navigation button[aria-current="step"] { border-color: var(--color-brand); background: #e8eff2; color: var(--color-ink); }
+  .land-step-number { @apply inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs; border-color: #b9cbd3; }
+  [aria-current="step"] .land-step-number { background: var(--color-brand); color: white; border-color: var(--color-brand); }
+  .land-wizard-form { @apply rounded-xl border bg-white; border-color: var(--color-line); }
+  .land-wizard-form > div { margin: 0; }
+  .land-wizard-form > div > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+  .land-step-panel { @apply p-5 sm:p-7; }
+  .land-step-panel h2 { @apply text-xl font-bold; }
+  .land-step-intro { @apply mb-6 mt-2 max-w-2xl text-sm; color: var(--color-muted); }
+  .land-fields { @apply grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-x-7; }
+  .land-fields label { @apply text-xs; }
+  .land-fields input, .land-fields select { min-height: 44px; }
+  .land-check-row { @apply border-b py-4; border-color: var(--color-line); }
+  .land-check-row:first-of-type { @apply pt-0; }
+  .land-check-row > div:first-of-type { @apply grid items-center gap-3 sm:grid-cols-[1fr_150px]; }
+  .land-check-row select { @apply mt-0 min-h-[44px]; }
+  .land-review-result { @apply rounded-lg border p-4; border-color: var(--color-line); background: #f7f9fa; }
+  .land-review-result h3 { @apply mb-2 font-semibold; }
+  .land-review-result p { @apply text-sm; }
+  .land-review-result[data-tone="good"] { background: #f0f7f2; border-color: #c5dbcd; }
+  .land-validation { @apply px-5 py-4 text-sm text-rose-800; }
+  .land-action-bar { @apply fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t bg-white px-5 py-3 sm:gap-5; border-color: var(--color-line); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .land-action-bar > p { @apply ml-auto hidden text-xs sm:block; color: var(--color-muted); }
+  .land-action-bar .ui-button { @apply ml-auto sm:ml-0; }
+  .land-back-button { @apply inline-flex min-h-[44px] items-center text-sm; color: var(--color-brand); }
+  .land-saved-information { @apply rounded-xl border bg-white p-5 sm:p-7; border-color: var(--color-line); }
+  @media (min-width: 1200px) { .land-action-bar { padding-left: calc((100vw - 1152px)/2); padding-right: calc((100vw - 1152px)/2); } }
+  @media (prefers-reduced-motion: reduce) { .land-step-navigation button { transition: none; } }
+}
