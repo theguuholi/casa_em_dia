@@ -13,7 +13,7 @@ defmodule CasaEmDia.Repo.Migrations.AlignLandWorksheet do
     end
 
     # Preserve legacy columns for rollback; never reinterpret a checked document
-    # as an affirmative answer to the worksheet's more specific question.
+    # as an affirmative answer to a different documentary question.
     execute """
     UPDATE "#{prefix() || "public"}"."project_lands" SET
       network_available = CASE

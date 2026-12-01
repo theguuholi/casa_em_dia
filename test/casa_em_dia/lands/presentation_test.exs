@@ -28,7 +28,7 @@ defmodule CasaEmDia.Lands.PresentationTest do
     assert Presentation.check_label("invalid") == "Verificação inválida"
   end
 
-  test "displays only worksheet calculated rows and the N/A percentage" do
+  test "displays the diagnosis details and the inapplicable containment rate" do
     rows = Presentation.dashboard(%ProjectLand{slope_percent: Decimal.new(30), checks: []}).rows
     assert length(rows) == 9
 
@@ -81,10 +81,10 @@ defmodule CasaEmDia.Lands.PresentationTest do
                :pending
 
       assert Presentation.dashboard(%{land | slope_percent: Decimal.new(5)}).status ==
-               "Aguardando aba 5"
+               "Aguardando custo base"
 
       assert Presentation.dashboard(%{land | slope_percent: Decimal.new(30)}).status ==
-               "Terreno inviável — declividade ilegal"
+               "Terreno inviável — declividade elevada"
 
       assert Presentation.dashboard(%{land | individual_registration: :no}).status ==
                "Risco investigável"

@@ -49,7 +49,7 @@ defmodule CasaEmDia.Lands.ProjectLand do
   @typedoc "Solar orientation in the land record."
   @type solar_orientation :: :north | :south | :east | :west | :unknown
 
-  @typedoc "Combined water/sewage network answer from worksheet cell B10."
+  @typedoc "Availability of the combined water and sewage network."
   @type network_available :: :yes | :no | :unknown
 
   @typedoc "Individual registration in the land record."

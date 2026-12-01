@@ -89,8 +89,8 @@ O resultado depende dos dados, nunca apenas do clique em salvar.
 Distribua a edição em Terreno, Valores, Documentos e Revisão, com etapa ativa na
 URL. Compartilhe o formulário da LiveView entre os LiveComponents e reutilize o
 dashboard na consulta. Use os componentes existentes para cabeçalho, campos,
-lista, mensagens e botões. A ficha do terreno contém exclusivamente as entradas da aba 3; não adicionar
-observações ou ajustes manuais que não existam nela.
+lista, mensagens e botões. A ficha reúne dados do terreno, valores e verificações documentais. O custo base
+da construção pertence ao orçamento da obra e não deve ser um ajuste manual nesta ficha.
 
 A barra inferior mantém Voltar e a próxima ação acessíveis. Reserve espaço no fim
 da página para não cobrir o último campo. No celular, campos e listas de detalhes

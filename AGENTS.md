@@ -39,4 +39,4 @@ Follow [docs/UI.md](docs/UI.md) for visual tokens, component reuse, accessible f
 
 - Keep estimates, quotations, contracts and payments distinct.
 - Do not infer verified documents or completed work from uploaded files alone.
-- Never commit private property documents, personal spreadsheets or secrets.
+- Never commit private property documents, personal files or secrets.

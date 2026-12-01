@@ -27,7 +27,7 @@ defmodule CasaEmDia.Lands.AnalysisTest do
   end
 
   describe "discount" do
-    test "displays the worksheet discount with one decimal place", %{land: land} do
+    test "calculates the market discount with one decimal place", %{land: land} do
       result = Analysis.calculate(land)
 
       assert Decimal.equal?(result.discount, "6.3")
@@ -65,7 +65,7 @@ defmodule CasaEmDia.Lands.AnalysisTest do
       assert result.containment == nil
       assert result.total == nil
       assert result.difference == nil
-      assert result.verdict == "Aguardando custo base da obra (aba 5)"
+      assert result.verdict == "Aguardando custo base da construção"
     end
 
     test "rounds the containment cost to cents", %{land: land} do
@@ -160,7 +160,7 @@ defmodule CasaEmDia.Lands.AnalysisTest do
       assert result.rate == nil
       assert result.containment == Money.new(0, :BRL)
       assert result.total == Money.new(30_000_000, :BRL)
-      assert result.slope == "ILEGAL — acima do limite legal (30%)"
+      assert result.slope == "Muito alta — declividade de 30% ou mais"
     end
 
     test "uses N/A containment at 31% slope", %{land: land} do
@@ -172,7 +172,7 @@ defmodule CasaEmDia.Lands.AnalysisTest do
       assert result.rate == nil
       assert result.containment == Money.new(0, :BRL)
       assert result.total == Money.new(30_000_000, :BRL)
-      assert result.slope == "ILEGAL — acima do limite legal (30%)"
+      assert result.slope == "Muito alta — declividade de 30% ou mais"
     end
   end
 
@@ -250,7 +250,7 @@ defmodule CasaEmDia.Lands.AnalysisTest do
   end
 
   describe "verdict" do
-    test "reproduces the worksheet example", %{land: land} do
+    test "calculates the diagnosis for a flat serviced lot below market price", %{land: land} do
       result = Analysis.calculate(land)
 
       assert result.negative == 0
@@ -264,7 +264,7 @@ defmodule CasaEmDia.Lands.AnalysisTest do
 
       result = Analysis.calculate(land)
 
-      assert result.verdict == "Terreno inviável — declividade ilegal"
+      assert result.verdict == "Terreno inviável — declividade elevada"
     end
 
     test "prioritizes missing registration over a negative checklist answer", %{land: land} do
@@ -311,7 +311,7 @@ defmodule CasaEmDia.Lands.AnalysisTest do
       assert result.negative == 0
     end
 
-    test "uses spreadsheet arithmetic for blank local cells" do
+    test "treats missing optional amounts and slope as zero" do
       result = Analysis.calculate(%ProjectLand{checks: []})
 
       assert result.total == Money.new(0, :BRL)

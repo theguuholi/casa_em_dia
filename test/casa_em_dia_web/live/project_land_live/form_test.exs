@@ -9,7 +9,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
   setup %{user: user}, do: %{project: project_fixture(user)}
 
   describe "Cadastro do terreno" do
-    test "ao percorrer as etapas, encontro os campos da aba 3",
+    test "ao percorrer as etapas, encontro os dados e as verificações do terreno",
          %{conn: conn, project: project} do
       {:ok, view, _html} = live(conn, ~p"/projects/#{project}/land/new")
 

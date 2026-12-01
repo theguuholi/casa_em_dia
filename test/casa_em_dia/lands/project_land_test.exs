@@ -35,7 +35,7 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
     assert ProjectLand.__schema__(:association, :checks).related == LandCheck
   end
 
-  test "rejects invalid worksheet enums, bounds and excessive precision", ctx do
+  test "rejects invalid land options, bounds and excessive precision", ctx do
     invalid = [
       area_m2: 0,
       area_m2: 1_000_000_001,

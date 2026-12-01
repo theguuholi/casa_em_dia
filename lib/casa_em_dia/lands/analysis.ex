@@ -1,9 +1,9 @@
 defmodule CasaEmDia.Lands.Analysis do
-  @moduledoc "Calculations from worksheet 3, cells B7 and B23:B33. The construction base is an external dependency from worksheet 5 B10, never a land input."
+  @moduledoc "Calculates land acquisition, infrastructure and containment estimates, market comparison and diagnostic alerts. Containment depends on an external construction cost estimate."
   alias CasaEmDia.Lands.ProjectLand
   alias Decimal, as: D
 
-  @doc "Evaluates worksheet formulas. Blank local numeric cells act as zero. A missing external construction base blocks dependent results when the rate is nonzero."
+  @doc "Evaluates the land diagnosis. Missing optional amounts and slope default to zero. A missing construction cost estimate leaves dependent results unavailable when the containment rate is nonzero."
   @spec calculate(ProjectLand.t(), Money.t() | nil) :: map()
   def calculate(land, construction_base \\ nil) do
     price = land.asking_price || Money.new(0)
@@ -48,7 +48,7 @@ defmodule CasaEmDia.Lands.Analysis do
 
   defp slope_label(slope) do
     cond do
-      D.compare(slope, 30) != :lt -> "ILEGAL — acima do limite legal (30%)"
+      D.compare(slope, 30) != :lt -> "Muito alta — declividade de 30% ou mais"
       D.compare(slope, 15) != :lt -> "Alto — exige contenção robusta"
       D.compare(slope, 5) != :lt -> "Médio — contenção simples"
       true -> "Baixo"
@@ -70,7 +70,7 @@ defmodule CasaEmDia.Lands.Analysis do
   defp verdict(land, slope, negative, difference) do
     cond do
       D.compare(slope, 30) != :lt ->
-        "Terreno inviável — declividade ilegal"
+        "Terreno inviável — declividade elevada"
 
       land.individual_registration == :no ->
         "Terreno com risco investigável — sem matrícula individualizada"
@@ -79,7 +79,7 @@ defmodule CasaEmDia.Lands.Analysis do
         "Terreno com risco investigável — pendência no checklist jurídico"
 
       is_nil(difference) ->
-        "Aguardando custo base da obra (aba 5)"
+        "Aguardando custo base da construção"
 
       Money.negative?(difference) ->
         "Terreno com risco investigável — custo real supera o valor de mercado"

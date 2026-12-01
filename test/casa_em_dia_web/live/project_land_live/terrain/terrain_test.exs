@@ -19,8 +19,8 @@ defmodule CasaEmDiaWeb.ProjectLandLive.TerrainTest do
       |> render_change()
 
       assert has_element?(view, "#step-terreno #land_slope_percent[value='30']")
-      assert has_element?(view, "#land-slope", "ILEGAL — acima do limite legal (30%)")
-      assert has_element?(view, "#land-status", "Terreno inviável — declividade ilegal")
+      assert has_element?(view, "#land-slope", "Muito alta — declividade de 30% ou mais")
+      assert has_element?(view, "#land-status", "Terreno inviável — declividade elevada")
     end
 
     test "ao informar área zero, vejo o erro no campo",

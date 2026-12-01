@@ -44,7 +44,7 @@ a configuração descrita no guia de deploy.
 - [Regras do Codex](.codex/rules/elixir-safety.rules)
 - [Skills locais](.agents/skills/)
 
-Não adicione documentos reais de imóveis, planilhas pessoais ou segredos ao Git.
+Não adicione documentos reais de imóveis, arquivos pessoais ou segredos ao Git.
 
 ## Deploy
 

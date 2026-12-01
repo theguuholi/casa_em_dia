@@ -8,7 +8,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.DashboardTest do
     setup :register_and_log_in_user
     setup %{user: user}, do: %{project: project_fixture(user)}
 
-    test "ao alterar valores válidos, vejo os resultados da planilha no dashboard",
+    test "ao alterar valores válidos, vejo o diagnóstico atualizado no dashboard",
          %{conn: conn, project: project, user: user} do
       land_fixture(user, project)
       {:ok, view, _html} = live(conn, ~p"/projects/#{project}/land/edit?step=2")

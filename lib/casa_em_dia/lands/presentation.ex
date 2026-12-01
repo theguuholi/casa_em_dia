@@ -97,10 +97,10 @@ defmodule CasaEmDia.Lands.Presentation do
 
   defp status("Terreno seguro"), do: {:good, "Terreno seguro"}
 
-  defp status("Aguardando custo base" <> _), do: {:pending, "Aguardando aba 5"}
+  defp status("Aguardando custo base" <> _), do: {:pending, "Aguardando custo base"}
 
   defp status("Terreno inviável" <> _),
-    do: {:warning, "Terreno inviável — declividade ilegal"}
+    do: {:warning, "Terreno inviável — declividade elevada"}
 
   defp status(_verdict), do: {:warning, "Risco investigável"}
 
