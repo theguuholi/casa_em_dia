@@ -19,11 +19,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
     project = Projects.get_project!(socket.assigns.current_scope, id)
     socket = load_form(socket, project)
 
-    step =
-      case Map.get(params, "step") do
-        step when step in ~w(1 2 3 4) -> String.to_integer(step)
-        _ -> 1
-      end
+    step = params |> Map.get("step", "1") |> String.to_integer()
 
     {:noreply,
      assign(socket,

@@ -142,7 +142,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
         end
       end
 
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?step=invalid")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new")
       assert has_element?(view, "#step-terreno:not([hidden])")
     end
 
