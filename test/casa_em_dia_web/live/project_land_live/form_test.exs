@@ -212,10 +212,13 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       |> render_change()
 
       # Troca manual do endereço: não há botão entre projetos neste formulário.
-      render_patch(view, ~p"/projects/#{other}/land/new?step=1")
-      assert_patch(view, ~p"/projects/#{other}/land/new?step=1")
-      assert has_element?(view, "#land-title", "Outro projeto")
-      refute has_element?(view, "#land_area_m2[value='301']")
+      result = render_patch(view, ~p"/projects/#{other}/land/new?step=1")
+
+      {:ok, other_view, _html} =
+        follow_redirect(result, conn, ~p"/projects/#{other}/land/new?step=1")
+
+      assert has_element?(other_view, "#land-title", "Outro projeto")
+      refute has_element?(other_view, "#land_area_m2[value='301']")
 
       assert_raise Ecto.NoResultsError, fn ->
         live(conn, ~p"/projects/#{foreign}/land/new?step=2")

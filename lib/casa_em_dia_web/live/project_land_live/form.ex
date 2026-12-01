@@ -12,19 +12,29 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
   @components %{1 => Terrain, 2 => Values, 3 => Documents, 4 => Review}
   @steps ["Terreno", "Valores", "Documentos", "Revisão"]
   @impl true
-  def mount(_params, _session, socket),
-    do: {:ok, assign(socket, steps: @steps, components: @components)}
-
-  @impl true
-  def handle_params(%{"project_id" => id} = params, uri, socket) do
+  def mount(%{"project_id" => id}, _session, socket) do
     project = Projects.get_project!(socket.assigns.current_scope, id)
-    step = params |> Map.get("step", "1") |> String.to_integer()
 
-    {:noreply,
+    {:ok,
      socket
      |> assign(project: project, page_title: "Terreno — #{project.name}")
-     |> assign(step: step, path: URI.parse(uri).path)
+     |> assign(steps: @steps, components: @components)
      |> apply_action(socket.assigns.live_action)}
+  end
+
+  @impl true
+  def handle_params(
+        %{"project_id" => id} = params,
+        uri,
+        %{assigns: %{project: %{id: id}}} = socket
+      ) do
+    step = params |> Map.get("step", "1") |> String.to_integer()
+    {:noreply, assign(socket, step: step, path: URI.parse(uri).path)}
+  end
+
+  def handle_params(_params, uri, socket) do
+    uri = URI.parse(uri)
+    {:noreply, push_navigate(socket, to: uri.path <> "?" <> (uri.query || ""))}
   end
 
   @impl true
@@ -62,10 +72,6 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
          |> put_flash(:error, "Não foi possível salvar. Revise os campos das etapas.")}
     end
   end
-
-  defp apply_action(%{assigns: %{form: form, project: project}} = socket, _action)
-       when form.data.project_id == project.id,
-       do: socket
 
   defp apply_action(socket, action) do
     %{current_scope: scope, project: project} = socket.assigns
