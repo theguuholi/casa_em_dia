@@ -3,6 +3,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Show do
   alias CasaEmDia.Lands
   alias CasaEmDia.Lands.Presentation
   alias CasaEmDia.Projects
+  alias CasaEmDiaWeb.ProjectLandLive.Dashboard
 
   @impl true
   def mount(_params, _session, socket), do: {:ok, socket}

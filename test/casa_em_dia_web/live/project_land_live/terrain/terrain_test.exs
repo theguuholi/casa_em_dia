@@ -2,67 +2,80 @@ defmodule CasaEmDiaWeb.ProjectLandLive.TerrainTest do
   use CasaEmDiaWeb.ConnCase, async: true
   import Phoenix.LiveViewTest
   import CasaEmDia.ProjectsFixtures
-  import CasaEmDia.LandsFixtures
 
-  describe "Terrain component — handle_event/3 interactions" do
+  describe "render/1 — terrain fields and validation" do
     setup :register_and_log_in_user
-    setup %{user: user}, do: %{project: project_fixture(user)}
 
-    test "given complete inputs, when changing risk factors, then the calculated diagnosis follows the model",
+    setup %{user: user} do
+      %{project: project_fixture(user)}
+    end
+
+    test "given the terrain step, when changing the slope, then the field and diagnosis update",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new")
-      checks = Map.new(0..5, &{to_string(&1), %{answer: "yes"}})
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?etapa=terreno")
 
-      attrs =
-        land_attributes(%{
-          checks: checks,
-          infrastructure_estimate: ""
-        })
+      view |> form("#land-form", land: %{area_m2: "300", slope_percent: "30"}) |> render_change()
 
-      view |> form("#land-form", land: attrs) |> render_change()
-      assert has_element?(view, "#land-analysis-title", "Diagnóstico do terreno")
-      assert has_element?(view, "#land-analysis dd", "Baixo")
-      assert has_element?(view, "#land-analysis dd", "Neutro")
-      assert has_element?(view, "#land-analysis dd", "R$300,000.00")
-      assert has_element?(view, "#land-analysis dd", "R$20,000.00")
-      assert has_element?(view, "#land-analysis dd", "Terreno seguro")
-      assert has_element?(view, "#land-applicability", "construção em terreno próprio")
+      assert has_element?(view, "#step-terreno:not([hidden]) #land_slope_percent[value='30']")
+      assert has_element?(view, "#land-slope", "ILEGAL — acima do limite legal (30%)")
+      assert has_element?(view, "#land-status", "Terreno inviável — declividade ilegal")
+    end
 
-      view
-      |> form("#land-form", land: %{solar_orientation: "west", asking_price: "330000"})
-      |> render_change()
+    test "given the terrain step, when the area is invalid, then its field shows the error",
+         ctx do
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?etapa=terreno")
 
-      assert has_element?(view, "#land-analysis dd", "Risco alto — fachada oeste")
+      view |> form("#land-form", land: %{area_m2: "0"}) |> render_change()
 
       assert has_element?(
                view,
-               "#land-analysis dd",
-               "custo real supera o valor de mercado"
+               "#step-terreno div:has(> input#land_area_m2) p",
+               "must be greater than"
              )
+
+      assert has_element?(view, "#analysis-pending")
+    end
+
+    test "given selected terrain options, when changing steps and returning, then the selections remain",
+         ctx do
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?etapa=terreno")
 
       view
-      |> form("#land-form", land: %{individual_registration: "no", solar_orientation: "north"})
-      |> render_change()
+      |> form("#land-form",
+        land: %{
+          area_m2: "300",
+          property_type: "subdivision",
+          solar_orientation: "west",
+          network_available: "no",
+          individual_registration: "no"
+        }
+      )
+      |> put_submitter("#next-step")
+      |> render_submit()
 
-      assert has_element?(view, "#land-analysis dd", "Favorável — boa captação solar de inverno")
-      assert has_element?(view, "#land-analysis dd", "sem matrícula individualizada")
-      result = view |> form("#land-form", land: %{slope_percent: "30"}) |> render_submit()
-      {:ok, show, _html} = follow_redirect(result, ctx.conn)
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=valores")
+      view |> form("#land-form") |> put_submitter("#previous-step") |> render_submit()
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=terreno")
 
       assert has_element?(
-               show,
-               "#land-analysis dd",
-               "Terreno inviável — declividade ilegal"
+               view,
+               "#step-terreno:not([hidden]) #land_property_type option[value=subdivision][selected]"
              )
 
       assert has_element?(
-               show,
-               "#land-analysis dt",
-               "Percentual de custo de contenção/terraplenagem (sobre o custo base da obra)"
+               view,
+               "#step-terreno #land_solar_orientation option[value=west][selected]"
              )
 
-      assert has_element?(show, "#land-analysis dd", "N/A — inviável")
-      assert has_element?(show, "#land-applicability", "construção em terreno próprio")
+      assert has_element?(
+               view,
+               "#step-terreno #land_network_available option[value=no][selected]"
+             )
+
+      assert has_element?(
+               view,
+               "#step-terreno #land_individual_registration option[value=no][selected]"
+             )
     end
   end
 end

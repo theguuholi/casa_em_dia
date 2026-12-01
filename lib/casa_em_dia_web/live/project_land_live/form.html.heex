@@ -7,7 +7,7 @@
     </:subtitle>
   </.header>
   <.live_component
-    module={CasaEmDiaWeb.ProjectLandLive.Dashboard}
+    module={Dashboard}
     id="diagnosis-dashboard"
     dashboard={@dashboard}
     saved?={false}
@@ -45,25 +45,25 @@
       {translate_error(error)}
     </p>
     <.live_component
-      module={CasaEmDiaWeb.ProjectLandLive.Terrain}
+      module={Terrain}
       id="terrain-step"
       form={@form}
       active?={@step == "terreno"}
     />
     <.live_component
-      module={CasaEmDiaWeb.ProjectLandLive.Values}
+      module={Values}
       id="values-step"
       form={@form}
       active?={@step == "valores"}
     />
     <.live_component
-      module={CasaEmDiaWeb.ProjectLandLive.Documents}
+      module={Documents}
       id="documents-step"
       form={@form}
       active?={@step == "documentos"}
     />
     <.live_component
-      module={CasaEmDiaWeb.ProjectLandLive.Review}
+      module={Review}
       id="review-step"
       project={@project}
       dashboard={@dashboard}

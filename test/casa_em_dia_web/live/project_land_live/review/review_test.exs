@@ -4,29 +4,40 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ReviewTest do
   import CasaEmDia.ProjectsFixtures
   import CasaEmDia.LandsFixtures
 
-  describe "Review component — handle_event/3 interactions" do
+  describe "render/1 — review summary" do
     setup :register_and_log_in_user
-    setup %{user: user}, do: %{project: project_fixture(user)}
 
-    test "given complete answers, when finishing all steps, then the saved dashboard confirms its status",
+    setup %{user: user} do
+      project = project_fixture(user)
+      land_fixture(user, project)
+      %{project: project}
+    end
+
+    test "given saved inputs, when opening review, then the component shows one verdict and project details",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new")
-      checks = Map.new(0..5, &{to_string(&1), %{answer: "yes"}})
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=revisao")
+
+      assert has_element?(view, "#step-revisao:not([hidden]) h3", "Terreno seguro")
+      refute has_element?(view, "#step-revisao > div > p", "Terreno seguro")
+      assert has_element?(view, "#step-revisao dl dd", ctx.project.name)
+      assert has_element?(view, "#step-revisao dl dd", ctx.project.address)
+      assert has_element?(view, "#step-revisao dl dd", "R$300,000.00")
+      assert has_element?(view, "#save-land", "Salvar terreno")
+    end
+
+    test "given a changed market risk, when continuing to review, then it displays the reason and current cost",
+         ctx do
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
 
       view
-      |> form("#land-form", land: land_attributes(%{checks: checks}))
+      |> form("#land-form", land: %{asking_price: "330000"})
       |> put_submitter("#navigate-revisao")
       |> render_submit()
 
-      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=revisao")
-      assert has_element?(view, "#land-status", "Terreno seguro")
-      assert has_element?(view, "#diagnosis-mode", "Em edição")
-      result = view |> form("#land-form") |> render_submit()
-      {:ok, show, _html} = follow_redirect(result, ctx.conn)
-      assert has_element?(show, "#land-status", "Terreno seguro")
-      assert has_element?(show, "#diagnosis-mode", "Diagnóstico salvo")
-      assert has_element?(show, "#flash-info", "Terreno e diagnóstico salvos.")
-      assert has_element?(show, "#saved-land-information > summary", "Consultar informações")
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?etapa=revisao")
+      assert has_element?(view, "#step-revisao:not([hidden]) h3", "Risco investigável")
+      assert has_element?(view, "#step-revisao > div > p", "custo real supera o valor de mercado")
+      assert has_element?(view, "#step-revisao dl dd", "R$330,000.00")
     end
   end
 end

@@ -4,26 +4,54 @@ defmodule CasaEmDiaWeb.ProjectLandLive.DashboardTest do
   import CasaEmDia.ProjectsFixtures
   import CasaEmDia.LandsFixtures
 
-  describe "Dashboard component — handle_event/3 interactions" do
+  describe "render/1 — diagnosis preview" do
     setup :register_and_log_in_user
     setup %{user: user}, do: %{project: project_fixture(user)}
 
-    test "given the spreadsheet example, when filling values, then estimates update without navigation",
+    test "given valid inputs, when the form changes, then the dashboard displays the worksheet results",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new")
-      view |> form("#land-form", land: land_attributes()) |> render_change()
-      refute has_element?(view, "#analysis-pending")
-      assert has_element?(view, "#land-analysis dd", "6,3")
-      assert has_element?(view, "#land-analysis dd", "R$300,000.00")
-      assert has_element?(view, "#land-analysis dd", "R$20,000.00")
-      view |> form("#land-form", land: %{area_m2: "0"}) |> render_change()
-      assert has_element?(view, "#analysis-pending")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?etapa=valores")
 
-      assert has_element?(
-               view,
-               "#land-form div:has(> input#land_area_m2) p",
-               "must be greater than"
-             )
+      view |> form("#land-form", land: land_attributes()) |> render_change()
+
+      assert has_element?(view, "#diagnosis-mode", "Em edição")
+      assert has_element?(view, "#land-total", "R$300,000.00")
+      assert has_element?(view, "#land-difference", "R$20,000.00")
+      assert has_element?(view, "#diagnosis-details dl dd", "6,3%")
+      assert has_element?(view, "#land-slope", "Baixo")
+      assert has_element?(view, "#land-solar", "Neutro")
+      refute has_element?(view, "#analysis-pending")
+    end
+
+    test "given a valid preview, when an input becomes invalid, then stale results disappear",
+         ctx do
+      land_fixture(ctx.user, ctx.project)
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
+
+      view |> form("#land-form", land: %{asking_price: "abc"}) |> render_change()
+
+      assert has_element?(view, "#analysis-pending")
+      assert has_element?(view, "#land-status", "Diagnóstico pendente")
+      refute has_element?(view, "#diagnosis-details dl dd")
+      refute has_element?(view, "#land-total", "R$300,000.00")
+    end
+  end
+
+  describe "render/1 — saved diagnosis" do
+    setup :register_and_log_in_user
+
+    test "given a saved dossier, when opening it, then the dashboard identifies saved results", %{
+      conn: conn,
+      user: user
+    } do
+      project = project_fixture(user)
+      land_fixture(user, project)
+
+      {:ok, view, _html} = live(conn, ~p"/projects/#{project}/land")
+
+      assert has_element?(view, "#diagnosis-mode", "Diagnóstico salvo")
+      assert has_element?(view, "#land-total", "R$300,000.00")
+      assert has_element?(view, "#land-applicability", "construção em terreno próprio")
     end
   end
 end

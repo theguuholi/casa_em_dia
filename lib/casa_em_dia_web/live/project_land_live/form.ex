@@ -3,6 +3,11 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
   alias CasaEmDia.Lands
   alias CasaEmDia.Lands.Presentation
   alias CasaEmDia.Projects
+  alias CasaEmDiaWeb.ProjectLandLive.Dashboard
+  alias CasaEmDiaWeb.ProjectLandLive.Documents
+  alias CasaEmDiaWeb.ProjectLandLive.Review
+  alias CasaEmDiaWeb.ProjectLandLive.Terrain
+  alias CasaEmDiaWeb.ProjectLandLive.Values
 
   @steps [
     {"terreno", "Terreno"},
