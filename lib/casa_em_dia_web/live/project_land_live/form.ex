@@ -14,12 +14,14 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
   @impl true
   def mount(%{"project_id" => id}, _session, socket) do
     project = Projects.get_project!(socket.assigns.current_scope, id)
+    changeset = Lands.change_land(socket.assigns.current_scope, project.id, %{})
 
     {:ok,
      socket
-     |> assign(project: project, page_title: "Terreno — #{project.name}")
+     |> assign(project: project)
      |> assign(steps: @steps, components: @components)
-     |> apply_action(socket.assigns.live_action)}
+     |> assign_form(changeset, nil)
+     |> apply_action(socket.assigns.live_action, changeset.data.id)}
   end
 
   @impl true
@@ -52,12 +54,30 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
   def handle_event("save", params, socket) do
     attrs = Map.merge(socket.assigns.form.params, Map.get(params, "land", %{}))
 
-    result =
-      case socket.assigns.live_action do
-        :new -> Lands.create_land(socket.assigns.current_scope, socket.assigns.project.id, attrs)
-        :edit -> Lands.update_land(socket.assigns.current_scope, socket.assigns.project.id, attrs)
-      end
+    save(socket, socket.assigns.live_action, attrs)
+  end
 
+  defp apply_action(socket, :new, nil), do: assign(socket, :page_title, "Novo terreno")
+
+  defp apply_action(socket, :edit, nil),
+    do: push_navigate(socket, to: ~p"/projects/#{socket.assigns.project}/land/new")
+
+  defp apply_action(socket, :new, _id),
+    do: push_navigate(socket, to: ~p"/projects/#{socket.assigns.project}/land/edit")
+
+  defp apply_action(socket, :edit, _id), do: assign(socket, :page_title, "Editar terreno")
+
+  defp save(socket, :new, attrs) do
+    result = Lands.create_land(socket.assigns.current_scope, socket.assigns.project.id, attrs)
+    perform(socket, result)
+  end
+
+  defp save(socket, :edit, attrs) do
+    result = Lands.update_land(socket.assigns.current_scope, socket.assigns.project.id, attrs)
+    perform(socket, result)
+  end
+
+  defp perform(socket, result) do
     case result do
       {:ok, _land} ->
         {:noreply,
@@ -70,22 +90,6 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
          socket
          |> assign_form(changeset, changeset.action)
          |> put_flash(:error, "Não foi possível salvar. Revise os campos das etapas.")}
-    end
-  end
-
-  defp apply_action(socket, action) do
-    %{current_scope: scope, project: project} = socket.assigns
-    changeset = Lands.change_land(scope, project.id, %{})
-
-    case {action, changeset.data.id} do
-      {:new, id} when not is_nil(id) ->
-        push_navigate(socket, to: ~p"/projects/#{project}/land/edit")
-
-      {:edit, nil} ->
-        push_navigate(socket, to: ~p"/projects/#{project}/land/new")
-
-      _ ->
-        assign_form(socket, changeset, nil)
     end
   end
 
