@@ -45,27 +45,9 @@
       {translate_error(error)}
     </p>
     <.live_component
-      :if={@step == 1}
-      module={Terrain}
-      id="terrain-step"
+      module={@component}
+      id={"land-step-#{@step}"}
       form={@form}
-    />
-    <.live_component
-      :if={@step == 2}
-      module={Values}
-      id="values-step"
-      form={@form}
-    />
-    <.live_component
-      :if={@step == 3}
-      module={Documents}
-      id="documents-step"
-      form={@form}
-    />
-    <.live_component
-      :if={@step == 4}
-      module={Review}
-      id="review-step"
       project={@project}
       dashboard={@dashboard}
     />

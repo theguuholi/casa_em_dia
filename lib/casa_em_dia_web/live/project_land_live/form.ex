@@ -9,6 +9,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
   alias CasaEmDiaWeb.ProjectLandLive.Terrain
   alias CasaEmDiaWeb.ProjectLandLive.Values
 
+  @components %{1 => Terrain, 2 => Values, 3 => Documents, 4 => Review}
   @steps ["Terreno", "Valores", "Documentos", "Revisão"]
   @fields %{
     1 =>
@@ -31,7 +32,12 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
         _ -> 1
       end
 
-    {:noreply, assign(socket, step: step, path: URI.parse(uri).path)}
+    {:noreply,
+     assign(socket,
+       step: step,
+       component: Map.fetch!(@components, step),
+       path: URI.parse(uri).path
+     )}
   end
 
   @impl true
