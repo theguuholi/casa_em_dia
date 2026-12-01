@@ -15,11 +15,11 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
   def mount(%{"project_id" => id}, _session, socket) do
     project = Projects.get_project!(socket.assigns.current_scope, id)
     changeset = Lands.change_land(socket.assigns.current_scope, project.id, %{})
+    assigns = [project: project, steps: @steps, components: @components]
 
     {:ok,
      socket
-     |> assign(project: project)
-     |> assign(steps: @steps, components: @components)
+     |> assign(assigns)
      |> assign_form(changeset, nil)
      |> apply_action()}
   end
