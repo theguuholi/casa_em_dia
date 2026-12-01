@@ -57,7 +57,9 @@ prioritário tenha sido identificado. Com taxa zero ou “N/A”, a contenção 
 os demais cálculos são possíveis. Essa limitação não equivale a uma célula local
 vazia e não é silenciosamente convertida em custo zero.
 
-Valores monetários usam `Money` em BRL e bigint em centavos. O schema faz cast
+Valores monetários usam `Money` em BRL e `:integer` em centavos, definidos
+diretamente na migration de criação. O limite por campo é R$ 21.474.836,47.
+Não há migration intermediária de conversão. O schema faz cast
 direto com `Money.Ecto.Amount.Type`, sem parser próprio. Inputs padrão usam ponto
 decimal, como `300000.12`; inteiros na API Ecto representam centavos. Percentuais e áreas
 usam Decimal. O cálculo usa `Money.add/2`, `Money.subtract/2` e `Money.multiply/2`,

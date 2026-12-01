@@ -49,7 +49,7 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
             :market_reference_price,
             :infrastructure_estimate
           ],
-          value <- ["-1", "1000000000000"],
+          value <- ["-1", "21474836.48"],
           do: {field, value}
 
     enums =
@@ -80,7 +80,7 @@ defmodule CasaEmDia.Lands.ProjectLandTest do
              land_attributes(%{
                area_m2: "0.0001",
                slope_percent: 1000,
-               asking_price: 999_999_999_999
+               asking_price: "21474836.47"
              }),
              ctx.user.id
            ).valid?

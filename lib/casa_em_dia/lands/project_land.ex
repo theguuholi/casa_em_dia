@@ -147,7 +147,7 @@ defmodule CasaEmDia.Lands.ProjectLand do
   defp money_bounds(field, %Money{amount: amount}) do
     cond do
       amount < 0 -> [{field, "must be greater than or equal to 0"}]
-      amount > 99_999_999_999_900 -> [{field, "must be less than or equal to 999999999999"}]
+      amount > 2_147_483_647 -> [{field, "must be less than or equal to 21474836.47"}]
       true -> []
     end
   end

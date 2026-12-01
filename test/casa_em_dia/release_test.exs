@@ -49,6 +49,16 @@ defmodule CasaEmDia.ReleaseTest do
                  [prefix]
                )
 
+      assert %{rows: [["integer"], ["integer"], ["integer"], ["integer"]]} =
+               Ecto.Adapters.SQL.query!(
+                 MigrationRepo,
+                 "SELECT data_type FROM information_schema.columns " <>
+                   "WHERE table_schema = $1 AND table_name = 'project_lands' " <>
+                   "AND column_name IN ('asking_price', 'market_reference_price', " <>
+                   "'infrastructure_estimate', 'construction_base_estimate') ORDER BY column_name",
+                 [prefix]
+               )
+
       query = ~s(SELECT version FROM "#{prefix}_versions" ORDER BY version)
       assert %{rows: [_ | _] = versions} = Ecto.Adapters.SQL.query!(MigrationRepo, query)
       assert :ok = CasaEmDia.Release.migrate()
