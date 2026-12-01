@@ -21,7 +21,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
   def mount(_params, _session, socket), do: {:ok, assign(socket, project: nil, steps: @steps)}
 
   @impl true
-  def handle_params(%{"project_id" => id} = params, _url, socket) do
+  def handle_params(%{"project_id" => id} = params, uri, socket) do
     project = Projects.get_project!(socket.assigns.current_scope, id)
     socket = load_form(socket, project)
 
@@ -31,7 +31,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
         _ -> 1
       end
 
-    {:noreply, assign(socket, :step, step)}
+    {:noreply, assign(socket, step: step, path: URI.parse(uri).path)}
   end
 
   @impl true
@@ -41,7 +41,9 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
 
   def handle_event("save", %{"step" => step} = params, socket) do
     socket = validate(socket, Map.get(params, "land", %{}))
-    {:noreply, push_patch(socket, to: step_path(socket, step))}
+
+    {:noreply,
+     push_patch(socket, to: "#{socket.assigns.path}?#{URI.encode_query(%{step: step})}")}
   end
 
   def handle_event("save", params, socket) do
@@ -62,7 +64,11 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
 
       {:error, changeset} ->
         socket = assign_form(socket, changeset, changeset.action)
-        {:noreply, push_patch(socket, to: step_path(socket, error_step(changeset)))}
+
+        {:noreply,
+         push_patch(socket,
+           to: "#{socket.assigns.path}?#{URI.encode_query(%{step: error_step(changeset)})}"
+         )}
     end
   end
 
@@ -101,13 +107,6 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
       form: to_form(changeset, as: :land, action: action),
       dashboard: Presentation.dashboard(changeset)
     )
-  end
-
-  defp step_path(socket, step) do
-    case socket.assigns.live_action do
-      :new -> ~p"/projects/#{socket.assigns.project}/land/new?#{%{step: step}}"
-      :edit -> ~p"/projects/#{socket.assigns.project}/land/edit?#{%{step: step}}"
-    end
   end
 
   defp error_step(changeset) do
