@@ -37,12 +37,14 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
     {:noreply, validate(socket, attrs)}
   end
 
-  def handle_event("save", %{"land" => attrs, "step" => step}, socket) do
-    socket = validate(socket, attrs)
+  def handle_event("save", %{"step" => step} = params, socket) do
+    socket = validate(socket, Map.get(params, "land", %{}))
     {:noreply, push_patch(socket, to: step_path(socket, normalize_step(step)))}
   end
 
-  def handle_event("save", %{"land" => attrs}, socket) do
+  def handle_event("save", params, socket) do
+    attrs = Map.merge(socket.assigns.form.params, Map.get(params, "land", %{}))
+
     result =
       case socket.assigns.live_action do
         :new -> Lands.create_land(socket.assigns.current_scope, socket.assigns.project.id, attrs)
@@ -87,6 +89,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
   end
 
   defp validate(socket, attrs) do
+    attrs = Map.merge(socket.assigns.form.params, attrs)
     changeset = Lands.change_land(socket.assigns.current_scope, socket.assigns.project.id, attrs)
     assign_form(socket, changeset, :validate)
   end

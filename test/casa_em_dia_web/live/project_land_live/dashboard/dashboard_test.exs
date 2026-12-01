@@ -10,9 +10,12 @@ defmodule CasaEmDiaWeb.ProjectLandLive.DashboardTest do
 
     test "given valid inputs, when the form changes, then the dashboard displays the worksheet results",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?etapa=valores")
+      land_fixture(ctx.user, ctx.project)
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
 
-      view |> form("#land-form", land: land_attributes()) |> render_change()
+      view
+      |> form("#land-form", land: %{asking_price: "300000", market_reference_price: "320000"})
+      |> render_change()
 
       assert has_element?(view, "#diagnosis-mode", "Em edição")
       assert has_element?(view, "#land-total", "R$300,000.00")

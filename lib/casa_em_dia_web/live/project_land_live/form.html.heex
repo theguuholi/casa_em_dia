@@ -45,29 +45,29 @@
       {translate_error(error)}
     </p>
     <.live_component
+      :if={@step == "terreno"}
       module={Terrain}
       id="terrain-step"
       form={@form}
-      active?={@step == "terreno"}
     />
     <.live_component
+      :if={@step == "valores"}
       module={Values}
       id="values-step"
       form={@form}
-      active?={@step == "valores"}
     />
     <.live_component
+      :if={@step == "documentos"}
       module={Documents}
       id="documents-step"
       form={@form}
-      active?={@step == "documentos"}
     />
     <.live_component
+      :if={@step == "revisao"}
       module={Review}
       id="review-step"
       project={@project}
       dashboard={@dashboard}
-      active?={@step == "revisao"}
     />
     <:actions>
       <footer class="land-action-bar" aria-label="Ações do formulário">
