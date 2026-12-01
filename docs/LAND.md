@@ -100,4 +100,4 @@ Execute `mix ecto.migrate` e reinicie o servidor. Abra um projeto → Terreno.
 8. Troque de etapa, salve e edite novamente; os valores devem permanecer.
 
 `mix precommit` executa os testes de fórmulas por célula, fluxo LiveView, contexto,
-schema, migration/rollback e exige cobertura de 100%.
+schema e criação limpa das tabelas, e exige cobertura de 100%.
