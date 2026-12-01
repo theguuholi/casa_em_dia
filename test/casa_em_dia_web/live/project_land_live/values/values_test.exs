@@ -15,7 +15,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ValuesTest do
 
     test "given the values step, when opening it, then standard inputs show stored amounts",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
 
       assert has_element?(
                view,
@@ -32,7 +32,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ValuesTest do
 
     test "given invalid money, when validating, then the field keeps the text and displays its error",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
 
       view |> form("#land-form", land: %{asking_price: "abc"}) |> render_change()
 
@@ -46,7 +46,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ValuesTest do
     end
 
     test "given an optional amount, when clearing it, then the input becomes blank", ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
 
       view |> form("#land-form", land: %{asking_price: ""}) |> render_change()
 
@@ -55,7 +55,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ValuesTest do
 
     test "given an amount with cents, when saving and reopening, then the native input preserves them",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
 
       result =
         view
@@ -69,9 +69,9 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ValuesTest do
       assert has_element?(show, "#land-difference", "R$29,999.88")
       result = show |> element("#edit-land", "Editar terreno") |> render_click()
       {:ok, edit, _html} = follow_redirect(result, ctx.conn)
-      edit |> form("#land-form") |> put_submitter("#navigate-valores") |> render_submit()
+      edit |> form("#land-form") |> put_submitter("#navigate-2") |> render_submit()
 
-      assert_patch(edit, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
+      assert_patch(edit, ~p"/projects/#{ctx.project}/land/edit?step=2")
 
       assert has_element?(
                edit,

@@ -15,7 +15,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.DocumentsTest do
 
     test "given the documents step, when answering No, then the selected answer and count update",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=documentos")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=3")
 
       view |> form("#land-form", land: %{checks: %{"0" => %{answer: "no"}}}) |> render_change()
 
@@ -29,7 +29,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.DocumentsTest do
 
     test "given a negative answer, when correcting it to Yes, then the count returns to zero",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=documentos")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=3")
       view |> form("#land-form", land: %{checks: %{"0" => %{answer: "no"}}}) |> render_change()
 
       view |> form("#land-form", land: %{checks: %{"0" => %{answer: "yes"}}}) |> render_change()

@@ -35,13 +35,13 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
                "Bairro tradicional"
              )
 
-      view |> form("#land-form") |> put_submitter("#navigate-valores") |> render_submit()
+      view |> form("#land-form") |> put_submitter("#navigate-2") |> render_submit()
 
       for field <- ~w(asking_price market_reference_price infrastructure_estimate) do
         assert has_element?(view, "#land_#{field}")
       end
 
-      view |> form("#land-form") |> put_submitter("#navigate-documentos") |> render_submit()
+      view |> form("#land-form") |> put_submitter("#navigate-3") |> render_submit()
 
       assert has_element?(
                view,
@@ -69,7 +69,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       assert has_element?(view, "#analysis-pending")
       assert has_element?(view, "#land_area_m2[required]")
 
-      view |> form("#land-form") |> put_submitter("#navigate-documentos") |> render_submit()
+      view |> form("#land-form") |> put_submitter("#navigate-3") |> render_submit()
 
       assert has_element?(
                view,
@@ -130,19 +130,19 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
 
   describe "handle_params/3 - URL steps and retained form" do
     test "given direct step URLs, when opening, then only the requested panel is visible", ctx do
-      for step <- ~w(terreno valores documentos revisao) do
+      for {step, index} <- Enum.with_index(~w(terreno valores documentos revisao), 1) do
         {:ok, view, _html} =
-          live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?#{%{etapa: step}}")
+          live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?#{%{step: index}}")
 
         assert has_element?(view, "#step-#{step}:not([hidden])")
-        assert has_element?(view, "#navigate-#{step}[aria-current='step']")
+        assert has_element?(view, "#navigate-#{index}[aria-current='step']")
 
         for other <- ~w(terreno valores documentos revisao) -- [step] do
           refute has_element?(view, "#step-#{other}")
         end
       end
 
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?etapa=invalid")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?step=invalid")
       assert has_element?(view, "#step-terreno:not([hidden])")
     end
 
@@ -159,8 +159,8 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       |> form("#land-form", land: %{asking_price: "321000.12"})
       |> render_change()
 
-      render_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=documentos")
-      render_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=valores")
+      render_patch(view, ~p"/projects/#{ctx.project}/land/new?step=3")
+      render_patch(view, ~p"/projects/#{ctx.project}/land/new?step=2")
       assert has_element?(view, "#land_asking_price[value='R$321,000.12']")
       assert has_element?(view, "#land-total", "R$321,000.12")
     end
@@ -171,12 +171,12 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       foreign = project_fixture(user_fixture())
       {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new")
       view |> form("#land-form", land: %{area_m2: "301"}) |> render_change()
-      render_patch(view, ~p"/projects/#{other}/land/new?etapa=terreno")
+      render_patch(view, ~p"/projects/#{other}/land/new?step=1")
       assert has_element?(view, "#land-title", "Outro projeto")
       refute has_element?(view, "#land_area_m2[value='301']")
 
       assert_raise Ecto.NoResultsError, fn ->
-        live(ctx.conn, ~p"/projects/#{foreign}/land/new?etapa=valores")
+        live(ctx.conn, ~p"/projects/#{foreign}/land/new?step=2")
       end
     end
   end
@@ -196,7 +196,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       |> put_submitter("#next-step")
       |> render_submit()
 
-      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=documentos")
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?step=3")
       assert has_element?(view, "#land-total", "R$310,000.12")
       assert has_element?(view, "#step-documentos:not([hidden])")
 
@@ -207,29 +207,29 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       |> put_submitter("#previous-step")
       |> render_submit()
 
-      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=valores")
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?step=2")
       assert has_element?(view, "#land_asking_price[value='R$310,000.12']")
-      view |> form("#land-form") |> put_submitter("#navigate-documentos") |> render_submit()
+      view |> form("#land-form") |> put_submitter("#navigate-3") |> render_submit()
       assert has_element?(view, "#check-subdivision_approval option[value=yes][selected]")
-      view |> form("#land-form") |> put_submitter("#navigate-revisao") |> render_submit()
-      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=revisao")
+      view |> form("#land-form") |> put_submitter("#navigate-4") |> render_submit()
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?step=4")
       assert has_element?(view, "#save-land", "Salvar terreno")
     end
 
     test "given invalid step data, when changing steps and saving, then errors route back to their panel",
          ctx do
       land_fixture(ctx.user, ctx.project)
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
 
       view
       |> form("#land-form", land: %{asking_price: "abc"})
       |> put_submitter("#next-step")
       |> render_submit()
 
-      assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?etapa=documentos")
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?step=3")
       assert has_element?(view, "#analysis-pending")
       view |> form("#land-form") |> render_submit()
-      assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?step=2")
       assert has_element?(view, "#step-valores:not([hidden])")
       assert has_element?(view, "#land_asking_price[value='abc']")
 
@@ -237,7 +237,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       |> form("#land-form", land: %{asking_price: "300000.00"})
       |> render_submit(%{"land" => %{"checks" => %{"0" => %{"answer" => "invalid"}}}})
 
-      assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?etapa=documentos")
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?step=3")
       assert has_element?(view, "#step-documentos:not([hidden]) p", "is invalid")
     end
   end
@@ -295,11 +295,11 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
 
     test "given existing data, when editing a check and cost, then saved worksheet values appear",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
 
       view
       |> form("#land-form", land: %{asking_price: "290000"})
-      |> put_submitter("#navigate-documentos")
+      |> put_submitter("#navigate-3")
       |> render_submit()
 
       result =
@@ -320,7 +320,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
 
     test "given an invalid cost, when editing, then the form shows errors and preserves input",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
       view |> form("#land-form", land: %{asking_price: "-1"}) |> render_submit()
       assert has_element?(view, "#land_asking_price[value='-R$1.00']")
 
@@ -365,16 +365,16 @@ defmodule CasaEmDiaWeb.ProjectLandLive.FormTest do
       |> put_submitter("#next-step")
       |> render_submit()
 
-      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=revisao")
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?step=4")
       assert has_element?(view, "#land-status", "Terreno seguro")
       assert has_element?(view, "#diagnosis-mode", "Em edição")
       refute has_element?(view, "#land-form input[name^='land[']")
 
       view |> form("#land-form") |> put_submitter("#previous-step") |> render_submit()
-      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=documentos")
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?step=3")
       assert has_element?(view, "#land_checks_0_answer option[value=yes][selected]")
       view |> form("#land-form") |> put_submitter("#next-step") |> render_submit()
-      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=revisao")
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?step=4")
 
       result = view |> form("#land-form") |> render_submit()
       {:ok, show, _html} = follow_redirect(result, ctx.conn)

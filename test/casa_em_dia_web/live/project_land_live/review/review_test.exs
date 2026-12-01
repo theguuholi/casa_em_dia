@@ -15,7 +15,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ReviewTest do
 
     test "given saved inputs, when opening review, then the component shows one verdict and project details",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=revisao")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=4")
 
       assert has_element?(view, "#step-revisao:not([hidden]) h3", "Terreno seguro")
       refute has_element?(view, "#step-revisao > div > p", "Terreno seguro")
@@ -27,14 +27,14 @@ defmodule CasaEmDiaWeb.ProjectLandLive.ReviewTest do
 
     test "given a changed market risk, when continuing to review, then it displays the reason and current cost",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
 
       view
       |> form("#land-form", land: %{asking_price: "330000"})
-      |> put_submitter("#navigate-revisao")
+      |> put_submitter("#navigate-4")
       |> render_submit()
 
-      assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?etapa=revisao")
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/edit?step=4")
       assert has_element?(view, "#step-revisao:not([hidden]) h3", "Risco investigável")
       assert has_element?(view, "#step-revisao > div > p", "custo real supera o valor de mercado")
       assert has_element?(view, "#step-revisao dl dd", "R$330,000.00")

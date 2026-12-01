@@ -14,14 +14,14 @@
   />
   <nav class="land-step-navigation" aria-label="Etapas do terreno">
     <ol>
-      <li :for={{{key, label}, index} <- Enum.with_index(@steps, 1)}>
+      <li :for={{label, index} <- Enum.with_index(@steps, 1)}>
         <button
-          id={"navigate-#{key}"}
+          id={"navigate-#{index}"}
           type="submit"
           name="step"
-          value={key}
+          value={index}
           form="land-form"
-          aria-current={if @step == key, do: "step"}
+          aria-current={if @step == index, do: "step"}
         >
           <span class="land-step-number">{index}</span><span>{label}</span>
         </button>
@@ -45,25 +45,25 @@
       {translate_error(error)}
     </p>
     <.live_component
-      :if={@step == "terreno"}
+      :if={@step == 1}
       module={Terrain}
       id="terrain-step"
       form={@form}
     />
     <.live_component
-      :if={@step == "valores"}
+      :if={@step == 2}
       module={Values}
       id="values-step"
       form={@form}
     />
     <.live_component
-      :if={@step == "documentos"}
+      :if={@step == 3}
       module={Documents}
       id="documents-step"
       form={@form}
     />
     <.live_component
-      :if={@step == "revisao"}
+      :if={@step == 4}
       module={Review}
       id="review-step"
       project={@project}
@@ -72,28 +72,28 @@
     <:actions>
       <footer class="land-action-bar" aria-label="Ações do formulário">
         <button
-          :if={@previous_step}
+          :if={@step > 1}
           id="previous-step"
           type="submit"
           name="step"
-          value={elem(@previous_step, 0)}
+          value={@step - 1}
           class="land-back-button"
         >← Voltar</button>
         <.link
-          :if={!@previous_step}
+          :if={@step == 1}
           navigate={~p"/projects/#{@project}/land"}
           class="land-back-button"
         >Voltar ao terreno</.link>
-        <p id="land-step-progress">Etapa {@step_number} de 4 · alterações ainda não salvas</p>
+        <p id="land-step-progress">Etapa {@step} de 4 · alterações ainda não salvas</p>
         <.button
-          :if={@next_step}
+          :if={@step < 4}
           id="next-step"
           type="submit"
           name="step"
-          value={elem(@next_step, 0)}
+          value={@step + 1}
           phx-disable-with="Continuando..."
-        >Continuar para {elem(@next_step, 1)}</.button>
-        <.button :if={!@next_step} id="save-land" type="submit" phx-disable-with="Salvando...">Salvar terreno</.button>
+        >Continuar para {Enum.at(@steps, @step)}</.button>
+        <.button :if={@step == 4} id="save-land" type="submit" phx-disable-with="Salvando...">Salvar terreno</.button>
       </footer>
     </:actions>
   </.simple_form>

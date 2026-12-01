@@ -12,7 +12,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.TerrainTest do
 
     test "given the terrain step, when changing the slope, then the field and diagnosis update",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?etapa=terreno")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?step=1")
 
       view |> form("#land-form", land: %{area_m2: "300", slope_percent: "30"}) |> render_change()
 
@@ -23,7 +23,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.TerrainTest do
 
     test "given the terrain step, when the area is invalid, then its field shows the error",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?etapa=terreno")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?step=1")
 
       view |> form("#land-form", land: %{area_m2: "0"}) |> render_change()
 
@@ -38,7 +38,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.TerrainTest do
 
     test "given selected terrain options, when changing steps and returning, then the selections remain",
          ctx do
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?etapa=terreno")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/new?step=1")
 
       view
       |> form("#land-form",
@@ -53,9 +53,9 @@ defmodule CasaEmDiaWeb.ProjectLandLive.TerrainTest do
       |> put_submitter("#next-step")
       |> render_submit()
 
-      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=valores")
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?step=2")
       view |> form("#land-form") |> put_submitter("#previous-step") |> render_submit()
-      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?etapa=terreno")
+      assert_patch(view, ~p"/projects/#{ctx.project}/land/new?step=1")
 
       assert has_element?(
                view,

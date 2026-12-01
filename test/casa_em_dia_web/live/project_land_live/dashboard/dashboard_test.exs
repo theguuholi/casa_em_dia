@@ -11,7 +11,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.DashboardTest do
     test "given valid inputs, when the form changes, then the dashboard displays the worksheet results",
          ctx do
       land_fixture(ctx.user, ctx.project)
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
 
       view
       |> form("#land-form", land: %{asking_price: "300000", market_reference_price: "320000"})
@@ -29,7 +29,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.DashboardTest do
     test "given a valid preview, when an input becomes invalid, then stale results disappear",
          ctx do
       land_fixture(ctx.user, ctx.project)
-      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?etapa=valores")
+      {:ok, view, _html} = live(ctx.conn, ~p"/projects/#{ctx.project}/land/edit?step=2")
 
       view |> form("#land-form", land: %{asking_price: "abc"}) |> render_change()
 

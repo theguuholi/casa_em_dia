@@ -64,7 +64,7 @@ usam Decimal. Resultados monetários são arredondados half-up para centavos.
 
 ## Estado e persistência
 
-`handle_params` seleciona `?etapa=terreno|valores|documentos|revisao`. A LiveView
+`handle_params` seleciona `?step=1|2|3|4`. A LiveView
 mantém um formulário compartilhado pelos LiveComponents; a navegação captura os
 valores antes do patch. Salvar grava todas as etapas atomicamente. Recarregar ou
 sair descarta o rascunho. Erros retornam à etapa correspondente.

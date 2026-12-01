@@ -9,17 +9,12 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
   alias CasaEmDiaWeb.ProjectLandLive.Terrain
   alias CasaEmDiaWeb.ProjectLandLive.Values
 
-  @steps [
-    {"terreno", "Terreno"},
-    {"valores", "Valores"},
-    {"documentos", "Documentos"},
-    {"revisao", "Revisão"}
-  ]
+  @steps ["Terreno", "Valores", "Documentos", "Revisão"]
   @fields %{
-    "terreno" =>
+    1 =>
       ~w(area_m2 slope_percent property_type solar_orientation network_available individual_registration)a,
-    "valores" => ~w(asking_price market_reference_price infrastructure_estimate)a,
-    "documentos" => [:checks]
+    2 => ~w(asking_price market_reference_price infrastructure_estimate)a,
+    3 => [:checks]
   }
 
   @impl true
@@ -29,7 +24,14 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
   def handle_params(%{"project_id" => id} = params, _url, socket) do
     project = Projects.get_project!(socket.assigns.current_scope, id)
     socket = load_form(socket, project)
-    {:noreply, assign_step(socket, Map.get(params, "etapa", "terreno"))}
+
+    step =
+      case Map.get(params, "step") do
+        step when step in ~w(1 2 3 4) -> String.to_integer(step)
+        _ -> 1
+      end
+
+    {:noreply, assign(socket, :step, step)}
   end
 
   @impl true
@@ -39,7 +41,7 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
 
   def handle_event("save", %{"step" => step} = params, socket) do
     socket = validate(socket, Map.get(params, "land", %{}))
-    {:noreply, push_patch(socket, to: step_path(socket, normalize_step(step)))}
+    {:noreply, push_patch(socket, to: step_path(socket, step))}
   end
 
   def handle_event("save", params, socket) do
@@ -101,22 +103,10 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
     )
   end
 
-  defp assign_step(socket, requested) do
-    step = normalize_step(requested)
-    index = Enum.find_index(@steps, fn {key, _} -> key == step end)
-    previous = if index > 0, do: Enum.at(@steps, index - 1)
-    next = Enum.at(@steps, index + 1)
-    assign(socket, step: step, step_number: index + 1, previous_step: previous, next_step: next)
-  end
-
-  defp normalize_step(step) do
-    if List.keymember?(@steps, step, 0), do: step, else: "terreno"
-  end
-
   defp step_path(socket, step) do
     case socket.assigns.live_action do
-      :new -> ~p"/projects/#{socket.assigns.project}/land/new?#{%{etapa: step}}"
-      :edit -> ~p"/projects/#{socket.assigns.project}/land/edit?#{%{etapa: step}}"
+      :new -> ~p"/projects/#{socket.assigns.project}/land/new?#{%{step: step}}"
+      :edit -> ~p"/projects/#{socket.assigns.project}/land/edit?#{%{step: step}}"
     end
   end
 
@@ -125,8 +115,8 @@ defmodule CasaEmDiaWeb.ProjectLandLive.Form do
     invalid_checks? = Enum.any?(Map.get(changeset.changes, :checks, []), &(!&1.valid?))
     errors = if invalid_checks?, do: [:checks | errors], else: errors
 
-    Enum.find_value(@steps, "revisao", fn {step, _} ->
-      if Enum.any?(Map.get(@fields, step, []), &(&1 in errors)), do: step
+    Enum.find(1..3, 4, fn step ->
+      Enum.any?(Map.fetch!(@fields, step), &(&1 in errors))
     end)
   end
 end
