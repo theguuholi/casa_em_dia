@@ -19,6 +19,7 @@ defmodule CasaEmDia.Projects.Project do
     field :address, :string
     field :address_key, :string
     field :state_id, :integer, virtual: true
+    field :available_capital, Money.Ecto.Amount.Type
     field :financing_approved, :boolean, default: false
     field :target_months, :integer
     field :current_residents, :integer
@@ -28,6 +29,7 @@ defmodule CasaEmDia.Projects.Project do
     belongs_to :owner, User
     has_one :program, Program
     has_one :decision, CasaEmDia.Decisions.Decision
+    has_one :budget, CasaEmDia.Budgets.Budget
 
     timestamps(type: :utc_datetime)
   end
@@ -65,6 +67,11 @@ defmodule CasaEmDia.Projects.Project do
   @typedoc "Housing path comparison when loaded."
   @type decision :: CasaEmDia.Decisions.Decision.t() | Ecto.Association.NotLoaded.t() | nil
 
+  @typedoc "Available capital in reais, nil until informed."
+  @type available_capital :: Money.t() | nil
+  @typedoc "Real-budget assumptions when preloaded."
+  @type budget :: CasaEmDia.Budgets.Budget.t() | Ecto.Association.NotLoaded.t() | nil
+
   @typedoc "Whether financing is approved."
   @type financing_approved :: boolean() | nil
 
@@ -99,6 +106,8 @@ defmodule CasaEmDia.Projects.Project do
           owner: owner(),
           program: program(),
           decision: decision(),
+          budget: budget(),
+          available_capital: available_capital(),
           financing_approved: financing_approved(),
           target_months: target_months(),
           current_residents: current_residents(),
@@ -114,7 +123,8 @@ defmodule CasaEmDia.Projects.Project do
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
   def changeset(project, attrs) do
     project
-    |> cast(attrs, @editable)
+    |> cast(attrs, [:available_capital | @editable])
+    |> validate_change(:available_capital, &validate_capital/2)
     |> update_change(:name, &String.trim/1)
     |> update_change(:address, &String.trim/1)
     |> validate_required(@editable)
@@ -127,6 +137,7 @@ defmodule CasaEmDia.Projects.Project do
     |> normalize_address()
     |> foreign_key_constraint(:city_ibge_code)
     |> foreign_key_constraint(:owner_id)
+    |> check_constraint(:available_capital, name: :projects_valid_capital)
     |> check_constraint(:target_months, name: :projects_positive_months)
     |> check_constraint(:current_residents, name: :projects_positive_current_residents)
     |> check_constraint(:future_residents, name: :projects_positive_future_residents)
@@ -144,6 +155,12 @@ defmodule CasaEmDia.Projects.Project do
   end
 
   defp validate_city(changeset), do: changeset
+
+  defp validate_capital(field, %Money{amount: amount}) do
+    if amount >= 0 and amount <= 2_147_483_647,
+      do: [],
+      else: [{field, "informe um valor entre 0 e 21474836.47"}]
+  end
 
   defp normalize_address(changeset) do
     case get_field(changeset, :address) do

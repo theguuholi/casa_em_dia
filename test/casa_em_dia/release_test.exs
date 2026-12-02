@@ -35,6 +35,7 @@ defmodule CasaEmDia.ReleaseTest do
                rows: [
                  ["cities"],
                  ["land_checks"],
+                 ["project_budgets"],
                  ["project_decisions"],
                  ["project_lands"],
                  ["project_programs"],

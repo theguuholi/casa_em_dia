@@ -40,7 +40,12 @@ defmodule CasaEmDia.DecisionsTest do
     scope: scope,
     project: project
   } do
-    assert Decisions.references(scope, project) == %{area: Decimal.new("161.00"), land_price: nil}
+    assert Decisions.references(scope, project) == %{
+             area: Decimal.new("161.00"),
+             land_price: nil,
+             construction_budget: Money.new(64_411_471)
+           }
+
     land = land_fixture(user, project)
     program = Programs.get_program(scope, project)
     {:ok, _} = Programs.save_program(scope, program, %{rooms: [%{name: "Sala", area: "12.55"}]})

@@ -2,6 +2,8 @@ defmodule CasaEmDia.Decisions do
   @moduledoc "Owns housing path inputs, scoped autosave and live references to land and room planning. Only the decision's editable inputs are persisted here."
   import Ecto.Query
   alias CasaEmDia.Accounts.Scope
+  alias CasaEmDia.Budgets
+  alias CasaEmDia.Budgets.Estimate
   alias CasaEmDia.Decisions.Decision
   alias CasaEmDia.Lands
   alias CasaEmDia.Programs
@@ -10,7 +12,11 @@ defmodule CasaEmDia.Decisions do
   alias CasaEmDia.Repo
 
   @typedoc "Current values from the project's land and room records."
-  @type references :: %{area: Decimal.t(), land_price: Money.t() | nil}
+  @type references :: %{
+          area: Decimal.t(),
+          land_price: Money.t() | nil,
+          construction_budget: Money.t()
+        }
 
   @doc "Loads the owned project's decision or an empty progressive draft."
   @spec get_decision(Scope.t(), Project.t()) :: Decision.t()
@@ -25,7 +31,14 @@ defmodule CasaEmDia.Decisions do
   def references(scope, project) do
     land = Lands.get_land(scope, project.id)
     program = Programs.get_program(scope, project)
-    %{area: Programs.built_area(program), land_price: land && land.asking_price}
+    budget = Budgets.get_budget(scope, project)
+    estimate = Budgets.estimate(scope, project, budget)
+
+    %{
+      area: Programs.built_area(program),
+      land_price: land && land.asking_price,
+      construction_budget: Estimate.money(estimate.total)
+    }
   end
 
   @doc "Validates an owned decision; missing fields are allowed for progressive autosave."

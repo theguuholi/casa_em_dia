@@ -27,7 +27,7 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.IndexTest do
 
       assert has_element?(view, "#decision-title", "Decisão de caminho")
       assert has_element?(view, "#recommendation-title", "Recomendação pendente")
-      assert has_element?(view, "#construction-cost", "Aguardando orçamento")
+      assert has_element?(view, "#construction-cost", "Informe se tem terreno")
       assert has_element?(view, "#construction-duration", "Aguardando cronograma")
       assert has_element?(view, "#reference-area[readonly][value='161.00']")
       assert has_element?(view, "#reference-land[readonly]")
@@ -70,7 +70,8 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.IndexTest do
       assert has_element?(view, "#purchase-cost", to_string(Money.new(187_200_000)))
       assert has_element?(view, "#renovation-cost", to_string(Money.new(64_883_000)))
       assert has_element?(view, "#waiting-cost", to_string(Money.new(5_160_000)))
-      assert has_element?(view, "#recommendation-title", "pendente")
+      assert has_element?(view, "#recommendation-title", "Construir")
+      assert has_element?(view, "article > #missing-land-price", "não inclui")
 
       {:ok, project_view, _} =
         view

@@ -142,9 +142,19 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
     <div class="decision-results" id="decision-comparison">
       <section class="decision-recommendation" aria-labelledby="recommendation-title">
         <p>Recomendação automática</p>
-        <h2 id="recommendation-title">Recomendação pendente</h2>
-        <p>
-          A comparação está incompleta. Construir aguarda Orçamento real e Cronograma; os outros caminhos já podem ser avaliados abaixo.
+        <h2 id="recommendation-title">
+          {if @comparison.recommendation,
+            do:
+              %{construction: "Construir", renovation: "Reformar", purchase: "Comprar pronto"}[
+                @comparison.recommendation
+              ],
+            else: "Recomendação pendente"}
+        </h2>
+        <p :if={@comparison.recommendation}>
+          Menor custo estimado entre Construir, Reformar e Comprar. Esperar considera só aluguel e fica fora desta comparação.
+        </p>
+        <p :if={is_nil(@comparison.recommendation)}>
+          Informe se já tem terreno e imóvel para reformar, além do valor do imóvel pronto, para completar a comparação de custos.
         </p>
       </section>
       <h2 class="mb-4 text-xl font-semibold">Comparação dos 4 caminhos</h2>
@@ -153,7 +163,20 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
           <.icon name="hero-home" class="decision-path-icon" />
           <h3 id="construction-title">Construir</h3>
           <p class="decision-caption">Custo estimado</p>
-          <p id="construction-cost" class="decision-pending">Aguardando orçamento</p>
+          <p id="construction-cost" class="decision-price">
+            {@comparison.construction || "Informe se tem terreno"}
+          </p>
+          <p
+            :if={@decision.has_land == false and is_nil(@references.land_price)}
+            id="missing-land-price"
+          >
+            O terreno ainda não tem valor cadastrado. O custo exibido não inclui sua compra; preencha em Terreno antes de decidir.
+          </p>
+          <.link
+            id="construction-budget-link"
+            navigate={~p"/projects/#{@project}/budget"}
+            class="text-link text-sm mt-2"
+          >Ver Orçamento real</.link>
           <div class="decision-period">
             <span>Prazo estimado</span><strong id="construction-duration">Aguardando cronograma</strong>
           </div>
@@ -167,7 +190,7 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
                 <% true -> %>
                   Você já tem terreno; seu valor não será somado ao custo de construir.
                 <% false -> %>
-                  O valor cadastrado em Terreno será somado quando o orçamento estiver disponível.
+                  O valor cadastrado em Terreno é somado ao Orçamento real.
                 <% nil -> %>
                   Informe se já tem terreno para definir se o valor deve entrar na construção.
               <% end %>
