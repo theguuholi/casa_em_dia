@@ -49,7 +49,7 @@ defmodule CasaEmDia.ProgramsTest do
     scope: scope,
     project: project
   } do
-    program = Programs.get_program(scope, project.id)
+    program = Programs.get_program(scope, project)
     assert length(program.rooms) == 15
     assert Programs.summary(program).useful == "140,0"
     assert Programs.summary(program).built == "161,0"
@@ -132,7 +132,7 @@ defmodule CasaEmDia.ProgramsTest do
         "typology" => "traditional"
       })
 
-    loaded = Programs.get_program(scope, project.id)
+    loaded = Programs.get_program(scope, project)
     assert loaded.id == saved.id
     assert loaded.typology == :traditional
     assert [%{name: "Ateliê", frequency: 7, area: area}] = loaded.rooms
@@ -140,10 +140,27 @@ defmodule CasaEmDia.ProgramsTest do
     assert Programs.summary(loaded).built == "16,3"
   end
 
+  test "reloads the association when a preloaded project has an outdated program", %{
+    scope: scope,
+    project: project
+  } do
+    preloaded = Repo.preload(project, :program)
+    assert preloaded.program == nil
+
+    {:ok, saved} =
+      Programs.save_program(scope, Programs.get_program(scope, project), %{"rooms" => []})
+
+    assert Programs.get_program(scope, preloaded).id == saved.id
+
+    preloaded = Repo.preload(project, :program)
+    {:ok, updated} = Programs.save_program(scope, saved, %{"typology" => "traditional"})
+    assert Programs.get_program(scope, preloaded).typology == updated.typology
+  end
+
   test "foreign projects are rejected on read and write", %{scope: scope, project: project} do
     other = Scope.for_user(user_fixture())
-    program = Programs.get_program(scope, project.id)
-    assert_raise Ecto.NoResultsError, fn -> Programs.get_program(other, project.id) end
+    program = Programs.get_program(scope, project)
+    assert_raise Ecto.NoResultsError, fn -> Programs.get_program(other, project) end
     assert_raise Ecto.NoResultsError, fn -> Programs.save_program(other, program, %{}) end
   end
 
@@ -151,13 +168,13 @@ defmodule CasaEmDia.ProgramsTest do
     scope: scope,
     project: project
   } do
-    program = Programs.get_program(scope, project.id)
+    program = Programs.get_program(scope, project)
     {:ok, saved} = Programs.save_program(scope, program, %{"typology" => "traditional"})
     assert length(saved.rooms) == 15
-    assert Programs.summary(Programs.get_program(scope, project.id)).built == "182,0"
+    assert Programs.summary(Programs.get_program(scope, project)).built == "182,0"
     {:ok, empty} = Programs.save_program(scope, saved, %{"rooms" => []})
     assert empty.rooms == []
-    assert Programs.get_program(scope, project.id).rooms == []
+    assert Programs.get_program(scope, project).rooms == []
   end
 
   test "invalid changes and stale tabs cannot overwrite saved rooms", %{
@@ -165,13 +182,13 @@ defmodule CasaEmDia.ProgramsTest do
     project: project
   } do
     {:ok, first} =
-      Programs.save_program(scope, Programs.get_program(scope, project.id), %{
+      Programs.save_program(scope, Programs.get_program(scope, project), %{
         "rooms" => [%{"name" => "Quarto", "area" => "10"}]
       })
 
     {:ok, updated} = Programs.save_program(scope, first, %{"typology" => "two_storey"})
     assert {:error, _} = Programs.save_program(scope, first, %{"typology" => "traditional"})
     assert {:error, _} = Programs.save_program(scope, updated, %{"typology" => "invalid"})
-    assert Programs.get_program(scope, project.id).typology == :two_storey
+    assert Programs.get_program(scope, project).typology == :two_storey
   end
 end

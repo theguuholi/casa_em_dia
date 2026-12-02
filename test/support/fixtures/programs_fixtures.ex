@@ -7,7 +7,7 @@ defmodule CasaEmDia.ProgramsFixtures do
     scope = Scope.for_user(user)
 
     {:ok, program} =
-      Programs.save_program(scope, Programs.get_program(scope, project.id), %{"rooms" => []})
+      Programs.save_program(scope, Programs.get_program(scope, project), %{"rooms" => []})
 
     program
   end

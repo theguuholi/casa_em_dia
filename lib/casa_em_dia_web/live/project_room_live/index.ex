@@ -1,5 +1,7 @@
 defmodule CasaEmDiaWeb.ProjectRoomLive.Index do
   use CasaEmDiaWeb, :live_view
+  import CasaEmDiaWeb.ProjectRoomLive.Components
+
   alias CasaEmDia.Programs
   alias CasaEmDia.Projects
 
@@ -7,7 +9,7 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Index do
   def mount(%{"project_id" => id}, _session, socket) do
     scope = socket.assigns.current_scope
     project = Projects.get_project!(scope, id)
-    program = Programs.get_program(scope, id)
+    program = Programs.get_program(scope, project)
     params = Programs.form_params(program)
 
     {:ok,
@@ -16,7 +18,6 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Index do
        page_title: "Ambientes — #{project.name}",
        project: project,
        program: program,
-       params: params,
        form: to_form(Programs.change_program(scope, program, params), as: :program),
        add_form: to_form(%{"name" => ""}, as: :new_room),
        suggestions: Programs.suggestions(),
@@ -46,7 +47,7 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Index do
       "frequency" => ""
     }
 
-    params = Map.update!(socket.assigns.params, "rooms", &(&1 ++ [room]))
+    params = Map.update!(socket.assigns.form.params, "rooms", &(&1 ++ [room]))
 
     {:noreply,
      socket
@@ -57,16 +58,16 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Index do
   def handle_event("remove", %{"id" => id}, socket) do
     params =
       Map.update!(
-        socket.assigns.params,
+        socket.assigns.form.params,
         "rooms",
         &Enum.reject(&1, fn room -> room["id"] == id end)
       )
 
-    {:noreply, socket |> assign(undo_params: socket.assigns.params) |> persist(params)}
+    {:noreply, socket |> assign(undo_params: socket.assigns.form.params) |> persist(params)}
   end
 
   def handle_event("undo", _params, socket) do
-    params = socket.assigns.undo_params || socket.assigns.params
+    params = socket.assigns.undo_params || socket.assigns.form.params
     {:noreply, socket |> assign(undo_params: nil) |> persist(params)}
   end
 
@@ -78,7 +79,6 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Index do
         socket
         |> assign(
           program: program,
-          params: Programs.form_params(program),
           form: to_form(Programs.change_program(scope, program, params), as: :program),
           summary: Programs.summary(program),
           status: "Salvo"
@@ -87,7 +87,6 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Index do
 
       {:error, changeset} ->
         assign(socket,
-          params: params,
           form: to_form(changeset, as: :program, action: :validate),
           status:
             "Alterações não salvas. Revise os campos; o resumo mantém os últimos valores salvos."

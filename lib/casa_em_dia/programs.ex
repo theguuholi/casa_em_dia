@@ -10,6 +10,7 @@ defmodule CasaEmDia.Programs do
   alias CasaEmDia.Programs.Program
   alias CasaEmDia.Programs.Room
   alias CasaEmDia.Projects
+  alias CasaEmDia.Projects.Project
   alias CasaEmDia.Repo
 
   @suggestions [
@@ -61,11 +62,14 @@ defmodule CasaEmDia.Programs do
       {"Sobrado · 1,45", :two_storey}
     ]
 
-  @doc "Reads an owned program, or returns editable worksheet defaults for its first use. Saved empty programs stay empty."
-  @spec get_program(Scope.t(), String.t()) :: Program.t()
-  def get_program(scope, project_id) do
-    project = Projects.get_project!(scope, project_id)
-    Repo.get_by(Program, project_id: project.id) || initial_program(project.id)
+  @doc "Preloads an owned project's program, or returns editable worksheet defaults before its first save. Refreshes previously loaded associations."
+  @spec get_program(Scope.t(), Project.t()) :: Program.t()
+  def get_program(%Scope{user: %{id: owner_id}}, %Project{owner_id: owner_id} = project) do
+    Repo.preload(project, :program, force: true).program || initial_program(project.id)
+  end
+
+  def get_program(_scope, %Project{}) do
+    raise Ecto.NoResultsError, queryable: Project
   end
 
   @doc "Validates editable fields after verifying the program belongs to an owned project."
