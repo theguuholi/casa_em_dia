@@ -133,6 +133,10 @@ defmodule CasaEmDia.Programs do
     }
   end
 
+  @doc "Returns the exact estimated built area, before display rounding, for other project features."
+  @spec built_area(Program.t()) :: Decimal.t()
+  def built_area(program), do: Decimal.mult(total(program.rooms), factor(program.typology))
+
   @doc "Flags wishes with an explicitly informed frequency below two days a week, regardless of area."
   @spec idle?(Room.t()) :: boolean()
   def idle?(room),

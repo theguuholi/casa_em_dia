@@ -8,6 +8,11 @@
   <.link id="project-rooms" navigate={~p"/projects/#{@project}/rooms"} class="ui-button mt-6">
     Ambientes
   </.link>
+  <.link
+    id="project-decision"
+    navigate={~p"/projects/#{@project}/decision"}
+    class="ui-button mt-6"
+  >Decisão de caminho</.link>
   <div class="settings-panel mt-6">
     <.list>
       <:item title="Estado">{@project.city.state.name}</:item>

@@ -27,6 +27,7 @@ defmodule CasaEmDia.Projects.Project do
     belongs_to :city, City, foreign_key: :city_ibge_code, type: :integer
     belongs_to :owner, User
     has_one :program, Program
+    has_one :decision, CasaEmDia.Decisions.Decision
 
     timestamps(type: :utc_datetime)
   end
@@ -61,6 +62,9 @@ defmodule CasaEmDia.Projects.Project do
   @typedoc "Room program when preloaded; nil until the first save."
   @type program :: Program.t() | Ecto.Association.NotLoaded.t() | nil
 
+  @typedoc "Housing path comparison when loaded."
+  @type decision :: CasaEmDia.Decisions.Decision.t() | Ecto.Association.NotLoaded.t() | nil
+
   @typedoc "Whether financing is approved."
   @type financing_approved :: boolean() | nil
 
@@ -94,6 +98,7 @@ defmodule CasaEmDia.Projects.Project do
           owner_id: owner_id(),
           owner: owner(),
           program: program(),
+          decision: decision(),
           financing_approved: financing_approved(),
           target_months: target_months(),
           current_residents: current_residents(),
