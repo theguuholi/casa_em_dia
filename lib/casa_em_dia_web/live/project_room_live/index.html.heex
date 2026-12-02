@@ -1,0 +1,18 @@
+<section class="rooms-page" aria-labelledby="rooms-title">
+  <.link id="back-project" navigate={~p"/projects/#{@project}"} class="text-link text-sm">{@project.name}</.link>
+  <.header title_id="rooms-title" class="mb-8 mt-6">
+    Ambientes
+    <:subtitle>
+      Escolha os ambientes da casa e acompanhe a área estimada enquanto preenche.
+    </:subtitle>
+  </.header>
+  <.program_form
+    form={@form}
+    summary={@summary}
+    typologies={@typologies}
+    status={@status}
+    can_undo?={not is_nil(@undo_params)}
+    idle_ids={@idle_ids}
+  />
+  <.add_room form={@add_form} suggestions={@suggestions} />
+</section>

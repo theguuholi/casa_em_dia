@@ -36,6 +36,7 @@ defmodule CasaEmDia.ReleaseTest do
                  ["cities"],
                  ["land_checks"],
                  ["project_lands"],
+                 ["project_programs"],
                  ["projects"],
                  ["states"],
                  ["users"],

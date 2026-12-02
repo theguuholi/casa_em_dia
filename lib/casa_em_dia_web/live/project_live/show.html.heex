@@ -5,6 +5,9 @@
     <.link id="edit-project" navigate={~p"/projects/#{@project}/edit"} class="ui-button">Editar projeto</.link>
   </div>
   <.link id="project-land" navigate={~p"/projects/#{@project}/land"} class="ui-button mt-6">Terreno</.link>
+  <.link id="project-rooms" navigate={~p"/projects/#{@project}/rooms"} class="ui-button mt-6">
+    Ambientes
+  </.link>
   <div class="settings-panel mt-6">
     <.list>
       <:item title="Estado">{@project.city.state.name}</:item>

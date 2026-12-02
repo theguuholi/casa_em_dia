@@ -78,6 +78,7 @@ defmodule CasaEmDiaWeb.Router do
       live "/projects/:project_id/land", ProjectLandLive.Show, :show
       live "/projects/:project_id/land/new", ProjectLandLive.Form, :new
       live "/projects/:project_id/land/edit", ProjectLandLive.Form, :edit
+      live "/projects/:project_id/rooms", ProjectRoomLive.Index, :index
       live "/users/settings", UserSettingsLive, :edit
       live "/users/settings/confirm_email/:token", UserSettingsLive, :confirm_email
     end
