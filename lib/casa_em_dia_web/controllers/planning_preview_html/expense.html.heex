@@ -1,0 +1,62 @@
+<section class="mx-auto max-w-2xl" aria-labelledby="expense-title">
+  <.link id="expense-back" href={~p"/planning-preview/stage"} class="ui-action-link"><.icon
+    name="hero-arrow-left"
+    class="h-4 w-4"
+  />Voltar à etapa</.link>
+  <.header title_id="expense-title" class="my-6">
+    {if @editing?, do: "Editar lançamento", else: "Registrar gasto"}
+    <:subtitle>Projetos e aprovações · prévia visual</:subtitle>
+  </.header>
+  <p id="preview-notice" class="mb-6 rounded-lg border border-line bg-accent p-4 text-sm">
+    Demonstração do formulário. Os campos podem ser explorados, mas nenhum valor será salvo.
+  </p>
+  <section class="ui-panel ui-panel-body" aria-label="Campos de exemplo, sem envio">
+    <div class="ui-fields">
+      <div class="sm:col-span-2">
+        <.input
+          id="expense-description"
+          name="description"
+          label="O que foi pago?"
+          value={@expense && @expense.description}
+          placeholder="Ex.: parcela do projeto estrutural"
+        />
+      </div>
+      <.input
+        id="expense-amount"
+        name="amount"
+        label="Valor gasto (R$)"
+        inputmode="decimal"
+        placeholder="0.00"
+        value={@expense && @expense.amount}
+      />
+      <.input
+        id="expense-date"
+        name="date"
+        type="date"
+        label="Data do pagamento"
+        value={@expense && @expense.date}
+      />
+      <div class="sm:col-span-2">
+        <.input
+          id="expense-reason"
+          name="reason"
+          type="textarea"
+          label="Justificativa / contexto do gasto"
+          value={@expense && @expense.reason}
+          placeholder="Explique a parcela, o serviço ou o motivo do gasto."
+        />
+      </div>
+    </div>
+    <p id="expense-save-help" class="ui-help mt-5">
+      Salvar ficará disponível na etapa de implementação de gastos. O previsto e a referência original serão preservados.
+    </p>
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+      <.link href={~p"/planning-preview/stage"} class="ui-action-link">Voltar sem salvar</.link><.button
+        id="expense-save"
+        type="button"
+        disabled
+        aria-describedby="expense-save-help"
+      >{if @editing?, do: "Salvar alteração", else: "Registrar gasto"}</.button>
+    </div>
+  </section>
+</section>

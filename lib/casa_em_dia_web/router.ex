@@ -69,6 +69,11 @@ defmodule CasaEmDiaWeb.Router do
   scope "/", CasaEmDiaWeb do
     pipe_through [:browser, :require_authenticated_user]
 
+    get "/planning-preview", PlanningPreviewController, :index
+    get "/planning-preview/stage", PlanningPreviewController, :stage
+    get "/planning-preview/expenses/new", PlanningPreviewController, :expense
+    get "/planning-preview/expenses/example/edit", PlanningPreviewController, :expense
+
     live_session :require_authenticated_user,
       on_mount: [{CasaEmDiaWeb.UserAuth, :ensure_authenticated}] do
       live "/projects", ProjectLive.Index, :index

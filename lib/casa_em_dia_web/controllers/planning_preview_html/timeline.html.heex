@@ -1,0 +1,93 @@
+<section aria-labelledby="planning-title">
+  <.link href={~p"/projects"} class="ui-action-link" id="preview-projects"><.icon
+    name="hero-arrow-left"
+    class="h-4 w-4"
+  />Meus projetos</.link>
+  <.header title_id="planning-title" class="my-6">
+    Planejamento da obra
+    <:subtitle>Casa de exemplo · 163,1 m² · construção nova</:subtitle>
+  </.header>
+  <p id="preview-notice" class="mb-6 rounded-lg border border-line bg-accent p-4 text-sm">
+    Prévia visual com dados de demonstração. Os valores não pertencem ao seu projeto e não são salvos.
+  </p>
+  <dl class="ui-panel mb-8 grid divide-y divide-line overflow-hidden sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
+    <div class="min-w-0 bg-brand p-6 text-white">
+      <dt class="text-sm">Previsto para as etapas</dt><dd id="preview-total" class="ui-stat mt-2">
+        {@total}
+      </dd><dd class="mt-2 text-xs">Distribuído em 7 etapas, sem reserva.</dd>
+    </div>
+    <div class="min-w-0 p-6">
+      <dt class="ui-caption">Reserva técnica separada</dt><dd
+        id="preview-reserve"
+        class="ui-stat mt-2"
+      >
+        {@reserve}
+      </dd><dd class="ui-caption mt-2">Fora dos desembolsos previstos.</dd>
+    </div>
+    <div class="min-w-0 p-6">
+      <dt class="ui-caption">Execução planejada</dt><dd class="ui-stat mt-2">12 meses</dd><dd class="ui-caption mt-2">
+        Janeiro a dezembro de 2027
+      </dd>
+    </div>
+    <div class="min-w-0 p-6">
+      <dt class="ui-caption">Maior desembolso previsto</dt><dd class="ui-stat mt-2">
+        {Money.new(9_197_423)}
+      </dd><dd class="ui-caption mt-2">Junho de 2027</dd>
+    </div>
+  </dl>
+  <h2 class="ui-heading">Quando acontece e quanto custa</h2>
+  <p class="ui-help mb-4 mt-1">
+    As etapas podem acontecer em paralelo. Consulte o detalhe de Projetos e aprovações para revisar o modelo.
+  </p>
+  <section class="ui-panel overflow-hidden" aria-label="Timeline de demonstração">
+    <div class="hidden grid-cols-[300px_minmax(0,1fr)] border-b border-line bg-paper text-xs text-muted lg:grid">
+      <p class="p-4">Etapa e custo previsto</p><div class="grid grid-cols-12 items-center text-center">
+        <span :for={month <- @months}>{month.label}</span>
+      </div>
+    </div>
+    <article
+      :for={stage <- @stages}
+      id={"preview-stage-#{stage.id}"}
+      class="grid border-b border-line last:border-b-0 lg:grid-cols-[300px_minmax(0,1fr)]"
+    >
+      <div class="flex min-w-0 gap-3 p-5">
+        <.icon name={stage.icon} class="mt-1 h-5 w-5 shrink-0 text-brand" /><div class="min-w-0">
+          <h3 class="text-sm font-semibold">{stage.name}</h3><p class="mt-1 break-words font-semibold tabular-nums">
+            {stage.amount}
+          </p><p class="ui-caption mt-1">{stage.period} · {stage.duration} mês(es)</p><.link
+            :if={stage.id == 1}
+            id="preview-stage-link"
+            href={~p"/planning-preview/stage"}
+            class="ui-action-link mt-1 px-0 text-xs"
+          >Consultar etapa <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
+        </div>
+      </div>
+      <div
+        class="mx-5 mb-4 grid grid-cols-12 items-center rounded-lg bg-paper lg:mx-0 lg:mb-0 lg:rounded-none lg:border-l lg:border-line lg:bg-white"
+        aria-hidden="true"
+      >
+        <div style={stage.bar_style} class="mx-1 h-3 rounded bg-brand lg:h-7"></div>
+      </div>
+    </article>
+    <p class="ui-help border-t border-line bg-paper p-5">
+      <.icon name="hero-information-circle" class="mr-2 h-5 w-5" />Margem de prazo de 15%: janela adicional até fevereiro de 2028. A meta de morar em 12 meses não inclui essa margem.
+    </p>
+  </section>
+  <section class="mt-8" aria-labelledby="cash-title">
+    <h2 id="cash-title" class="ui-heading">Quanto reservar em cada mês</h2><p class="ui-help mb-4 mt-1">
+      Distribuição ilustrativa uniforme durante cada etapa. Parcelas contratadas podem ter outras datas.
+    </p><dl
+      id="preview-months"
+      class="ui-panel grid grid-cols-2 divide-line sm:grid-cols-3 lg:grid-cols-6"
+    >
+      <div :for={month <- @months} class="min-w-0 border-b border-line p-4">
+        <dt class="ui-caption">{month.label} / 2027</dt><dd class="mt-2 break-words text-sm font-semibold tabular-nums">
+          {month.amount}
+        </dd>
+      </div>
+    </dl>
+  </section>
+  <p class="ui-help mt-5">
+    Total das etapas e reserva: <strong id="preview-grand-total" class="text-ink">{@total_with_reserve}</strong>. Terreno não incluído. Uma previsão não representa contratação nem pagamento realizado.
+  </p>
+</section>
