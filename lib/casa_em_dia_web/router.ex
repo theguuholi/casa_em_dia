@@ -71,6 +71,10 @@ defmodule CasaEmDiaWeb.Router do
 
     live_session :require_authenticated_user,
       on_mount: [{CasaEmDiaWeb.UserAuth, :ensure_authenticated}] do
+      live "/planning-preview", PlanningPreviewLive.Index, :index
+      live "/planning-preview/stage", PlanningPreviewLive.Show, :show
+      live "/planning-preview/expenses/new", PlanningPreviewLive.Form, :new
+      live "/planning-preview/expenses/example/edit", PlanningPreviewLive.Form, :edit
       live "/projects", ProjectLive.Index, :index
       live "/projects/new", ProjectLive.Form, :new
       live "/projects/:id/edit", ProjectLive.Form, :edit

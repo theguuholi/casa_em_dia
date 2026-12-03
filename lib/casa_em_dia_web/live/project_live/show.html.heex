@@ -41,6 +41,14 @@
         ><.icon name="hero-chart-bar" class="h-5 w-5" />Orçamento real</.link>
       </li>
     </ul>
+    <.link
+      id="project-planning-preview"
+      navigate={~p"/planning-preview"}
+      class="ui-action-link mt-2"
+    ><.icon
+      name="hero-calendar-days"
+      class="h-5 w-5"
+    />Cronograma (prévia)</.link>
   </nav>
   <div id="project-overview" class="ui-panel mb-7 grid overflow-hidden lg:grid-cols-2">
     <.budget_summary estimate={@estimate} project={@project} compact />

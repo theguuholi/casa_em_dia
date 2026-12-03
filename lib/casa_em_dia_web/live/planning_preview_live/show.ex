@@ -1,0 +1,55 @@
+defmodule CasaEmDiaWeb.PlanningPreviewLive.Show do
+  use CasaEmDiaWeb, :live_view
+  import CasaEmDiaWeb.PlanningPreviewLive.Components
+  alias CasaEmDiaWeb.PlanningPreviewLive.Samples
+
+  @impl true
+  def handle_params(params, _url, socket) do
+    {:ok, date} = params["start_date"] |> Samples.parse_start() |> valid_date()
+    timeline = Samples.timeline(date)
+
+    stage =
+      Enum.find(timeline.stages, hd(timeline.stages), &(to_string(&1.id) == params["stage"]))
+
+    checklist = Samples.checklist(params["checked"])
+
+    scenario =
+      if stage.id == 1,
+        do: Samples.scenario(params["state"]),
+        else: %{Samples.scenario("empty") | balance: stage.amount}
+
+    {:noreply,
+     assign(socket,
+       page_title: "#{stage.name} — prévia",
+       stage: stage,
+       checked_ids: checklist.checked_ids,
+       progress: checklist.stage_progress[stage.id],
+       checklist_form: to_form(Map.new(checklist.checked_ids, &{&1, true}), as: :checklist),
+       calendar_params:
+         if(params["start_date"] == Date.to_iso8601(date),
+           do: Map.take(params, ["start_date", "checked"]),
+           else: Map.take(params, ["checked"])
+         ),
+       stage_months: timeline.stage_months,
+       scenario: scenario
+     )}
+  end
+
+  @impl true
+  def handle_event("change_checklist", %{"checklist" => values}, socket) do
+    stage_id = to_string(socket.assigns.stage.id)
+    retained = Enum.reject(socket.assigns.checked_ids, &String.starts_with?(&1, stage_id <> "-"))
+    selected = for {id, "true"} <- values, String.starts_with?(id, stage_id <> "-"), do: id
+    checked = Samples.checklist(Enum.join(retained ++ selected, ",")).checked_ids
+    params = Map.put(socket.assigns.calendar_params, "checked", Enum.join(checked, ","))
+
+    {:noreply,
+     push_patch(socket,
+       to:
+         ~p"/planning-preview/stage?#{Map.merge(params, %{"stage" => stage_id, "state" => socket.assigns.scenario.key})}"
+     )}
+  end
+
+  defp valid_date({:ok, date}), do: {:ok, date}
+  defp valid_date({:error, _}), do: {:ok, Date.utc_today()}
+end
