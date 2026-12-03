@@ -18,7 +18,12 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.IndexTest do
       project: project
     } do
       {:ok, view, _html} = live(conn, ~p"/projects/#{project}")
-      assert has_element?(view, "#project-land + #project-rooms", "Ambientes")
+
+      assert has_element?(
+               view,
+               "nav[aria-label='Páginas do projeto'] li:has(> #project-land) + li > #project-rooms",
+               "Ambientes"
+             )
 
       {:ok, rooms, _html} =
         view

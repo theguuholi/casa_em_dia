@@ -58,6 +58,21 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.ComponentsTest do
       refute has_element?(view, "#budget-form")
     end
 
+    test "compact summary preserves values and navigation without an editor", context do
+      props = context |> Map.take([:project, :estimate]) |> Map.put(:compact, true)
+      view = component(context.conn, :budget_summary, props)
+      assert has_element?(view, "#budget-total", "R$644,114.71")
+      assert has_element?(view, "#budget-capital", "R$800,000.00")
+      assert has_element?(view, "#budget-difference", "R$155,885.29")
+
+      assert has_element?(
+               view,
+               "#budget-edit-capital[href='/projects/#{context.project.id}/edit']"
+             )
+
+      refute has_element?(view, "form, dialog")
+    end
+
     test "shows an absolute shortfall while preserving the negative difference", context do
       estimate = %{context.estimate | difference: Decimal.new(-123_456), sufficient?: false}
 
