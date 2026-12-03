@@ -26,7 +26,7 @@
     </div>
     <div class="min-w-0 p-6">
       <dt class="ui-caption">Execução planejada</dt><dd class="ui-stat mt-2">12 meses</dd><dd class="ui-caption mt-2">
-        Janeiro a dezembro de 2027
+        Janeiro a dezembro de 2027 · exemplo
       </dd>
     </div>
     <div class="min-w-0 p-6">
@@ -38,6 +38,9 @@
   <h2 class="ui-heading">Quando acontece e quanto custa</h2>
   <p class="ui-help mb-4 mt-1">
     As etapas podem acontecer em paralelo. Consulte o detalhe de Projetos e aprovações para revisar o modelo.
+  </p>
+  <p id="preview-calendar-source" class="ui-caption mb-4">
+    Calendário ilustrativo: início, duração e término são fixos nesta prévia e ainda não usam informações do projeto.
   </p>
   <section class="ui-panel overflow-hidden" aria-label="Timeline de demonstração">
     <div class="hidden grid-cols-[300px_minmax(0,1fr)] border-b border-line bg-paper text-xs text-muted lg:grid">
@@ -71,6 +74,38 @@
     </article>
     <p class="ui-help border-t border-line bg-paper p-5">
       <.icon name="hero-information-circle" class="mr-2 h-5 w-5" />Margem de prazo de 15%: janela adicional até fevereiro de 2028. A meta de morar em 12 meses não inclui essa margem.
+    </p>
+  </section>
+  <section class="mt-8" aria-labelledby="parallel-title">
+    <h2 id="parallel-title" class="ui-heading">O que acontece em paralelo</h2>
+    <p id="parallel-help" class="ui-help mb-4 mt-1">
+      Sobreposições deste exemplo, sujeitas à liberação das frentes pelo responsável técnico.
+      As equipes trabalham em áreas diferentes; a etapa anterior precisa estar liberada em cada ambiente.
+    </p>
+    <dl class="grid gap-4 sm:grid-cols-2">
+      <div id="parallel-june" class="ui-panel ui-panel-body">
+        <dt class="font-semibold">
+          <.icon name="hero-arrows-right-left" class="mr-2 h-5 w-5" />Junho · duas frentes
+        </dt>
+        <dd class="mt-2 text-sm font-semibold">Estrutura, alvenaria e cobertura + Instalações</dd>
+        <dd class="ui-help mt-2">
+          Instalações começam nos ambientes liberados enquanto estrutura, alvenaria e cobertura seguem em outras áreas.
+        </dd>
+      </div>
+      <div id="parallel-july" class="ui-panel ui-panel-body">
+        <dt class="font-semibold">
+          <.icon name="hero-arrows-right-left" class="mr-2 h-5 w-5" />Julho · duas frentes
+        </dt>
+        <dd class="mt-2 text-sm font-semibold">
+          Instalações + Reboco, contrapiso e impermeabilização
+        </dd>
+        <dd class="ui-help mt-2">
+          Reboco e contrapiso avançam nas áreas com instalações conferidas e testadas, enquanto as instalações continuam nas demais.
+        </dd>
+      </div>
+    </dl>
+    <p id="parallel-cost-note" class="ui-caption mt-3">
+      Os custos dessas frentes já estão nas etapas e na previsão mensal abaixo. Não são despesas adicionais.
     </p>
   </section>
   <section class="mt-8" aria-labelledby="cash-title">

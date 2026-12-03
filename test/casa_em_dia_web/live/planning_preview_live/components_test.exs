@@ -5,6 +5,38 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
   alias CasaEmDiaWeb.PlanningPreviewLive.{Components, Samples}
 
   describe "Timeline com dados estáticos" do
+    test "explica o calendário ilustrativo e as frentes simultâneas", %{conn: conn} do
+      view = component(conn, :timeline, Samples.timeline())
+
+      assert has_element?(
+               view,
+               "#preview-calendar-source",
+               "ainda não usam informações do projeto"
+             )
+
+      assert has_element?(view, "#parallel-title", "O que acontece em paralelo")
+      assert has_element?(view, "#parallel-help", "responsável técnico")
+      assert has_element?(view, "#parallel-june dt", "Junho · duas frentes")
+
+      assert has_element?(
+               view,
+               "#parallel-june dd",
+               "Estrutura, alvenaria e cobertura + Instalações"
+             )
+
+      assert has_element?(view, "#parallel-june dd", "ambientes liberados")
+      assert has_element?(view, "#parallel-july dt", "Julho · duas frentes")
+
+      assert has_element?(
+               view,
+               "#parallel-july dd",
+               "Instalações + Reboco, contrapiso e impermeabilização"
+             )
+
+      assert has_element?(view, "#parallel-july dd", "conferidas e testadas")
+      assert has_element?(view, "#parallel-cost-note", "Não são despesas adicionais")
+    end
+
     test "mostra cada etapa e os totais fornecidos sem formulários", %{conn: conn} do
       props = Samples.timeline()
       view = component(conn, :timeline, props)
