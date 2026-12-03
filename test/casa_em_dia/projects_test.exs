@@ -4,6 +4,9 @@ defmodule CasaEmDia.ProjectsTest do
   import CasaEmDia.AccountsFixtures
   import CasaEmDia.GeographyFixtures
   import CasaEmDia.ProjectsFixtures
+  import CasaEmDia.LandsFixtures
+  import CasaEmDia.ProgramsFixtures
+  import CasaEmDia.DecisionsFixtures
 
   alias CasaEmDia.Accounts.Scope
   alias CasaEmDia.Projects
@@ -43,6 +46,61 @@ defmodule CasaEmDia.ProjectsTest do
 
     assert_raise Ecto.NoResultsError, fn ->
       Projects.get_project!(Scope.for_user(user), "invalid")
+    end
+  end
+
+  test "optional preloads load only requested associations and preserve missing records", %{
+    user: user
+  } do
+    scope = Scope.for_user(user)
+    project = project_fixture(user)
+    basic = Projects.get_project!(scope, project.id, [])
+    assert basic.city.state.abbreviation == "SP"
+    assert basic.state_id == 35
+    refute Ecto.assoc_loaded?(basic.program)
+    refute Ecto.assoc_loaded?(basic.budget)
+    refute Ecto.assoc_loaded?(basic.land)
+    refute Ecto.assoc_loaded?(basic.decision)
+
+    empty = Projects.get_project!(scope, project.id, [:program, :budget, :land, :decision])
+    assert is_nil(empty.program)
+    assert is_nil(empty.budget)
+    assert is_nil(empty.land)
+    assert is_nil(empty.decision)
+
+    land = land_fixture(user, project)
+    program = program_fixture(user, project, %{rooms: [%{name: "Sala", area: "40"}]})
+    decision = decision_fixture(user, project, %{has_land: true})
+
+    {:ok, budget} =
+      CasaEmDia.Budgets.save_budget(scope, CasaEmDia.Budgets.get_budget(scope, project), %{
+        fee_per_m2: "120"
+      })
+
+    loaded =
+      Projects.get_project!(scope, project.id, [:program, :budget, :decision, land: :checks])
+
+    assert loaded.program.id == program.id
+    assert loaded.program.rooms |> hd() |> Map.fetch!(:name) == "Sala"
+    assert loaded.budget.id == budget.id
+    assert loaded.budget.fee_per_m2 == Money.new(12_000)
+    assert loaded.decision.id == decision.id
+    assert loaded.land.id == land.id
+    assert Ecto.assoc_loaded?(loaded.land.checks)
+    assert loaded.city.state.abbreviation == "SP"
+  end
+
+  test "custom preloads cannot bypass project ownership or invalid IDs", %{
+    user: user,
+    other: other
+  } do
+    project = project_fixture(other)
+    land_fixture(other, project)
+
+    for id <- [project.id, Ecto.UUID.generate(), "invalid"] do
+      assert_raise Ecto.NoResultsError, fn ->
+        Projects.get_project!(Scope.for_user(user), id, [:program, :budget, :land, :decision])
+      end
     end
   end
 

@@ -21,16 +21,21 @@ defmodule CasaEmDia.Projects do
     )
   end
 
-  @doc "Fetches an owned project. Missing, foreign and malformed IDs raise Ecto.NoResultsError."
+  @doc """
+  Fetches an owned project with its city/state and optional additional preloads.
+  Pass `[]` (the default) when no extra associations are needed. Missing, foreign
+  and malformed IDs raise Ecto.NoResultsError before associations are loaded.
+  """
   @spec get_project!(Scope.t(), String.t()) :: Project.t()
-  def get_project!(%Scope{user: %{id: owner_id}}, id) do
+  @spec get_project!(Scope.t(), String.t(), list()) :: Project.t()
+  def get_project!(%Scope{user: %{id: owner_id}}, id, preloads \\ []) do
     case Ecto.UUID.cast(id) do
       {:ok, uuid} ->
         project =
           Repo.one!(
             from p in Project,
               where: p.id == ^uuid and p.owner_id == ^owner_id,
-              preload: [city: :state]
+              preload: ^([city: :state] ++ preloads)
           )
 
         %{project | state_id: project.city.state_id}

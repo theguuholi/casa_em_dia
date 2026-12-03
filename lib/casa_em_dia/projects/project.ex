@@ -12,6 +12,7 @@ defmodule CasaEmDia.Projects.Project do
   alias CasaEmDia.Decisions.Decision
   alias CasaEmDia.Geography
   alias CasaEmDia.Geography.City
+  alias CasaEmDia.Lands.ProjectLand
   alias CasaEmDia.Programs.Program
 
   @primary_key {:id, :binary_id, autogenerate: true}
@@ -32,6 +33,7 @@ defmodule CasaEmDia.Projects.Project do
     has_one :program, Program
     has_one :decision, Decision
     has_one :budget, Budget
+    has_one :land, ProjectLand
 
     timestamps(type: :utc_datetime)
   end
@@ -68,6 +70,9 @@ defmodule CasaEmDia.Projects.Project do
 
   @typedoc "Housing path comparison when loaded."
   @type decision :: Decision.t() | Ecto.Association.NotLoaded.t() | nil
+
+  @typedoc "Land dossier when preloaded; nil until registered."
+  @type land :: ProjectLand.t() | Ecto.Association.NotLoaded.t() | nil
 
   @typedoc "Available capital in reais, nil until informed."
   @type available_capital :: Money.t() | nil
@@ -109,6 +114,7 @@ defmodule CasaEmDia.Projects.Project do
           program: program(),
           decision: decision(),
           budget: budget(),
+          land: land(),
           available_capital: available_capital(),
           financing_approved: financing_approved(),
           target_months: target_months(),

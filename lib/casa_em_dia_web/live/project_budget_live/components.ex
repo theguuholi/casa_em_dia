@@ -7,14 +7,23 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.Components do
   @doc "Shows the total and compares it with optional project capital, distinguishing missing data from zero."
   attr :estimate, :map, required: true
   attr :project, Project, required: true
+  attr :compact, :boolean, default: false
   @spec budget_summary(map()) :: Phoenix.LiveView.Rendered.t()
   def budget_summary(assigns) do
     ~H"""
     <section
-      class="ui-panel mb-7 grid overflow-hidden sm:grid-cols-2 xl:grid-cols-[1.25fr_1fr_1fr]"
+      class={
+        if @compact,
+          do: "grid min-w-0 sm:grid-cols-2",
+          else: "ui-panel mb-7 grid overflow-hidden sm:grid-cols-2 xl:grid-cols-[1.25fr_1fr_1fr]"
+      }
       aria-label="Resumo do orçamento"
     >
-      <div class="min-w-0 bg-brand p-6 text-white sm:col-span-2 xl:col-span-1">
+      <div class={
+        if @compact,
+          do: "min-w-0 p-6 sm:col-span-2",
+          else: "min-w-0 bg-brand p-6 text-white sm:col-span-2 xl:col-span-1"
+      }>
         <p class="text-sm">Custo total real da obra</p><p
           id="budget-total"
           class="my-2 break-words text-3xl font-semibold leading-snug tabular-nums"

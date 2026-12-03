@@ -1,35 +1,270 @@
-<section class="mx-auto w-full max-w-xl" aria-labelledby="project-title">
-  <.link navigate={~p"/projects"} class="text-link text-sm">Meus projetos</.link>
-  <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
-    <h1 id="project-title" class="break-words text-2xl font-semibold">{@project.name}</h1>
-    <.link id="edit-project" navigate={~p"/projects/#{@project}/edit"} class="ui-button">Editar projeto</.link>
+<section aria-labelledby="project-title">
+  <.link id="project-back" navigate={~p"/projects"} class="text-link text-sm">Meus projetos</.link>
+  <.header title_id="project-title" class="mb-6 mt-6">
+    {@project.name}
+    <:subtitle>
+      {@project.city.name}, {@project.city.state.name} · {@project.current_residents} moradores · Padrão {@standard}
+    </:subtitle>
+    <:actions>
+      <.link id="edit-project" navigate={~p"/projects/#{@project}/edit"} class="ui-button">
+        <.icon name="hero-cog-6-tooth" class="h-5 w-5" /> Dados do projeto
+      </.link>
+    </:actions>
+  </.header>
+  <nav aria-label="Páginas do projeto" class="mb-7">
+    <ul class="flex flex-wrap gap-3">
+      <li>
+        <.link id="project-land" navigate={~p"/projects/#{@project}/land"} class="ui-action-link"><.icon
+          name="hero-map"
+          class="h-5 w-5"
+        />Terreno</.link>
+      </li>
+      <li>
+        <.link
+          id="project-rooms"
+          navigate={~p"/projects/#{@project}/rooms"}
+          class="ui-action-link"
+        ><.icon name="hero-squares-2x2" class="h-5 w-5" />Ambientes</.link>
+      </li>
+      <li>
+        <.link
+          id="project-decision"
+          navigate={~p"/projects/#{@project}/decision"}
+          class="ui-action-link"
+        ><.icon name="hero-arrows-right-left" class="h-5 w-5" />Decisão de caminho</.link>
+      </li>
+      <li>
+        <.link
+          id="project-budget"
+          navigate={~p"/projects/#{@project}/budget"}
+          class="ui-action-link"
+        ><.icon name="hero-chart-bar" class="h-5 w-5" />Orçamento real</.link>
+      </li>
+    </ul>
+  </nav>
+  <div id="project-overview" class="ui-panel mb-7 grid overflow-hidden lg:grid-cols-2">
+    <.budget_summary estimate={@estimate} project={@project} compact />
+    <section
+      class="min-w-0 border-t border-line p-6 lg:border-l lg:border-t-0"
+      aria-labelledby="project-numbers-title"
+    >
+      <h2 id="project-numbers-title" class="ui-heading">O projeto em números</h2>
+      <dl class="mt-6 grid grid-cols-2 gap-6">
+        <div class="min-w-0">
+          <dt class="ui-caption">Área construída estimada</dt>
+          <dd id="project-built-area" class="ui-stat mt-1">{@summary.built} m²</dd>
+          <dd class="ui-caption">{@summary.useful} m² úteis × {@summary.factor}</dd>
+        </div>
+        <div class="min-w-0">
+          <dt class="ui-caption">Seu terreno</dt>
+          <dd id="project-land-area" class="ui-stat mt-1">
+            {if @land, do: "#{Presentation.number(@land.area_m2)} m²", else: "Não cadastrado"}
+          </dd>
+          <dd :if={@land} class="ui-caption break-words">
+            Valor cadastrado: {@land.asking_price || "Não informado"}
+          </dd>
+        </div>
+        <div class="min-w-0">
+          <dt class="ui-caption">Prazo desejado</dt>
+          <dd id="project-target" class="ui-stat mt-1">{@project.target_months} meses</dd>
+          <dd class="ui-caption">Meta para estar morando</dd>
+        </div>
+        <div class="min-w-0">
+          <dt class="ui-caption">Ambientes planejados</dt>
+          <dd id="project-room-count" class="ui-stat mt-1">{length(@program.rooms)} ambientes</dd>
+          <dd class="ui-caption">
+            {if @program.id, do: "Programa salvo", else: "Sugestões iniciais da planilha"}
+          </dd>
+        </div>
+      </dl>
+      <p class="ui-caption mt-6">
+        Prazo de execução ainda não estimado. Sua meta não é um cronograma da obra.
+      </p>
+      <p
+        :if={is_nil(@program.id) or is_nil(@budget.id)}
+        id="project-initial-values"
+        class="ui-caption mt-3"
+      >
+        A estimativa utiliza valores iniciais da planilha onde ainda não há ajustes salvos. Revise Ambientes e Orçamento real.
+      </p>
+    </section>
   </div>
-  <.link id="project-land" navigate={~p"/projects/#{@project}/land"} class="ui-button mt-6">Terreno</.link>
-  <.link id="project-rooms" navigate={~p"/projects/#{@project}/rooms"} class="ui-button mt-6">
-    Ambientes
-  </.link>
-  <.link
-    id="project-decision"
-    navigate={~p"/projects/#{@project}/decision"}
-    class="ui-button mt-6"
-  >Decisão de caminho</.link>
-  <.link id="project-budget" navigate={~p"/projects/#{@project}/budget"} class="ui-button mt-6">Orçamento real</.link>
-  <div class="ui-panel ui-panel-body mt-6">
-    <.list>
-      <:item title="Estado">{@project.city.state.name}</:item>
-      <:item title="Cidade">{@project.city.name}</:item>
-      <:item title="Endereço"><span class="break-words">{@project.address}</span></:item>
-      <:item title="Financiamento aprovado">
-        {if @project.financing_approved, do: "Sim", else: "Não"}
-      </:item>
-      <:item title="Capital disponível">{@project.available_capital || "Não informado"}</:item>
-      <:item title="Prazo para morar">{@project.target_months} meses</:item>
-      <:item title="Moradores hoje">{@project.current_residents}</:item>
-      <:item title="Moradores em 10–15 anos">{@project.future_residents}</:item>
-      <:item title="Padrão pretendido">{@standard}</:item>
-    </.list>
-    <p class="mt-6 text-sm text-muted">
-      O padrão pretendido define o CUB de referência e o fator de acabamento no Orçamento real.
-    </p>
+  <aside
+    :if={@duplicate_names != []}
+    id="project-room-warning"
+    class="mb-7 grid grid-cols-[20px_minmax(0,1fr)] items-start gap-4 rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-900 sm:grid-cols-[20px_minmax(0,1fr)_auto] sm:items-center"
+  >
+    <.icon name="hero-information-circle" class="h-5 w-5 shrink-0" />
+    <div class="min-w-0 flex-1">
+      <h2 class="text-sm font-semibold">Vale revisar antes de seguir</h2><p class="mt-1 break-words text-sm">
+        Nomes repetidos: {Enum.join(@duplicate_names, ", ")}. Confira se representam espaços diferentes.
+      </p>
+    </div>
+    <.link
+      id="project-review-rooms"
+      navigate={~p"/projects/#{@project}/rooms"}
+      class="ui-action-link col-start-2 justify-self-start sm:col-start-auto"
+    >Revisar ambientes</.link>
+  </aside>
+  <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <section class="min-w-0" aria-labelledby="project-details-title">
+      <h2 id="project-details-title" class="ui-heading mb-4">Tudo sobre seu projeto</h2>
+      <div class="ui-panel divide-y divide-line">
+        <details id="project-budget-details" class="p-5">
+          <summary class="ui-summary">
+            <.icon name="hero-chart-bar" class="mr-2 h-5 w-5" />Orçamento real
+            <span class="ml-2 ui-caption">Base, adicionais e reserva técnica</span>
+          </summary>
+          <.cost_breakdown estimate={@estimate} />
+          <.link
+            id="project-adjust-budget"
+            navigate={~p"/projects/#{@project}/budget"}
+            class="ui-action-link mt-4"
+          >Ajustar orçamento <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
+        </details>
+        <details id="project-room-details" class="p-5">
+          <summary class="ui-summary">
+            <.icon name="hero-squares-2x2" class="mr-2 h-5 w-5" />Ambientes e área
+            <span class="ml-2 ui-caption">{@summary.useful} m² úteis</span>
+          </summary>
+          <p :if={@program.rooms == []} id="project-rooms-empty" class="ui-help mt-4">
+            Nenhum ambiente definido. Adicione os espaços que sua casa precisa.
+          </p>
+          <dl id="project-room-list" class="mt-4 divide-y divide-line">
+            <div
+              :for={room <- @program.rooms}
+              class="flex flex-wrap justify-between gap-3 py-3 text-sm"
+            >
+              <dt class="min-w-0 break-words">{room.name}</dt><dd class="font-semibold">
+                {if room.area,
+                  do: "#{Presentation.number(room.area)} m²",
+                  else: "Área não informada"}
+              </dd>
+            </div>
+          </dl>
+          <p class="ui-caption mt-3">
+            Fator de paredes e circulação: {@summary.factor}. Área construída estimada: {@summary.built} m².
+          </p>
+          <.link
+            id="project-adjust-rooms"
+            navigate={~p"/projects/#{@project}/rooms"}
+            class="ui-action-link mt-4"
+          >Ajustar ambientes <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
+        </details>
+        <details id="project-land-details" class="p-5">
+          <summary class="ui-summary">
+            <.icon name="hero-map" class="mr-2 h-5 w-5" />Terreno
+          </summary>
+          <.list :if={@land}>
+            <:item title="Área">{Presentation.number(@land.area_m2)} m²</:item>
+            <:item title="Valor cadastrado">{@land.asking_price || "Não informado"}</:item>
+            <:item title="Referência de mercado">
+              {@land.market_reference_price || "Não informado"}
+            </:item>
+          </.list>
+          <p :if={is_nil(@land)} class="ui-help mt-4">
+            Cadastre o terreno para consultar área, valores e diagnóstico.
+          </p>
+          <p class="ui-caption mt-4">
+            O cadastro não confirma a regularidade documental. Confira as verificações na ficha do terreno.
+          </p>
+          <.link
+            id="project-view-land"
+            navigate={~p"/projects/#{@project}/land"}
+            class="ui-action-link mt-4"
+          >Ver terreno <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
+        </details>
+        <details id="project-data-details" class="p-5">
+          <summary class="ui-summary">
+            <.icon name="hero-home" class="mr-2 h-5 w-5" />Dados do projeto
+          </summary>
+          <.list>
+            <:item title="Estado">{@project.city.state.name}</:item>
+            <:item title="Cidade">{@project.city.name}</:item>
+            <:item title="Endereço"><span class="break-words">{@project.address}</span></:item>
+            <:item title="Financiamento aprovado">
+              {if @project.financing_approved, do: "Sim", else: "Não"}
+            </:item>
+            <:item title="Moradores hoje">{@project.current_residents}</:item>
+            <:item title="Moradores em 10–15 anos">{@project.future_residents}</:item>
+            <:item title="Padrão pretendido">{@standard}</:item>
+          </.list>
+          <.link
+            id="project-adjust-data"
+            navigate={~p"/projects/#{@project}/edit"}
+            class="ui-action-link mt-4"
+          >Editar dados do projeto <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
+        </details>
+      </div>
+    </section>
+    <aside class="min-w-0" aria-labelledby="project-path-title">
+      <h2 id="project-path-title" class="ui-heading mb-4">Qual caminho faz sentido?</h2>
+      <div class="ui-panel ui-panel-body">
+        <p class="ui-caption">Menor custo estimado</p>
+        <p id="project-recommendation" class="ui-stat mt-3">
+          {if @comparison.recommendation,
+            do:
+              %{construction: "Construir", renovation: "Reformar", purchase: "Comprar pronto"}[
+                @comparison.recommendation
+              ],
+            else: "Recomendação pendente"}
+        </p>
+        <p
+          :if={is_nil(@comparison.recommendation)}
+          id="project-decision-pending"
+          class="ui-help mt-3"
+        >
+          Informe se já tem terreno e imóvel para reformar, além do valor do imóvel pronto, para completar a comparação.
+        </p>
+        <dl class="mt-5 divide-y divide-line">
+          <div
+            :for={
+              {key, label} <- [
+                construction: "Construir",
+                renovation: "Reformar",
+                purchase: "Comprar pronto"
+              ]
+            }
+            class="flex flex-wrap justify-between gap-2 py-4 text-sm"
+          >
+            <dt>{label}</dt><dd
+              id={"project-cost-#{key}"}
+              class="break-words font-semibold tabular-nums"
+            >
+              {@comparison[key] ||
+                if(key == :renovation and @decision.has_property == false,
+                  do: "Não se aplica",
+                  else: "Aguardando dados"
+                )}
+            </dd>
+          </div>
+        </dl>
+        <p class="ui-caption mt-3">
+          Custo é uma parte da decisão. Considere prazo, imprevistos e tempo para gerenciar.
+        </p>
+        <.link
+          id="project-adjust-decision"
+          navigate={~p"/projects/#{@project}/decision"}
+          class="ui-action-link mt-3"
+        >Ajustar comparação <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
+        <div class="mt-5 border-t border-line pt-5">
+          <p class="ui-caption">Esperar por {@project.target_months} meses · apenas aluguel</p>
+          <p id="project-waiting" class="ui-stat mt-2">
+            {@comparison.waiting || "Aluguel não informado"}
+          </p>
+          <p class="ui-caption mt-3">O aluguel não participa da recomendação.</p>
+        </div>
+      </div>
+      <p id="project-land-ownership" class="ui-caption mt-4">
+        <%= case @decision.has_land do %>
+          <% true -> %>
+            Você já tem terreno; seu valor não é somado ao custo de construir.
+          <% false -> %>
+            O valor cadastrado do terreno é somado ao orçamento na comparação de construir.
+          <% nil -> %>
+            Informe se já tem terreno na Decisão de caminho para completar o custo de construir.
+        <% end %>
+      </p>
+    </aside>
   </div>
 </section>

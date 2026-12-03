@@ -113,6 +113,9 @@ defmodule CasaEmDia.Projects.ProjectTest do
     assert Project.__schema__(:association, :city).related == City
     assert Project.__schema__(:association, :owner).related == User
     assert Project.__schema__(:association, :program).related == CasaEmDia.Programs.Program
+    assert Project.__schema__(:association, :land).related == CasaEmDia.Lands.ProjectLand
+    assert Project.__schema__(:association, :land).owner_key == :id
+    assert Project.__schema__(:association, :land).related_key == :project_id
     assert Project.__schema__(:association, :program).owner_key == :id
     assert Project.__schema__(:association, :program).related_key == :project_id
     assert Project.__schema__(:type, :city_ibge_code) == :integer
