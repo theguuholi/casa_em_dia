@@ -223,6 +223,15 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
   def parse_start(nil), do: {:ok, Date.utc_today()}
   def parse_start(value), do: Date.from_iso8601(value)
 
+  @doc "Reads known stage IDs from the preview URL, ignoring unknown or repeated values."
+  @spec completed_ids(term()) :: [String.t()]
+  def completed_ids(value) when is_binary(value) do
+    selected = String.split(value, ",")
+    Enum.filter(Enum.map(1..7, &Integer.to_string/1), &(&1 in selected))
+  end
+
+  def completed_ids(_value), do: []
+
   @doc "Returns one of the three visual expense scenarios; unknown values show the filled example."
   @spec scenario(String.t() | nil) :: map()
   def scenario("empty"),

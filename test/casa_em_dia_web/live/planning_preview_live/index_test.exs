@@ -3,6 +3,57 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
   import Phoenix.LiveViewTest
   import CasaEmDia.AccountsFixtures
 
+  describe "Checklist das etapas" do
+    setup :register_and_log_in_user
+
+    test "marcar e reabrir etapas atualiza status e contador sem alterar valores", %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/planning-preview?start_date=2027-10-31")
+      assert has_element?(view, "#preview-completion-summary", "0 de 7")
+
+      for id <- 1..7 do
+        assert has_element?(view, "label:has(input#stage-complete-#{id})")
+        assert has_element?(view, "#stage-status-#{id}", "Pendente")
+      end
+
+      view
+      |> form("#preview-checklist", completion: %{"1" => "true", "3" => "true"})
+      |> render_change()
+
+      assert has_element?(view, "#stage-complete-1[checked]")
+      assert has_element?(view, "#stage-status-1", "Concluída")
+      assert has_element?(view, "#stage-status-3", "Concluída")
+      assert has_element?(view, "#stage-status-2", "Pendente")
+      assert has_element?(view, "#preview-completion-summary", "2 de 7")
+      assert has_element?(view, "#preview-total", "R$574,838.93")
+      view |> form("#preview-calendar", calendar: %{start_date: "2028-02-29"}) |> render_change()
+      assert has_element?(view, "#stage-status-1", "Concluída")
+      result = view |> element("#preview-stage-link") |> render_click()
+      {:ok, stage, _} = follow_redirect(result, conn)
+      result = stage |> element("#preview-back") |> render_click()
+      {:ok, timeline, _} = follow_redirect(result, conn)
+      assert has_element?(timeline, "#preview-completion-summary", "2 de 7")
+      assert has_element?(timeline, "#calendar_start_date[value='2028-02-29']")
+
+      timeline
+      |> form("#preview-checklist", completion: %{"1" => "false", "3" => "true"})
+      |> render_change()
+
+      assert has_element?(timeline, "#stage-status-1", "Pendente")
+      refute has_element?(timeline, "#stage-complete-1[checked]")
+      assert has_element?(timeline, "#preview-completion-summary", "1 de 7")
+    end
+
+    test "URL restaura todas as etapas concluídas e ignora IDs desconhecidos", %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/planning-preview?completed=1,2,3,4,5,6,7,7,999")
+      assert has_element?(view, "#preview-completion-summary", "7 de 7")
+
+      for id <- 1..7 do
+        assert has_element?(view, "#stage-status-#{id}", "Concluída")
+        assert has_element?(view, "#stage-complete-#{id}[checked]")
+      end
+    end
+  end
+
   describe "Calendário da timeline" do
     setup :register_and_log_in_user
 

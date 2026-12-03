@@ -14,8 +14,8 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Show do
        stage: hd(timeline.stages),
        calendar_params:
          if(params["start_date"] == Date.to_iso8601(date),
-           do: %{start_date: params["start_date"]},
-           else: %{}
+           do: Map.take(params, ["start_date", "completed"]),
+           else: Map.take(params, ["completed"])
          ),
        first_month: hd(timeline.months).full_label,
        second_month: Enum.at(timeline.months, 1).full_label,

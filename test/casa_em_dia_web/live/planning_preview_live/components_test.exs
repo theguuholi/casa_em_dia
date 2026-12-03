@@ -72,6 +72,15 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
 
       for stage <- props.stages do
         assert has_element?(view, "#preview-stage-#{stage.id} h3", stage.name)
+        assert has_element?(view, "#stage-complete-#{stage.id}[type='checkbox']")
+
+        assert has_element?(
+                 view,
+                 "label:has(input#stage-complete-#{stage.id})",
+                 "Concluir: #{stage.name}"
+               )
+
+        assert has_element?(view, "#stage-status-#{stage.id}", "Pendente")
         assert has_element?(view, "#preview-stage-#{stage.id}", to_string(stage.amount))
         assert has_element?(view, "#preview-stage-#{stage.id}", stage.period)
         assert has_element?(view, "#preview-stage-#{stage.id} span.#{stage.icon}")
@@ -265,6 +274,9 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
       Map.merge(
         %{
           calendar_params: %{},
+          completed_ids: [],
+          completion_form:
+            Phoenix.Component.to_form(Map.new(1..7, &{to_string(&1), false}), as: :completion),
           date_error: nil,
           date_form: Phoenix.Component.to_form(%{"start_date" => "2027-01-01"}, as: :calendar),
           first_month: "Janeiro / 2027",
