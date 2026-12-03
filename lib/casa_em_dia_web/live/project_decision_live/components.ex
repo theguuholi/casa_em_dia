@@ -2,11 +2,13 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
   @moduledoc "Page-local housing path form and comparison sections. Render inputs separately from read-only source references, without performing domain calculations in templates."
   use CasaEmDiaWeb, :html
   alias CasaEmDia.Decisions.Comparison
+  alias CasaEmDia.Decisions.Decision
+  alias CasaEmDia.Projects.Project
 
   @doc "Renders progressive decision inputs and source references with their editing links."
   attr :form, Phoenix.HTML.Form, required: true
   attr :references, :map, required: true
-  attr :project, CasaEmDia.Projects.Project, required: true
+  attr :project, Project, required: true
   attr :status, :string, required: true
   @spec decision_form(map()) :: Phoenix.LiveView.Rendered.t()
   def decision_form(assigns) do
@@ -133,9 +135,9 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
 
   @doc "Renders all four paths, including unavailable construction and the excluded rent-only scenario."
   attr :comparison, :map, required: true
-  attr :decision, CasaEmDia.Decisions.Decision, required: true
+  attr :decision, Decision, required: true
   attr :references, :map, required: true
-  attr :project, CasaEmDia.Projects.Project, required: true
+  attr :project, Project, required: true
   @spec path_comparison(map()) :: Phoenix.LiveView.Rendered.t()
   def path_comparison(assigns) do
     ~H"""
@@ -290,7 +292,7 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
   end
 
   @doc "Shows the project-owned horizon and standard without duplicating their editable fields."
-  attr :project, CasaEmDia.Projects.Project, required: true
+  attr :project, Project, required: true
   @spec project_references(map()) :: Phoenix.LiveView.Rendered.t()
   def project_references(assigns) do
     ~H"""

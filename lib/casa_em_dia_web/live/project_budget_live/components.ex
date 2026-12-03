@@ -2,10 +2,11 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.Components do
   @moduledoc "Page-local budget sections: financial summary, linked sources, cost composition and editable assumptions. Calculations belong to Budgets.Estimate."
   use CasaEmDiaWeb, :html
   alias CasaEmDia.Budgets.Estimate
+  alias CasaEmDia.Projects.Project
 
   @doc "Shows the total and compares it with optional project capital, distinguishing missing data from zero."
   attr :estimate, :map, required: true
-  attr :project, CasaEmDia.Projects.Project, required: true
+  attr :project, Project, required: true
   @spec budget_summary(map()) :: Phoenix.LiveView.Rendered.t()
   def budget_summary(assigns) do
     ~H"""
@@ -46,7 +47,7 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.Components do
 
   @doc "Shows current area, location, standard and worksheet reference factors without allowing duplicate edits."
   attr :estimate, :map, required: true
-  attr :project, CasaEmDia.Projects.Project, required: true
+  attr :project, Project, required: true
   @spec budget_sources(map()) :: Phoenix.LiveView.Rendered.t()
   def budget_sources(assigns) do
     ~H"""

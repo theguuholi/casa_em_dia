@@ -8,6 +8,8 @@ defmodule CasaEmDia.Projects.Project do
   import Ecto.Changeset
 
   alias CasaEmDia.Accounts.User
+  alias CasaEmDia.Budgets.Budget
+  alias CasaEmDia.Decisions.Decision
   alias CasaEmDia.Geography
   alias CasaEmDia.Geography.City
   alias CasaEmDia.Programs.Program
@@ -28,8 +30,8 @@ defmodule CasaEmDia.Projects.Project do
     belongs_to :city, City, foreign_key: :city_ibge_code, type: :integer
     belongs_to :owner, User
     has_one :program, Program
-    has_one :decision, CasaEmDia.Decisions.Decision
-    has_one :budget, CasaEmDia.Budgets.Budget
+    has_one :decision, Decision
+    has_one :budget, Budget
 
     timestamps(type: :utc_datetime)
   end
@@ -65,12 +67,12 @@ defmodule CasaEmDia.Projects.Project do
   @type program :: Program.t() | Ecto.Association.NotLoaded.t() | nil
 
   @typedoc "Housing path comparison when loaded."
-  @type decision :: CasaEmDia.Decisions.Decision.t() | Ecto.Association.NotLoaded.t() | nil
+  @type decision :: Decision.t() | Ecto.Association.NotLoaded.t() | nil
 
   @typedoc "Available capital in reais, nil until informed."
   @type available_capital :: Money.t() | nil
   @typedoc "Real-budget assumptions when preloaded."
-  @type budget :: CasaEmDia.Budgets.Budget.t() | Ecto.Association.NotLoaded.t() | nil
+  @type budget :: Budget.t() | Ecto.Association.NotLoaded.t() | nil
 
   @typedoc "Whether financing is approved."
   @type financing_approved :: boolean() | nil

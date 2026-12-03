@@ -13,15 +13,14 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Index do
     {:ok,
      socket
      |> assign(page_title: "Decisão de caminho — #{project.name}", project: project)
-     |> assign_decision(decision)
-     |> assign(status: "As alterações são salvas automaticamente.")}
+     |> assign_decision(decision)}
   end
 
   @impl true
   def handle_event("validate", %{"decision" => attrs}, socket) do
     case Decisions.save_decision(socket.assigns.current_scope, socket.assigns.decision, attrs) do
       {:ok, decision} ->
-        {:noreply, socket |> assign_decision(decision) |> assign(status: "Salvo")}
+        {:noreply, assign_decision(socket, decision, "Salvo")}
 
       {:error, changeset} ->
         {:noreply,
@@ -33,7 +32,7 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Index do
     end
   end
 
-  defp assign_decision(socket, decision) do
+  defp assign_decision(socket, decision, status \\ "As alterações são salvas automaticamente.") do
     scope = socket.assigns.current_scope
     project = Projects.get_project!(scope, socket.assigns.project.id)
     references = Decisions.references(scope, project)
@@ -41,6 +40,7 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Index do
     assign(socket,
       project: project,
       decision: decision,
+      status: status,
       references: references,
       comparison: Comparison.calculate(decision, references, project),
       form: to_form(Decisions.change_decision(scope, decision, %{}))
