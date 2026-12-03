@@ -6,13 +6,21 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
   describe "Checklist das etapas" do
     setup :register_and_log_in_user
 
-    test "itens parciais deixam etapa em andamento e só o último conclui", %{conn: conn} do
-      {:ok, view, _} = live(conn, ~p"/planning-preview?start_date=2027-10-31")
-      assert has_element?(view, "#stage-status-1", "Pendente")
+    test "abrir a etapa e marcar seus itens preenche o círculo; desmarcar reabre", %{conn: conn} do
+      {:ok, timeline, _} = live(conn, ~p"/planning-preview?start_date=2027-10-31")
+      refute has_element?(timeline, "input[type='checkbox']")
+      assert has_element?(timeline, "#stage-ring-1[stroke-dasharray='0.0 100']")
+      result = timeline |> element("#preview-stage-link", "Consultar etapa") |> render_click()
+      assert_redirect(timeline, ~p"/planning-preview/stage?start_date=2027-10-31")
+      {:ok, view, _} = follow_redirect(result, conn)
+      assert has_element?(view, "#stage-title", "Projetos e aprovações")
       view |> form("#stage-checklist-form-1", checklist: %{"1-1" => "true"}) |> render_change()
-      assert has_element?(view, "#stage-status-1", "Em andamento")
-      assert has_element?(view, "#stage-progress-1", "1/4 itens")
-      assert has_element?(view, "#preview-completion-summary", "0 de 7")
+      assert has_element?(view, "#stage-checklist-progress", "Em andamento · 1/4")
+      result = view |> element("#preview-back") |> render_click()
+      {:ok, timeline, _} = follow_redirect(result, conn)
+      assert has_element?(timeline, "#stage-ring-1[stroke-dasharray='25.0 100']")
+      result = timeline |> element("#preview-stage-link") |> render_click()
+      {:ok, view, _} = follow_redirect(result, conn)
 
       view
       |> form("#stage-checklist-form-1",
@@ -20,29 +28,55 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
       )
       |> render_change()
 
-      assert has_element?(view, "#stage-status-1", "Concluída")
-      assert has_element?(view, "#preview-completion-summary", "1 de 7")
-      view |> form("#stage-checklist-form-2", checklist: %{"2-1" => "true"}) |> render_change()
-      assert has_element?(view, "#stage-status-1", "Concluída")
-      assert has_element?(view, "#stage-status-2", "Em andamento")
-      assert has_element?(view, "#preview-total", "R$574,838.93")
-      view |> form("#preview-calendar", calendar: %{start_date: "2028-02-29"}) |> render_change()
-      result = view |> element("#preview-stage-link") |> render_click()
-      {:ok, stage, _} = follow_redirect(result, conn)
-      result = stage |> element("#preview-back") |> render_click()
+      assert has_element?(view, "#stage-checklist-progress", "Concluída · 4/4")
+      result = view |> element("#preview-back") |> render_click()
       {:ok, timeline, _} = follow_redirect(result, conn)
-      assert has_element?(timeline, "#stage-status-1", "Concluída")
-      assert has_element?(timeline, "#checklist-2-1[checked]")
-      assert has_element?(timeline, "#calendar_start_date[value='2028-02-29']")
+      assert has_element?(timeline, "#stage-ring-1[stroke-dasharray='100.0 100']")
+      assert has_element?(timeline, "#preview-completion-summary", "1 de 7")
 
-      timeline
-      |> form("#stage-checklist-form-1", checklist: %{"1-4" => "false"})
-      |> render_change()
+      assert has_element?(
+               timeline,
+               "#stage-circle-1[aria-label='4 de 4 itens concluídos: Projetos e aprovações']"
+             )
 
+      result = timeline |> element("#preview-stage-link") |> render_click()
+      {:ok, view, _} = follow_redirect(result, conn)
+      view |> form("#stage-checklist-form-1", checklist: %{"1-4" => "false"}) |> render_change()
+      result = view |> element("#preview-back") |> render_click()
+      {:ok, timeline, _} = follow_redirect(result, conn)
+      assert has_element?(timeline, "#stage-ring-1[stroke-dasharray='75.0 100']")
       assert has_element?(timeline, "#stage-status-1", "Em andamento")
-      assert has_element?(timeline, "#stage-progress-1", "3/4 itens")
-      assert has_element?(timeline, "#preview-completion-summary", "0 de 7")
-      refute has_element?(timeline, "#cash-title, #preview-months")
+      assert has_element?(timeline, "#calendar_start_date[value='2027-10-31']")
+    end
+
+    test "cada etapa abre seu próprio checklist e preserva itens das outras", %{conn: conn} do
+      for id <- 2..7 do
+        {:ok, timeline, _} = live(conn, ~p"/planning-preview?checked=1-1")
+
+        result =
+          timeline |> element("#preview-stage-link-#{id}", "Consultar etapa") |> render_click()
+
+        assert_redirect(
+          timeline,
+          ~p"/planning-preview/stage?#{%{"checked" => "1-1", "stage" => id}}"
+        )
+
+        {:ok, stage, _} = follow_redirect(result, conn)
+        assert has_element?(stage, "#stage-checklist-form-#{id}")
+        refute has_element?(stage, "#checklist-1-1, #preview-new-expense")
+
+        stage
+        |> form("#stage-checklist-form-#{id}",
+          checklist: %{"#{id}-1" => "true", "#{id}-2" => "true", "#{id}-3" => "true"}
+        )
+        |> render_change()
+
+        assert has_element?(stage, "#stage-checklist-progress", "Concluída · 3/3")
+        result = stage |> element("#preview-back") |> render_click()
+        {:ok, timeline, _} = follow_redirect(result, conn)
+        assert has_element?(timeline, "#stage-status-#{id}", "Concluída")
+        assert has_element?(timeline, "#stage-ring-1[stroke-dasharray='25.0 100']")
+      end
     end
 
     test "URL restaura todos os checklists e ignora IDs desconhecidos", %{conn: conn} do
@@ -54,7 +88,9 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
 
       assert has_element?(view, "#preview-completion-summary", "7 de 7")
       for id <- 1..7, do: assert(has_element?(view, "#stage-status-#{id}", "Concluída"))
-      for id <- items, do: assert(has_element?(view, "#checklist-#{id}[checked]"))
+
+      for id <- 1..7,
+          do: assert(has_element?(view, "#stage-ring-#{id}[stroke-dasharray='100.0 100']"))
     end
   end
 

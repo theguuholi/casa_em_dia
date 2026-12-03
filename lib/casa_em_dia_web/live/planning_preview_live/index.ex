@@ -7,12 +7,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
   def handle_params(params, _url, socket) do
     checklist = Samples.checklist(params["checked"])
 
-    socket =
-      socket
-      |> assign(checklist)
-      |> assign(
-        checklist_form: to_form(Map.new(checklist.checked_ids, &{&1, true}), as: :checklist)
-      )
+    socket = assign(socket, checklist)
 
     case Samples.parse_start(params["start_date"]) do
       {:ok, date} ->
@@ -50,13 +45,5 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
       {:error, _} ->
         {:noreply, assign(socket, date_error: "Informe uma data válida.")}
     end
-  end
-
-  def handle_event("change_checklist", %{"stage" => stage_id, "checklist" => values}, socket) do
-    retained = Enum.reject(socket.assigns.checked_ids, &String.starts_with?(&1, stage_id <> "-"))
-    selected = for {id, "true"} <- values, String.starts_with?(id, stage_id <> "-"), do: id
-    checked = Samples.checklist(Enum.join(retained ++ selected, ",")).checked_ids
-    params = Map.put(socket.assigns.calendar_params, "checked", Enum.join(checked, ","))
-    {:noreply, push_patch(socket, to: ~p"/planning-preview?#{params}")}
   end
 end

@@ -62,27 +62,12 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
       for stage <- props.stages do
         assert has_element?(view, "#preview-stage-#{stage.id} h3", stage.name)
 
-        progress = Samples.checklist(nil).stage_progress[stage.id]
         assert has_element?(view, "#stage-status-#{stage.id}", "Pendente")
-
-        assert has_element?(
-                 view,
-                 "#stage-progress-#{stage.id}",
-                 "0/#{length(progress.items)} itens"
-               )
-
-        for item <- progress.items do
-          assert has_element?(
-                   view,
-                   "#stage-checklist-#{stage.id} input#checklist-#{item.id}[type='checkbox']"
-                 )
-
-          assert has_element?(view, "label:has(input#checklist-#{item.id})", item.label)
-        end
-
+        assert has_element?(view, "#stage-circle-#{stage.id}[role='img']")
+        assert has_element?(view, "#stage-ring-#{stage.id}[stroke-dasharray='0.0 100']")
+        refute has_element?(view, "#preview-stage-#{stage.id} input[type='checkbox']")
         assert has_element?(view, "#preview-stage-#{stage.id}", to_string(stage.amount))
         assert has_element?(view, "#preview-stage-#{stage.id}", stage.period)
-        assert has_element?(view, "#preview-stage-#{stage.id} span.#{stage.icon}")
 
         assert has_element?(
                  view,
@@ -116,6 +101,15 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
         assert has_element?(view, row <> " dt strong", item.name)
         assert has_element?(view, row <> " dd", to_string(item.amount))
         assert has_element?(view, row <> " small", item.scope)
+      end
+
+      for item <- Samples.checklist(nil).stage_progress[1].items do
+        assert has_element?(
+                 view,
+                 "#stage-checklist-form-1 input#checklist-#{item.id}[type='checkbox']"
+               )
+
+        assert has_element?(view, "label:has(input#checklist-#{item.id})", item.label)
       end
 
       assert has_element?(view, "#stage-title", stage.name)
@@ -273,6 +267,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
         %{
           calendar_params: %{},
           completed_ids: [],
+          progress: Samples.checklist(nil).stage_progress[1],
           stage_progress: Samples.checklist(nil).stage_progress,
           checklist_form: Phoenix.Component.to_form(%{}, as: :checklist),
           date_error: nil,

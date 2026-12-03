@@ -9,8 +9,9 @@
   />Voltar ao cronograma</.link>
   <.header title_id="stage-title" class="my-6">
     {@stage.name}
-    <:subtitle>Etapa 1 de 7 · {@stage.period}</:subtitle><:actions>
+    <:subtitle>Etapa {@stage.id} de 7 · {@stage.period}</:subtitle><:actions>
       <.link
+        :if={@stage.id == 1}
         id="preview-new-expense"
         navigate={~p"/planning-preview/expenses/new?#{@calendar_params}"}
         class="ui-button"
@@ -23,7 +24,36 @@
   <p id="preview-notice" class="rounded-lg border border-line bg-accent p-4 text-sm">
     Prévia visual. Todos os valores e lançamentos abaixo são exemplos, sem persistência.
   </p>
-  <nav class="my-5 flex flex-wrap gap-3" aria-label="Estados de demonstração">
+  <section class="ui-panel ui-panel-body my-6" aria-labelledby="stage-checklist-title">
+    <h2 id="stage-checklist-title" class="ui-heading">Checklist da etapa</h2>
+    <p class="ui-help mt-2">
+      Marque os itens realizados. A etapa será concluída quando todos estiverem marcados.
+    </p>
+    <p id="stage-checklist-progress" class="mt-3 font-semibold" role="status">
+      {@progress.status} · {@progress.count}/{length(@progress.items)} itens
+    </p>
+    <.form
+      for={@checklist_form}
+      id={"stage-checklist-form-#{@stage.id}"}
+      phx-change="change_checklist"
+      phx-submit="change_checklist"
+      class="mt-3 space-y-2"
+    >
+      <div :for={item <- @progress.items} class="flex min-h-11 items-center">
+        <.input
+          field={@checklist_form[item.id]}
+          id={"checklist-#{item.id}"}
+          type="checkbox"
+          label={item.label}
+        />
+      </div>
+    </.form>
+  </section>
+  <nav
+    :if={@stage.id == 1}
+    class="my-5 flex flex-wrap gap-3"
+    aria-label="Estados de demonstração"
+  >
     <.link
       :for={
         {state, label} <- [
@@ -72,7 +102,10 @@
   </p>
   <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
     <article class="ui-panel ui-panel-body min-w-0">
-      <h2 class="ui-heading">Composição do custo previsto</h2><p class="ui-help mt-2">
+      <h2 class="ui-heading">Composição do custo previsto</h2><p
+        :if={@stage.id == 1}
+        class="ui-help mt-2"
+      >
         Projeto arquitetônico executivo separado dos complementares. Confira o escopo de cada proposta.
       </p><dl id="stage-items" class="mt-5 divide-y divide-line">
         <div :for={item <- @stage.items} class="flex flex-wrap justify-between gap-3 py-4 text-sm">
@@ -104,7 +137,7 @@
         </article>
       </section>
     </article>
-    <aside class="ui-panel ui-panel-body min-w-0 space-y-6">
+    <aside :if={@stage.id == 1} class="ui-panel ui-panel-body min-w-0 space-y-6">
       <section>
         <h2 class="ui-heading">Como ler os valores</h2><p class="ui-help mt-3">
           O previsto mostra quanto você planeja gastar. O gasto registrado mostra quanto já saiu. Cotação, contratação e pagamento são informações distintas.
