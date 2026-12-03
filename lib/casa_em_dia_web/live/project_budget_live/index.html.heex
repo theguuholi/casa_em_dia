@@ -1,4 +1,4 @@
-<section class="budget-page" aria-labelledby="budget-title">
+<section aria-labelledby="budget-title">
   <.link id="budget-back-project" navigate={~p"/projects/#{@project}"} class="text-link text-sm">{@project.name}</.link>
   <.header title_id="budget-title" class="mt-6 mb-8">
     Orçamento real
@@ -7,7 +7,7 @@
     </:subtitle>
   </.header>
   <.budget_summary estimate={@estimate} project={@project} />
-  <div class="budget-layout">
+  <div class="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_20rem]">
     <div>
       <.budget_sources estimate={@estimate} project={@project} />
       <.cost_breakdown estimate={@estimate} />
@@ -16,7 +16,7 @@
         navigate={~p"/projects/#{@project}/decision"}
         class="ui-button mt-6"
       >Comparar os caminhos</.link>
-      <p class="budget-help mt-3">
+      <p class="mt-3 text-xs leading-relaxed text-muted">
         Este total é da obra. O terreno é considerado separadamente em Decisão de caminho, apenas se você ainda não tem.
       </p>
     </div>

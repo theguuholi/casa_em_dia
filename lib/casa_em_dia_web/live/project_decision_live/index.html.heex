@@ -1,4 +1,4 @@
-<section class="decision-page" aria-labelledby="decision-title">
+<section aria-labelledby="decision-title">
   <.link id="back-project" navigate={~p"/projects/#{@project}"} class="text-link text-sm">{@project.name}</.link>
   <.header title_id="decision-title" class="mb-8 mt-6">
     Decisão de caminho
@@ -6,11 +6,11 @@
       Não existe caminho “certo” — existe o caminho certo pro seu caso. Compare os quatro cenários antes de decidir.
     </:subtitle>
   </.header>
-  <nav class="decision-shortcuts" aria-label="Nesta página">
-    <a href="#decision-comparison">Comparação</a>
-    <a href="#decision-form">Editar dados</a>
+  <nav class="mb-6 flex flex-wrap gap-6 text-sm" aria-label="Nesta página">
+    <a class="text-link inline-flex min-h-11 items-center" href="#decision-comparison">Comparação</a>
+    <a class="text-link inline-flex min-h-11 items-center" href="#decision-form">Editar dados</a>
   </nav>
-  <div class="decision-layout">
+  <div class="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_20rem]">
     <.path_comparison
       comparison={@comparison}
       decision={@decision}
