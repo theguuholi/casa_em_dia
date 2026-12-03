@@ -56,34 +56,30 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
                "Fevereiro / 2028"
              )
 
-      assert has_element?(view, "#cash-title", "Quanto reservar em cada mês")
+      refute has_element?(view, "#cash-title, #preview-months")
       assert has_element?(view, "section > p", "Terreno não incluído")
-
-      for {month, index} <- Enum.with_index(props.months, 1) do
-        assert has_element?(view, "#preview-months > div:nth-child(#{index}) > dt", month.label)
-
-        assert has_element?(
-                 view,
-                 "#preview-months > div:nth-child(#{index}) > dd",
-                 to_string(month.amount)
-               )
-      end
 
       for stage <- props.stages do
         assert has_element?(view, "#preview-stage-#{stage.id} h3", stage.name)
 
-        assert has_element?(
-                 view,
-                 "#stage-complete-#{stage.id}[type='button'][aria-pressed='false']"
-               )
+        progress = Samples.checklist(nil).stage_progress[stage.id]
+        assert has_element?(view, "#stage-status-#{stage.id}", "Pendente")
 
         assert has_element?(
                  view,
-                 "#stage-complete-#{stage.id}",
-                 "Concluir etapa"
+                 "#stage-progress-#{stage.id}",
+                 "0/#{length(progress.items)} itens"
                )
 
-        assert has_element?(view, "#stage-complete-#{stage.id}", "Concluir etapa")
+        for item <- progress.items do
+          assert has_element?(
+                   view,
+                   "#stage-checklist-#{stage.id} input#checklist-#{item.id}[type='checkbox']"
+                 )
+
+          assert has_element?(view, "label:has(input#checklist-#{item.id})", item.label)
+        end
+
         assert has_element?(view, "#preview-stage-#{stage.id}", to_string(stage.amount))
         assert has_element?(view, "#preview-stage-#{stage.id}", stage.period)
         assert has_element?(view, "#preview-stage-#{stage.id} span.#{stage.icon}")
@@ -95,7 +91,6 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
       end
 
       assert has_element?(view, "#preview-stage-link[href='/planning-preview/stage']")
-      assert has_element?(view, "#preview-months > div:nth-child(6)", "R$91,974.23")
       assert has_element?(view, "form#preview-calendar input[type='date']")
       refute has_element?(view, "dialog, [phx-hook]")
     end
@@ -278,6 +273,8 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
         %{
           calendar_params: %{},
           completed_ids: [],
+          stage_progress: Samples.checklist(nil).stage_progress,
+          checklist_form: Phoenix.Component.to_form(%{}, as: :checklist),
           date_error: nil,
           date_form: Phoenix.Component.to_form(%{"start_date" => "2027-01-01"}, as: :calendar),
           stage_months: Samples.timeline().stage_months

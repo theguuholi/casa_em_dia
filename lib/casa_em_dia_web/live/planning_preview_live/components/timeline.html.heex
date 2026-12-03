@@ -60,7 +60,7 @@
   <p id="parallel-help" class="ui-caption mb-4">
     Cada frente depende dos projetos, aprovações e liberações necessários pelo responsável técnico.
     Instalações precisam ser conferidas e testadas antes de fechar cada ambiente.
-    Os custos simultâneos já estão somados na previsão mensal; não são despesas adicionais.
+    Os custos das frentes paralelas já compõem o total previsto; não são despesas adicionais.
   </p>
   <p id="preview-calendar-source" class="ui-caption mb-4">
     O calendário acompanha a data escolhida. Sem data informada, começa no mês atual. Durações e valores ainda são exemplos; a data fica no endereço desta prévia, sem salvar no projeto.
@@ -69,7 +69,7 @@
     {length(@completed_ids)} de {length(@stages)} etapas concluídas
   </p>
   <p id="preview-completion-help" class="ui-caption mb-4">
-    Conclua cada etapa com um clique. Use Desfazer se precisar reabri-la.
+    Marque os itens de cada etapa. Ela será concluída quando todos estiverem marcados; desmarque um item para reabrir.
     Nesta prévia, as marcações ficam apenas na URL; não registram execução ou pagamentos no projeto.
   </p>
   <section class="ui-panel overflow-hidden" aria-label="Timeline de demonstração">
@@ -108,31 +108,38 @@
               <li :for={overlap <- stage.overlaps}>{overlap.name} · {overlap.period}</li>
             </ul>
           </div>
-          <.button
-            id={"stage-complete-#{stage.id}"}
-            type="button"
-            phx-click="toggle_completion"
-            phx-value-id={stage.id}
-            aria-pressed={to_string(to_string(stage.id) in @completed_ids)}
-            aria-label={
-              if to_string(stage.id) in @completed_ids,
-                do: "Desfazer conclusão: #{stage.name}",
-                else: "Concluir etapa: #{stage.name}"
-            }
-            class="mt-3 min-h-11 w-full justify-center text-sm sm:w-auto"
+          <details
+            id={"stage-checklist-#{stage.id}"}
+            phx-mounted={Phoenix.LiveView.JS.ignore_attributes("open")}
+            class="mt-3"
           >
-            <.icon
-              name={
-                if to_string(stage.id) in @completed_ids,
-                  do: "hero-check-circle",
-                  else: "hero-check"
-              }
-              class="h-5 w-5"
-            />
-            {if to_string(stage.id) in @completed_ids,
-              do: "Concluída · Desfazer",
-              else: "Concluir etapa"}
-          </.button>
+            <summary class="ui-summary">
+              <span id={"stage-status-#{stage.id}"}>{@stage_progress[stage.id].status}</span>
+              <span id={"stage-progress-#{stage.id}"} class="ui-caption"> · {@stage_progress[
+                stage.id
+              ].count}/{length(@stage_progress[stage.id].items)} itens</span>
+            </summary>
+            <.form
+              for={@checklist_form}
+              id={"stage-checklist-form-#{stage.id}"}
+              phx-change="change_checklist"
+              phx-submit="change_checklist"
+              class="mt-2 space-y-1"
+            >
+              <input type="hidden" name="stage" value={stage.id} />
+              <div
+                :for={item <- @stage_progress[stage.id].items}
+                class="flex min-h-11 items-center"
+              >
+                <.input
+                  field={@checklist_form[item.id]}
+                  id={"checklist-#{item.id}"}
+                  type="checkbox"
+                  label={item.label}
+                />
+              </div>
+            </.form>
+          </details>
         </div>
       </div>
       <div
@@ -158,20 +165,6 @@
     <p class="ui-help border-t border-line bg-paper p-5">
       <.icon name="hero-information-circle" class="mr-2 h-5 w-5" />Margem de prazo de 15%: janela adicional até {@margin_period}. O prazo de {@duration_months} meses não inclui essa margem.
     </p>
-  </section>
-  <section class="mt-8" aria-labelledby="cash-title">
-    <h2 id="cash-title" class="ui-heading">Quanto reservar em cada mês</h2><p class="ui-help mb-4 mt-1">
-      Distribuição ilustrativa uniforme durante cada etapa. Parcelas contratadas podem ter outras datas.
-    </p><dl
-      id="preview-months"
-      class="ui-panel grid grid-cols-2 divide-line sm:grid-cols-3 lg:grid-cols-6"
-    >
-      <div :for={month <- @months} class="min-w-0 border-b border-line p-4">
-        <dt class="ui-caption">{month.label} / {month.year}</dt><dd class="mt-2 break-words text-sm font-semibold tabular-nums">
-          {month.amount}
-        </dd>
-      </div>
-    </dl>
   </section>
   <p class="ui-help mt-5">
     Total das etapas e reserva: <strong id="preview-grand-total" class="text-ink">{@total_with_reserve}</strong>. Terreno não incluído. Uma previsão não representa contratação nem pagamento realizado.

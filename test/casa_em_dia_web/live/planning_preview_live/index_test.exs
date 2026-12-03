@@ -6,48 +6,55 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
   describe "Checklist das etapas" do
     setup :register_and_log_in_user
 
-    test "marcar e reabrir etapas atualiza status e contador sem alterar valores", %{conn: conn} do
+    test "itens parciais deixam etapa em andamento e só o último conclui", %{conn: conn} do
       {:ok, view, _} = live(conn, ~p"/planning-preview?start_date=2027-10-31")
+      assert has_element?(view, "#stage-status-1", "Pendente")
+      view |> form("#stage-checklist-form-1", checklist: %{"1-1" => "true"}) |> render_change()
+      assert has_element?(view, "#stage-status-1", "Em andamento")
+      assert has_element?(view, "#stage-progress-1", "1/4 itens")
       assert has_element?(view, "#preview-completion-summary", "0 de 7")
 
-      for id <- 1..7 do
-        assert has_element?(view, "button#stage-complete-#{id}")
-        assert has_element?(view, "#stage-complete-#{id}", "Concluir etapa")
-      end
+      view
+      |> form("#stage-checklist-form-1",
+        checklist: %{"1-1" => "true", "1-2" => "true", "1-3" => "true", "1-4" => "true"}
+      )
+      |> render_change()
 
-      view |> element("#stage-complete-1", "Concluir etapa") |> render_click()
-      view |> element("#stage-complete-3", "Concluir etapa") |> render_click()
-
-      assert has_element?(view, "#stage-complete-1[aria-pressed='true']")
-      assert has_element?(view, "#stage-complete-1", "Concluída")
-      assert has_element?(view, "#stage-complete-3", "Concluída")
-      assert has_element?(view, "#stage-complete-2", "Concluir etapa")
-      assert has_element?(view, "#preview-completion-summary", "2 de 7")
+      assert has_element?(view, "#stage-status-1", "Concluída")
+      assert has_element?(view, "#preview-completion-summary", "1 de 7")
+      view |> form("#stage-checklist-form-2", checklist: %{"2-1" => "true"}) |> render_change()
+      assert has_element?(view, "#stage-status-1", "Concluída")
+      assert has_element?(view, "#stage-status-2", "Em andamento")
       assert has_element?(view, "#preview-total", "R$574,838.93")
       view |> form("#preview-calendar", calendar: %{start_date: "2028-02-29"}) |> render_change()
-      assert has_element?(view, "#stage-complete-1", "Concluída")
       result = view |> element("#preview-stage-link") |> render_click()
       {:ok, stage, _} = follow_redirect(result, conn)
       result = stage |> element("#preview-back") |> render_click()
       {:ok, timeline, _} = follow_redirect(result, conn)
-      assert has_element?(timeline, "#preview-completion-summary", "2 de 7")
+      assert has_element?(timeline, "#stage-status-1", "Concluída")
+      assert has_element?(timeline, "#checklist-2-1[checked]")
       assert has_element?(timeline, "#calendar_start_date[value='2028-02-29']")
 
-      timeline |> element("#stage-complete-1", "Concluída · Desfazer") |> render_click()
+      timeline
+      |> form("#stage-checklist-form-1", checklist: %{"1-4" => "false"})
+      |> render_change()
 
-      assert has_element?(timeline, "#stage-complete-1", "Concluir etapa")
-      refute has_element?(timeline, "#stage-complete-1[aria-pressed='true']")
-      assert has_element?(timeline, "#preview-completion-summary", "1 de 7")
+      assert has_element?(timeline, "#stage-status-1", "Em andamento")
+      assert has_element?(timeline, "#stage-progress-1", "3/4 itens")
+      assert has_element?(timeline, "#preview-completion-summary", "0 de 7")
+      refute has_element?(timeline, "#cash-title, #preview-months")
     end
 
-    test "URL restaura todas as etapas concluídas e ignora IDs desconhecidos", %{conn: conn} do
-      {:ok, view, _} = live(conn, ~p"/planning-preview?completed=1,2,3,4,5,6,7,7,999")
-      assert has_element?(view, "#preview-completion-summary", "7 de 7")
+    test "URL restaura todos os checklists e ignora IDs desconhecidos", %{conn: conn} do
+      items =
+        ["1-1", "1-2", "1-3", "1-4"] ++ for(stage <- 2..7, item <- 1..3, do: "#{stage}-#{item}")
 
-      for id <- 1..7 do
-        assert has_element?(view, "#stage-complete-#{id}", "Concluída")
-        assert has_element?(view, "#stage-complete-#{id}[aria-pressed='true']")
-      end
+      {:ok, view, _} =
+        live(conn, ~p"/planning-preview?#{%{checked: Enum.join(items ++ ["1-1", "999"], ",")}}")
+
+      assert has_element?(view, "#preview-completion-summary", "7 de 7")
+      for id <- 1..7, do: assert(has_element?(view, "#stage-status-#{id}", "Concluída"))
+      for id <- items, do: assert(has_element?(view, "#checklist-#{id}[checked]"))
     end
   end
 
@@ -56,15 +63,16 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
 
     test "projetos duram quatro meses sem seletor e sobrepõem as frentes liberadas", %{conn: conn} do
       {:ok, view, _} =
-        live(conn, ~p"/planning-preview?start_date=2027-01-01&completed=3&project_months=2")
+        live(
+          conn,
+          ~p"/planning-preview?start_date=2027-01-01&checked=3-1,3-2,3-3&project_months=2"
+        )
 
       refute has_element?(view, "#project-duration-form, select")
       assert has_element?(view, "#preview-stage-1", "Jan 2027 – Abr 2027")
       assert has_element?(view, "#preview-stage-2", "Mar 2027 – Mar 2027")
       assert has_element?(view, "#preview-stage-7", "Dez 2027 – Dez 2027")
-      assert has_element?(view, "#preview-stage-3 button[aria-pressed='true']")
-      assert has_element?(view, "#preview-months > div:first-child dd", "R$8,622.59")
-      assert has_element?(view, "#preview-months > div:nth-child(3) dd", "R$66,106.47")
+      assert has_element?(view, "#stage-status-3", "Concluída")
       assert has_element?(view, "#stage-overlaps-1", "Fundação e infraestrutura")
       assert has_element?(view, "#preview-total", "R$574,838.93")
       result = view |> element("#preview-stage-link") |> render_click()
@@ -88,8 +96,6 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
       assert_patch(view, ~p"/planning-preview?start_date=2027-10-31")
       assert has_element?(view, "#preview-stage-1", "Out 2027 – Jan 2028")
       assert has_element?(view, "#preview-stage-7", "Set 2028 – Set 2028")
-      assert has_element?(view, "#preview-months > div:first-child dt", "Out / 2027")
-      assert has_element?(view, "#preview-months > div:last-child dt", "Set / 2028")
       assert has_element?(view, "#stage-overlaps-3", "Instalações · Mar 2028")
 
       assert has_element?(

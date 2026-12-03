@@ -5,9 +5,14 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
 
   @impl true
   def handle_params(params, _url, socket) do
-    completed = Samples.completed_ids(params["completed"])
+    checklist = Samples.checklist(params["checked"])
 
-    socket = assign(socket, completed_ids: completed)
+    socket =
+      socket
+      |> assign(checklist)
+      |> assign(
+        checklist_form: to_form(Map.new(checklist.checked_ids, &{&1, true}), as: :checklist)
+      )
 
     case Samples.parse_start(params["start_date"]) do
       {:ok, date} ->
@@ -15,7 +20,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
          socket
          |> assign(Samples.timeline(date))
          |> assign(
-           calendar_params: Map.take(params, ["start_date", "completed"]),
+           calendar_params: Map.take(params, ["start_date", "checked"]),
            date_error: nil,
            date_form: to_form(%{"start_date" => Date.to_iso8601(date)}, as: :calendar)
          )}
@@ -25,7 +30,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
          socket
          |> assign(Samples.timeline(Date.utc_today()))
          |> assign(
-           calendar_params: Map.take(params, ["completed"]),
+           calendar_params: Map.take(params, ["checked"]),
            date_error: "Informe uma data válida.",
            date_form: to_form(%{"start_date" => ""}, as: :calendar)
          )}
@@ -47,10 +52,11 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
     end
   end
 
-  def handle_event("toggle_completion", %{"id" => id}, socket) do
-    completed = socket.assigns.completed_ids
-    updated = if id in completed, do: List.delete(completed, id), else: completed ++ [id]
-    params = Map.put(socket.assigns.calendar_params, "completed", Enum.join(updated, ","))
+  def handle_event("change_checklist", %{"stage" => stage_id, "checklist" => values}, socket) do
+    retained = Enum.reject(socket.assigns.checked_ids, &String.starts_with?(&1, stage_id <> "-"))
+    selected = for {id, "true"} <- values, String.starts_with?(id, stage_id <> "-"), do: id
+    checked = Samples.checklist(Enum.join(retained ++ selected, ",")).checked_ids
+    params = Map.put(socket.assigns.calendar_params, "checked", Enum.join(checked, ","))
     {:noreply, push_patch(socket, to: ~p"/planning-preview?#{params}")}
   end
 end

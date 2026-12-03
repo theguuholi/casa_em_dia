@@ -263,14 +263,62 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
   def parse_start(nil), do: {:ok, Date.utc_today()}
   def parse_start(value), do: Date.from_iso8601(value)
 
-  @doc "Reads known stage IDs from the preview URL, ignoring unknown or repeated values."
-  @spec completed_ids(term()) :: [String.t()]
-  def completed_ids(value) when is_binary(value) do
-    selected = String.split(value, ",")
-    Enum.filter(Enum.map(1..7, &Integer.to_string/1), &(&1 in selected))
-  end
+  @doc "Returns example task checklists and derives stage completion exclusively from checked tasks. Unknown URL values are ignored."
+  @spec checklist(term()) :: map()
+  def checklist(value) do
+    definitions = [
+      [
+        "Levantamentos e programa definidos",
+        "Projeto arquitetônico executivo detalhado",
+        "Projetos complementares compatibilizados",
+        "Aprovações necessárias obtidas"
+      ],
+      ["Locação conferida", "Fundação executada", "Infraestrutura conferida"],
+      ["Estrutura conferida", "Alvenaria concluída", "Cobertura concluída"],
+      [
+        "Instalações elétricas conferidas",
+        "Instalações hidráulicas conferidas",
+        "Testes realizados"
+      ],
+      ["Impermeabilização testada", "Reboco concluído", "Contrapiso conferido"],
+      ["Esquadrias instaladas", "Revestimentos concluídos", "Pintura finalizada"],
+      ["Vistoria realizada", "Pendências resolvidas", "Regularização conferida"]
+    ]
 
-  def completed_ids(_value), do: []
+    selected = if is_binary(value), do: String.split(value, ","), else: []
+
+    progress =
+      definitions
+      |> Enum.with_index(1)
+      |> Map.new(fn {labels, stage_id} ->
+        items =
+          labels
+          |> Enum.with_index(1)
+          |> Enum.map(fn {label, index} -> %{id: "#{stage_id}-#{index}", label: label} end)
+
+        count = Enum.count(items, &(&1.id in selected))
+
+        status =
+          cond do
+            count == length(items) -> "Concluída"
+            count == 0 -> "Pendente"
+            true -> "Em andamento"
+          end
+
+        {stage_id, %{items: items, count: count, status: status}}
+      end)
+
+    checked =
+      for {_id, stage} <- Enum.sort(progress),
+          item <- stage.items,
+          item.id in selected,
+          do: item.id
+
+    completed =
+      for {id, stage} <- Enum.sort(progress), stage.status == "Concluída", do: to_string(id)
+
+    %{checked_ids: checked, completed_ids: completed, stage_progress: progress}
+  end
 
   @doc "Returns one of the three visual expense scenarios; unknown values show the filled example."
   @spec scenario(String.t() | nil) :: map()
