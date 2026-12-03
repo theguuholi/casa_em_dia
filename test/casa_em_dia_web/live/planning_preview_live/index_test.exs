@@ -107,7 +107,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
       refute has_element?(view, "#project-duration-form, select")
       assert has_element?(view, "#preview-stage-1", "Jan 2027 – Abr 2027")
       assert has_element?(view, "#preview-stage-2", "Mar 2027 – Mar 2027")
-      assert has_element?(view, "#preview-stage-7", "Dez 2027 – Dez 2027")
+      assert has_element?(view, "#preview-stage-7", "Nov 2027 – Dez 2027")
       assert has_element?(view, "#stage-status-3", "Concluída")
       assert has_element?(view, "#stage-overlaps-1", "Fundação e infraestrutura")
       assert has_element?(view, "#preview-total", "R$574,838.93")
@@ -131,7 +131,21 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
       view |> form("#preview-calendar", calendar: %{start_date: "2027-10-31"}) |> render_change()
       assert_patch(view, ~p"/planning-preview?start_date=2027-10-31")
       assert has_element?(view, "#preview-stage-1", "Out 2027 – Jan 2028")
-      assert has_element?(view, "#preview-stage-7", "Set 2028 – Set 2028")
+      assert has_element?(view, "#preview-stage-7", "Ago 2028 – Set 2028")
+      assert has_element?(view, "#preview-stage-6", "Mai 2028 – Ago 2028")
+
+      assert has_element?(
+               view,
+               "#stage-overlaps-5",
+               "Acabamentos, esquadrias e pintura · Mai 2028"
+             )
+
+      assert has_element?(
+               view,
+               "#stage-overlaps-7",
+               "Acabamentos, esquadrias e pintura · Ago 2028"
+             )
+
       assert has_element?(view, "#stage-overlaps-3", "Instalações · Mar 2028")
 
       assert has_element?(

@@ -33,7 +33,28 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
                "Reboco, contrapiso e impermeabilização · Jul 2027"
              )
 
-      refute has_element?(view, "#project-duration-form, #parallel-title, #stage-overlaps-7")
+      assert has_element?(
+               view,
+               "#stage-overlaps-5 li",
+               "Acabamentos, esquadrias e pintura · Ago 2027"
+             )
+
+      assert has_element?(
+               view,
+               "#stage-overlaps-6 li",
+               "Reboco, contrapiso e impermeabilização · Ago 2027"
+             )
+
+      assert has_element?(view, "#stage-overlaps-6 li", "Vistoria e regularização · Nov 2027")
+
+      assert has_element?(
+               view,
+               "#stage-overlaps-7 li",
+               "Acabamentos, esquadrias e pintura · Nov 2027"
+             )
+
+      assert has_element?(view, "#parallel-help", "regularização final fica após a conclusão")
+      refute has_element?(view, "#project-duration-form, #parallel-title")
     end
 
     test "mostra cada etapa e os totais fornecidos sem formulários", %{conn: conn} do

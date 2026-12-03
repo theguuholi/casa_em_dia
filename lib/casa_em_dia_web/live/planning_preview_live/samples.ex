@@ -112,10 +112,10 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
       %{
         id: 6,
         name: "Acabamentos, esquadrias e pintura",
-        period: "Set–Nov 2027",
+        period: "Ago–Nov 2027",
         amount: Money.new(16_095_490),
-        duration: 3,
-        bar_style: "grid-column: 9 / 12",
+        duration: 4,
+        bar_style: "grid-column: 8 / 12",
         icon: "hero-paint-brush",
         items: [
           %{
@@ -128,10 +128,10 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
       %{
         id: 7,
         name: "Vistoria e regularização",
-        period: "Dez–Dez 2027",
+        period: "Nov–Dez 2027",
         amount: Money.new(2_299_356),
-        duration: 1,
-        bar_style: "grid-column: 12 / 13",
+        duration: 2,
+        bar_style: "grid-column: 11 / 13",
         icon: "hero-clipboard-document-check",
         items: [
           %{
@@ -151,7 +151,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
   @spec timeline(Date.t()) :: map()
   def timeline(start_date) do
     count = 12
-    offsets = [0, 2, 3, 5, 6, 8, 11]
+    offsets = [0, 2, 3, 5, 6, 7, 10]
 
     stages =
       Enum.zip_with(stages(), offsets, fn stage, offset ->
