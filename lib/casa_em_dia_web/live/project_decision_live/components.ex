@@ -18,14 +18,14 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
       id="decision-form"
       phx-change="validate"
       phx-submit="validate"
-      class="ui-panel min-w-0 p-6"
+      class="ui-panel ui-panel-body min-w-0"
     >
-      <h2 class="text-lg font-semibold">Dados para comparar</h2>
+      <h2 class="ui-heading">Dados para comparar</h2>
       <p
         id="decision-status"
         role="status"
         aria-live="polite"
-        class="mt-2 text-xs leading-relaxed text-muted"
+        class="mt-2 ui-caption"
       >
         {@status}
       </p>
@@ -47,7 +47,7 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
           placeholder="0.00"
           phx-debounce="400"
         />
-        <p class="mt-2 text-xs leading-relaxed text-muted">
+        <p class="mt-2 ui-caption">
           A compra inclui mais 4% de custo médio de fechamento.
         </p>
         <.input
@@ -66,7 +66,7 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
           readonly
           aria-describedby="area-reference-help"
         />
-        <p class="mt-2 text-xs leading-relaxed text-muted" id="area-reference-help">
+        <p class="mt-2 ui-caption" id="area-reference-help">
           Área construída estimada já definida em Ambientes.
           <.link id="edit-area-reference" class="text-link" navigate={~p"/projects/#{@project}/rooms"}>Editar em Ambientes</.link>
         </p>
@@ -79,7 +79,7 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
           readonly
           aria-describedby="land-reference-help"
         />
-        <p class="mt-2 text-xs leading-relaxed text-muted" id="land-reference-help">
+        <p class="mt-2 ui-caption" id="land-reference-help">
           {if @references.land_price,
             do: "Valor já cadastrado em Terreno.",
             else: "Cadastre o valor na ficha de Terreno."}
@@ -134,7 +134,7 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
           placeholder="0.00"
           phx-debounce="400"
         />
-        <p class="mt-2 text-xs leading-relaxed text-muted">
+        <p class="mt-2 ui-caption">
           Considera seu prazo de {@project.target_months} meses para estar morando no imóvel.
         </p>
       </fieldset>
@@ -172,7 +172,7 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
       <div class="grid gap-3 md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
         <article class="ui-panel flex min-w-0 flex-col px-4 py-5" aria-labelledby="construction-title">
           <.icon name="hero-home" class="mb-4 h-8 w-8 text-brand" />
-          <h3 id="construction-title" class="text-lg font-semibold">Construir</h3>
+          <h3 id="construction-title" class="ui-heading">Construir</h3>
           <p class="mt-5 text-xs text-muted">Custo estimado</p>
           <p
             id="construction-cost"
@@ -199,13 +199,13 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
             >Aguardando cronograma</strong>
           </div>
           <details class="mt-auto pt-4">
-            <summary class="min-h-11 cursor-pointer content-center text-sm font-semibold text-brand">
+            <summary class="ui-summary">
               O que está incluído
             </summary>
-            <p class="mt-2 text-sm leading-relaxed text-muted">
+            <p class="mt-2 ui-help">
               Inclui reserva técnica e custos ocultos do CUB. Soma o terreno automaticamente se você ainda não tem.
             </p>
-            <p id="land-ownership-note" class="mt-2 text-sm leading-relaxed text-muted">
+            <p id="land-ownership-note" class="mt-2 ui-help">
               <%= case @decision.has_land do %>
                 <% true -> %>
                   Você já tem terreno; seu valor não será somado ao custo de construir.
@@ -219,7 +219,7 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
         </article>
         <article class="ui-panel flex min-w-0 flex-col px-4 py-5" aria-labelledby="renovation-title">
           <.icon name="hero-wrench-screwdriver" class="mb-4 h-8 w-8 text-brand" />
-          <h3 id="renovation-title" class="text-lg font-semibold">Reformar</h3>
+          <h3 id="renovation-title" class="ui-heading">Reformar</h3>
           <p class="mt-5 text-xs text-muted">Custo estimado</p>
           <p
             id="renovation-cost"
@@ -244,17 +244,17 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
               id="renovation-duration"
             >Não informado</strong>
           </div>
-          <p :if={@decision.has_property == false} class="mt-2 text-xs leading-relaxed text-muted">
+          <p :if={@decision.has_property == false} class="mt-2 ui-caption">
             Você não tem imóvel para reformar.
           </p>
           <details class="mt-auto pt-4">
-            <summary class="min-h-11 cursor-pointer content-center text-sm font-semibold text-brand">
+            <summary class="ui-summary">
               Quando se aplica
             </summary>
-            <p class="mt-2 text-sm leading-relaxed text-muted">
+            <p class="mt-2 ui-help">
               Já inclui 30% de contingência. Fica sem custo se você não tem imóvel para reformar — reforma pressupõe imóvel seu.
             </p>
-            <p class="mt-2 text-sm leading-relaxed text-muted">
+            <p class="mt-2 ui-help">
               {Decimal.to_string(@references.area, :normal)} m² × {Money.new(
                 Comparison.renovation_rate(@project.construction_standard) * 100
               )}/m² × 1,30.
@@ -263,7 +263,7 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
         </article>
         <article class="ui-panel flex min-w-0 flex-col px-4 py-5" aria-labelledby="purchase-title">
           <.icon name="hero-key" class="mb-4 h-8 w-8 text-brand" />
-          <h3 id="purchase-title" class="text-lg font-semibold">Comprar pronto</h3>
+          <h3 id="purchase-title" class="ui-heading">Comprar pronto</h3>
           <p class="mt-5 text-xs text-muted">Custo estimado</p>
           <p
             id="purchase-cost"
@@ -276,15 +276,15 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
             {@comparison.purchase || "Não informado"}
           </p>
           <div class="mt-5 border-t border-line pt-4 text-xs text-muted">
-            <span>Prazo estimado</span><strong class="mt-1 block text-sm text-ink">Imediato</strong><p class="mt-2 text-sm leading-relaxed text-muted">
+            <span>Prazo estimado</span><strong class="mt-1 block text-sm text-ink">Imediato</strong><p class="mt-2 ui-help">
               Após aprovação de financiamento, se houver.
             </p>
           </div>
           <details class="mt-auto pt-4">
-            <summary class="min-h-11 cursor-pointer content-center text-sm font-semibold text-brand">
+            <summary class="ui-summary">
               O que está incluído
             </summary>
-            <p class="mt-2 text-sm leading-relaxed text-muted">
+            <p class="mt-2 ui-help">
               Já inclui 4% de custo médio de fechamento (ITBI, escritura, registro, corretagem). Se sua região tiver taxas mais altas (até 8%), ajuste o cálculo à parte.
             </p>
           </details>
@@ -295,30 +295,30 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
         aria-labelledby="waiting-title"
       >
         <div>
-          <h3 id="waiting-title" class="text-lg font-semibold">Esperar (alugar + investir)</h3><p class="mt-2 text-sm leading-relaxed text-muted">
+          <h3 id="waiting-title" class="ui-heading">Esperar (alugar + investir)</h3><p class="mt-2 ui-help">
             Aluguel durante o prazo declarado. Avalie este caminho separadamente.
           </p>
         </div>
         <div>
           <p class="break-words text-xl font-semibold leading-snug tabular-nums" id="waiting-cost">
             {@comparison.waiting || "Não informado"}
-          </p><p class="mt-2 text-sm leading-relaxed text-muted">
+          </p><p class="mt-2 ui-help">
             {@decision.monthly_rent || "Aluguel não informado"} × {@project.target_months} meses
           </p>
         </div>
         <details class="border-t border-line pt-2 sm:col-span-2">
-          <summary class="min-h-11 cursor-pointer content-center text-sm font-semibold text-brand">
+          <summary class="ui-summary">
             Por que não entra na recomendação?
-          </summary><p class="mt-2 text-sm leading-relaxed text-muted">
+          </summary><p class="mt-2 ui-help">
             Mede só o aluguel do prazo declarado, não é alternativa real de longo prazo — avalie separadamente, cruzando com a valorização esperada do imóvel na região.
-          </p><p class="mt-2 text-sm leading-relaxed text-muted">
+          </p><p class="mt-2 ui-help">
             Custo de oportunidade — compare com a valorização esperada do imóvel na sua região antes de decidir esperar.
           </p>
         </details>
       </section>
       <aside class="mt-6 flex gap-3 text-sm leading-relaxed">
         <.icon name="hero-information-circle" class="h-5 w-5 shrink-0" /><div>
-          <strong>Menor custo não é a única variável</strong><p class="mt-2 text-sm leading-relaxed text-muted">
+          <strong>Menor custo não é a única variável</strong><p class="mt-2 ui-help">
             Cruze com tolerância a imprevisto e disponibilidade de tempo antes de decidir.
           </p>
         </div>
@@ -337,16 +337,16 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
   def project_references(assigns) do
     ~H"""
     <details class="mt-7 border-t border-line pt-4">
-      <summary class="min-h-11 cursor-pointer content-center text-sm font-semibold text-brand">
+      <summary class="ui-summary">
         Dados do projeto usados na comparação
       </summary>
       <dl class="my-4 grid grid-cols-2 gap-4">
         <div>
-          <dt class="text-xs leading-relaxed text-muted">Prazo para estar morando</dt><dd class="text-sm font-semibold">
+          <dt class="ui-caption">Prazo para estar morando</dt><dd class="text-sm font-semibold">
             {@project.target_months} meses
           </dd>
         </div><div>
-          <dt class="text-xs leading-relaxed text-muted">Padrão pretendido</dt><dd class="text-sm font-semibold">
+          <dt class="ui-caption">Padrão pretendido</dt><dd class="text-sm font-semibold">
             {%{low: "Econômico", normal: "Normal", high: "Alto"}[@project.construction_standard]}
           </dd>
         </div>

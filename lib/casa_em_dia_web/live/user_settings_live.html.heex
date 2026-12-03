@@ -1,13 +1,13 @@
-<div class="settings-shell">
+<div class="mx-auto w-full max-w-xl">
   <.header>
     Configurações da conta
     <:subtitle>Atualize seu e-mail e sua senha.</:subtitle>
   </.header>
 
-  <div class="settings-sections">
-    <section class="settings-panel" aria-labelledby="settings-email-title">
-      <h2 id="settings-email-title">E-mail</h2>
-      <p>Confirme sua senha atual para alterar o endereço.</p>
+  <div class="mt-8 space-y-6">
+    <section class="ui-panel ui-panel-body" aria-labelledby="settings-email-title">
+      <h2 id="settings-email-title" class="ui-heading">E-mail</h2>
+      <p class="ui-help mt-2">Confirme sua senha atual para alterar o endereço.</p>
       <.simple_form
         for={@email_form}
         id="email_form"
@@ -36,9 +36,9 @@
         </:actions>
       </.simple_form>
     </section>
-    <section class="settings-panel" aria-labelledby="settings-password-title">
-      <h2 id="settings-password-title">Senha</h2>
-      <p>Escolha uma senha exclusiva para esta conta.</p>
+    <section class="ui-panel ui-panel-body" aria-labelledby="settings-password-title">
+      <h2 id="settings-password-title" class="ui-heading">Senha</h2>
+      <p class="ui-help mt-2">Escolha uma senha exclusiva para esta conta.</p>
       <.simple_form
         for={@password_form}
         id="password_form"
@@ -54,7 +54,7 @@
           id="hidden_user_email"
           value={@current_email}
         />
-        <p id="password-guidance" class="text-sm text-zinc-600">
+        <p id="password-guidance" class="text-sm text-muted">
           Use pelo menos 12 caracteres, com maiúscula, minúscula e número ou símbolo.
         </p>
         <.input

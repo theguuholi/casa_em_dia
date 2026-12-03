@@ -1,68 +1,93 @@
-<main id="main-content" class="landing">
-  <section class="hero" aria-labelledby="home-title">
-    <div class="hero-copy">
-      <p class="intro-label">Da primeira planta à vida na casa.</p>
-      <h1 id="home-title">Sua obra tem etapas.<br />Sua casa, uma história.</h1>
-      <p class="hero-description">
+<main id="main-content" class="mx-auto max-w-7xl px-6">
+  <section
+    class="grid gap-12 py-12 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-20 lg:py-24"
+    aria-labelledby="home-title"
+  >
+    <div>
+      <p class="ui-help mb-5 font-semibold">Da primeira planta à vida na casa.</p>
+      <h1 id="home-title" class="text-4xl font-semibold leading-tight sm:text-5xl lg:text-6xl">
+        Sua obra tem etapas.<br />Sua casa, uma história.
+      </h1>
+      <p class="mt-6 max-w-lg text-lg leading-8 text-muted">
         Um lugar para organizar o que vem a seguir e reunir o que você precisa saber sobre a sua casa.
       </p>
-      <div class="hero-actions">
+      <div class="mt-8 flex flex-wrap items-center gap-6">
         <.link id="home-register" href={~p"/users/register"} class="ui-button">Criar minha conta</.link>
         <a href="#como-funciona" class="text-link">Conhecer a proposta</a>
       </div>
-      <p class="subtle-note">Estamos construindo o Casa em Dia. Comece criando sua conta.</p>
+      <p class="ui-help mt-5 max-w-sm">
+        Estamos construindo o Casa em Dia. Comece criando sua conta.
+      </p>
     </div>
-    <aside class="house-notebook" aria-label="Exemplo ilustrativo de organização da obra">
-      <div class="notebook-heading">
-        <span>Caderno da casa</span><span class="sample-label">Exemplo</span>
+    <aside
+      class="ui-panel overflow-hidden border-t-[6px] border-t-brand p-6 shadow-[8px_8px_0_var(--color-line)] sm:p-8"
+      aria-label="Exemplo ilustrativo de organização da obra"
+    >
+      <div class="flex items-center justify-between gap-4 text-sm font-semibold">
+        <span>Caderno da casa</span><span class="rounded bg-paper px-2 py-1 text-xs">Exemplo</span>
       </div>
-      <h2>Do projeto à chave.</h2>
-      <ol class="stage-list">
-        <li>
-          <span class="stage-number">01</span><div>
-            <strong>Planejar</strong><p>Terreno, necessidades e orçamento.</p>
+      <h2 class="mb-6 mt-8 text-3xl font-semibold">Do projeto à chave.</h2>
+      <ol>
+        <li class="flex gap-4 border-t border-line py-5">
+          <span class="ui-caption pt-0.5 tabular-nums">01</span><div>
+            <strong>Planejar</strong><p class="ui-help mt-1">
+              Terreno, necessidades e orçamento.
+            </p>
           </div>
         </li>
-        <li>
-          <span class="stage-number">02</span><div>
-            <strong>Projetar e aprovar</strong><p>Projetos, responsáveis e documentos.</p>
+        <li class="flex gap-4 border-t border-line py-5">
+          <span class="ui-caption pt-0.5 tabular-nums">02</span><div>
+            <strong>Projetar e aprovar</strong><p class="ui-help mt-1">
+              Projetos, responsáveis e documentos.
+            </p>
           </div>
         </li>
-        <li>
-          <span class="stage-number">03</span><div>
-            <strong>Acompanhar a obra</strong><p>Etapas, decisões e referências.</p>
+        <li class="flex gap-4 border-t border-line py-5">
+          <span class="ui-caption pt-0.5 tabular-nums">03</span><div>
+            <strong>Acompanhar a obra</strong><p class="ui-help mt-1">
+              Etapas, decisões e referências.
+            </p>
           </div>
         </li>
-        <li>
-          <span class="stage-number">04</span><div>
-            <strong>Cuidar da casa</strong><p>Manutenção e histórico para consultar.</p>
+        <li class="flex gap-4 border-t border-line py-5">
+          <span class="ui-caption pt-0.5 tabular-nums">04</span><div>
+            <strong>Cuidar da casa</strong><p class="ui-help mt-1">
+              Manutenção e histórico para consultar.
+            </p>
           </div>
         </li>
       </ol>
-      <p class="notebook-footer">Cada informação encontra seu lugar.</p>
+      <p class="mt-2 rounded-lg bg-accent p-3 text-sm">Cada informação encontra seu lugar.</p>
     </aside>
   </section>
-  <section id="como-funciona" class="value-section" aria-labelledby="value-title">
+  <section
+    id="como-funciona"
+    class="grid gap-8 border-t border-line py-12 md:grid-cols-2 md:gap-20 md:py-16"
+    aria-labelledby="value-title"
+  >
     <div>
-      <p class="intro-label">A proposta</p><h2 id="value-title">
+      <p class="ui-help mb-5 font-semibold">A proposta</p><h2
+        id="value-title"
+        class="text-3xl font-semibold sm:text-4xl"
+      >
         Menos procura.<br />Mais clareza.
       </h2>
     </div>
-    <div class="value-items">
+    <div class="space-y-8">
       <article>
-        <h3>Entender o próximo passo</h3><p>
+        <h3 class="ui-heading mb-2">Entender o próximo passo</h3><p class="max-w-lg leading-7 text-muted">
           Um roteiro por etapas para preparar dúvidas, conversar com os profissionais e acompanhar decisões.
         </p>
       </article>
       <article>
-        <h3>Encontrar as respostas da casa</h3><p>
+        <h3 class="ui-heading mb-2">Encontrar as respostas da casa</h3><p class="max-w-lg leading-7 text-muted">
           Projetos, documentos e referências reunidos para consultar durante a obra, na manutenção ou em uma futura venda.
         </p>
       </article>
     </div>
   </section>
-  <footer class="landing-footer">
-    <span>Casa em Dia</span><p>Organização para você. História para sua casa.</p><p>
+  <footer class="flex flex-wrap justify-between gap-4 border-t border-line py-8 text-sm text-muted">
+    <span>Casa em Dia</span><p>Organização para você. História para sua casa.</p><p class="w-full text-xs">
       O aplicativo não substitui profissionais, aprovações ou documentos oficiais.
     </p>
   </footer>

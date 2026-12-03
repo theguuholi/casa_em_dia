@@ -60,11 +60,11 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.Components do
   @spec budget_sources(map()) :: Phoenix.LiveView.Rendered.t()
   def budget_sources(assigns) do
     ~H"""
-    <section class="ui-panel min-w-0 p-6" aria-labelledby="budget-sources-title">
-      <h2 id="budget-sources-title" class="text-lg font-semibold">A base do seu orçamento</h2>
+    <section class="ui-panel ui-panel-body min-w-0" aria-labelledby="budget-sources-title">
+      <h2 id="budget-sources-title" class="ui-heading">A base do seu orçamento</h2>
       <dl class="my-5 grid gap-x-6 gap-y-5 sm:grid-cols-2">
         <div>
-          <dt class="text-xs leading-relaxed text-muted">Área construída</dt><dd
+          <dt class="ui-caption">Área construída</dt><dd
             id="budget-area"
             class="my-1 font-semibold"
           >
@@ -76,7 +76,7 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.Components do
           >Editar em Ambientes</.link>
         </div>
         <div>
-          <dt class="text-xs leading-relaxed text-muted">Estado e padrão pretendido</dt><dd
+          <dt class="ui-caption">Estado e padrão pretendido</dt><dd
             id="budget-state"
             class="my-1 font-semibold"
           >
@@ -90,32 +90,32 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.Components do
           >Editar no projeto</.link>
         </div>
         <div>
-          <dt class="text-xs leading-relaxed text-muted">CUB regional de referência</dt><dd
+          <dt class="ui-caption">CUB regional de referência</dt><dd
             id="budget-cub"
             class="my-1 font-semibold"
           >
             {@estimate.cub}/m²
-          </dd><p class="text-xs leading-relaxed text-muted">
+          </dd><p class="ui-caption">
             Referência da planilha
           </p>
         </div>
         <div>
-          <dt class="text-xs leading-relaxed text-muted">Fator de acabamento</dt><dd
+          <dt class="ui-caption">Fator de acabamento</dt><dd
             id="budget-finish"
             class="my-1 font-semibold"
           >
             {Decimal.to_string(@estimate.finish_factor)}×
-          </dd><p class="text-xs leading-relaxed text-muted">Conforme o padrão pretendido</p>
+          </dd><p class="ui-caption">Conforme o padrão pretendido</p>
         </div>
       </dl>
       <p
         :if={@project.city.state.abbreviation not in ["SP", "SC"]}
         id="budget-national-reference"
-        class="mt-3 text-xs leading-relaxed text-muted"
+        class="mt-3 ui-caption"
       >
         Para estados fora de SP/SC, usamos a Média Nacional. Confirme o valor exato no Sinduscon do seu estado antes de fechar orçamento.
       </p>
-      <p class="mt-3 text-xs leading-relaxed text-muted">
+      <p class="mt-3 ui-caption">
         CUB é índice de mercado, não orçamento. Isto é só a superestrutura — os itens abaixo são o que o CUB deixa de fora.
       </p>
     </section>
@@ -127,33 +127,33 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.Components do
   @spec cost_breakdown(map()) :: Phoenix.LiveView.Rendered.t()
   def cost_breakdown(assigns) do
     ~H"""
-    <section class="ui-panel mt-5 min-w-0 p-6" aria-labelledby="budget-breakdown-title">
-      <h2 id="budget-breakdown-title" class="text-lg font-semibold">Como o total é composto</h2>
+    <section class="ui-panel ui-panel-body mt-5 min-w-0" aria-labelledby="budget-breakdown-title">
+      <h2 id="budget-breakdown-title" class="ui-heading">Como o total é composto</h2>
       <dl class="mt-5">
         <div class="flex flex-col justify-between gap-2 border-t border-line py-4 text-sm sm:flex-row sm:gap-4">
           <dt>
-            Custo base da construção<small class="mt-1 block text-xs leading-relaxed text-muted">Área construída × CUB × acabamento</small>
+            Custo base da construção<small class="mt-1 block ui-caption">Área construída × CUB × acabamento</small>
           </dt><dd id="budget-base" class="break-words font-semibold tabular-nums sm:text-right">
             {Estimate.money(@estimate.base)}
           </dd>
         </div>
         <div class="flex flex-col justify-between gap-2 border-t border-line py-4 text-sm sm:flex-row sm:gap-4">
           <dt>
-            Honorários de projeto<small class="mt-1 block text-xs leading-relaxed text-muted">Área construída × honorários por m²</small>
+            Honorários de projeto<small class="mt-1 block ui-caption">Área construída × honorários por m²</small>
           </dt><dd id="budget-fees" class="break-words font-semibold tabular-nums sm:text-right">
             {Estimate.money(@estimate.fees)}
           </dd>
         </div>
         <div class="flex flex-col justify-between gap-2 border-t border-line py-4 text-sm sm:flex-row sm:gap-4">
           <dt>
-            Fundação especial<small class="mt-1 block text-xs leading-relaxed text-muted">Percentual sobre o custo base</small>
+            Fundação especial<small class="mt-1 block ui-caption">Percentual sobre o custo base</small>
           </dt><dd id="budget-foundation" class="break-words font-semibold tabular-nums sm:text-right">
             {Estimate.money(@estimate.foundation)}
           </dd>
         </div>
         <div class="flex flex-col justify-between gap-2 border-t border-line py-4 text-sm sm:flex-row sm:gap-4">
           <dt>
-            Taxas legais e regularização<small class="mt-1 block text-xs leading-relaxed text-muted">Alvará, Habite-se, ISS, INSS/SERO</small>
+            Taxas legais e regularização<small class="mt-1 block ui-caption">Alvará, Habite-se, ISS, INSS/SERO</small>
           </dt><dd id="budget-legal" class="break-words font-semibold tabular-nums sm:text-right">
             {Estimate.money(@estimate.legal)}
           </dd>
@@ -168,7 +168,7 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.Components do
         </div>
         <div class="mt-1 rounded-lg bg-accent p-4 flex flex-col justify-between gap-2 text-sm sm:flex-row sm:gap-4">
           <dt>
-            Reserva técnica<small class="mt-1 block text-xs leading-relaxed text-muted"><span id="budget-reserve-percent">{Decimal.to_string(
+            Reserva técnica<small class="mt-1 block ui-caption"><span id="budget-reserve-percent">{Decimal.to_string(
               @estimate.reserve_percent
             )}%</span>
             sobre o subtotal</small>
@@ -178,11 +178,11 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.Components do
         </div>
       </dl>
       <details class="mt-3">
-        <summary class="min-h-11 cursor-pointer content-center text-sm font-semibold text-brand">
+        <summary class="ui-summary">
           Por que incluir a reserva?
-        </summary><p class="mt-2 text-sm leading-relaxed text-muted">
+        </summary><p class="mt-2 ui-help">
           Essa reserva não é para reformar melhor — é para o imprevisto que você ainda não sabe que vai acontecer.
-        </p><p class="mt-2 text-sm leading-relaxed text-muted">
+        </p><p class="mt-2 ui-help">
           O percentual segue o tipo de obra, o padrão e, para reforma, a idade do imóvel. Os totais são calculados antes do arredondamento para centavos.
         </p>
       </details>
@@ -202,14 +202,14 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.Components do
       id="budget-form"
       phx-change="validate"
       phx-submit="validate"
-      class="ui-panel min-w-0 p-6"
+      class="ui-panel ui-panel-body min-w-0"
     >
-      <h2 class="text-lg font-semibold">Ajustar o orçamento</h2>
+      <h2 class="ui-heading">Ajustar o orçamento</h2>
       <p
         id="budget-save-status"
         role="status"
         aria-live="polite"
-        class="mt-3 text-xs leading-relaxed text-muted"
+        class="mt-3 ui-caption"
       >
         {@status}
       </p>
@@ -280,7 +280,7 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.Components do
           label="Reserva técnica recomendada (%)"
           readonly
         />
-        <p class="mt-3 text-xs leading-relaxed text-muted">
+        <p class="mt-3 ui-caption">
           Construção nova: 10%, 13,5% ou 15%, conforme o padrão. Reforma: 17,5% até 20 anos ou 22,5% acima de 20 anos.
         </p>
       </fieldset>

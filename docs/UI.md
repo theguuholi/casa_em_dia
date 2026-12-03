@@ -141,3 +141,24 @@ Tailwind apontam para as variáveis de `:root`; não duplique a paleta.
 - CSS adicional deve representar um padrão reutilizável ou uma necessidade específica
   demonstrada. Não criar um bloco de CSS para cada nova página nem classes que só
   renomeiam uma utility. IDs continuam destinados à acessibilidade e aos testes.
+
+### Primitivas compartilhadas
+
+Todas as famílias de páginas (landing, autenticação, conta, projetos e planejamento)
+compõem os mesmos padrões. Use apenas os que correspondem ao conteúdo:
+
+| Classe | Responsabilidade |
+| --- | --- |
+| `ui-panel` / `ui-panel-body` | Superfície e espaçamento interno, separados para permitir grids e cabeçalhos de painel. |
+| `ui-title` / `ui-heading` | Título de página e título de seção. O header existente usa ui-title. |
+| `ui-help` / `ui-caption` | Texto auxiliar normal e compacto. |
+| `ui-summary` | Controle expansível com área de toque e foco. |
+| `ui-stat` | Valor destacado, com números tabulares e quebra de texto. |
+| `ui-fields` | Grid responsivo de campos, uma coluna no celular. |
+| `ui-action-link` / `text-link` | Ação de navegação e link textual. |
+| `ui-button` / `ui-button-danger` | Ações normais e destrutivas, incluindo movimento reduzido. |
+
+O `simple_form` mantém seu espaçamento padrão; `compact` retira apenas o
+espaçamento dos wrappers para formulários compostos por etapas. Não sobrescreva
+os wrappers com seletores descendentes ou `!important`. Cores de erro, sucesso e
+alerta permanecem semânticas e acompanham mensagens, nunca substituem texto.

@@ -34,7 +34,7 @@
     <p
       :if={@cities == [] and @form[:state_id].value not in [nil, ""]}
       id="cities-empty"
-      class="text-sm text-zinc-600"
+      class="text-sm text-muted"
     >
       Nenhuma cidade disponível para este estado.
     </p>
@@ -73,7 +73,7 @@
       inputmode="decimal"
       placeholder="0.00"
     />
-    <p class="text-sm text-zinc-600">
+    <p class="text-sm text-muted">
       Usado para comparar seus recursos com o Orçamento real. Pode preencher depois.
     </p>
     <.input
@@ -108,7 +108,7 @@
       options={[{"Baixo", :low}, {"Normal", :normal}, {"Alto", :high}]}
       required
     />
-    <p class="text-sm text-zinc-600">
+    <p class="text-sm text-muted">
       O padrão é usado no CUB de referência e no acabamento do Orçamento real.
     </p>
     <:actions>

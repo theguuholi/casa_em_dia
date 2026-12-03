@@ -41,7 +41,7 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Components do
         id="rooms-empty"
         class="rounded-xl border border-dashed border-line p-8 text-center"
       >
-        <h2 class="mb-2 text-lg font-semibold">Quais ambientes sua casa precisa ter?</h2>
+        <h2 class="mb-2 ui-heading">Quais ambientes sua casa precisa ter?</h2>
         <p class="text-muted">
           Adicione um ambiente abaixo. Escolha uma sugestão ou escreva um nome.
         </p>
@@ -160,8 +160,8 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Components do
   @spec add_room(map()) :: Phoenix.LiveView.Rendered.t()
   def add_room(assigns) do
     ~H"""
-    <section aria-labelledby="add-title" class="ui-panel mt-6 p-5 sm:p-6">
-      <h2 id="add-title" class="text-lg font-semibold">Adicionar ambiente</h2>
+    <section aria-labelledby="add-title" class="ui-panel ui-panel-body mt-6">
+      <h2 id="add-title" class="ui-heading">Adicionar ambiente</h2>
       <p class="mt-1 text-sm text-muted">
         Use nomes separados para quarto, banheiro e closet. As sugestões são opcionais.
       </p>

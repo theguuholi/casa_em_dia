@@ -2,8 +2,6 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
-/* This file is for your main application CSS */
-
 @layer base {
   :root {
     --color-ink: #183342;
@@ -13,151 +11,33 @@
     --color-line: #d6e0e4;
     --color-accent: #d9e9a5;
   }
-  body { color: var(--color-ink); background: var(--color-paper); font-family: 'Avenir Next', 'Segoe UI', sans-serif; }
-  a, button, input, select, textarea, summary { @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4; outline-color: var(--color-brand); }
+
+  body { @apply bg-paper text-ink; font-family: 'Avenir Next', 'Segoe UI', sans-serif; }
+  a, button, input, select, textarea, summary { @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand; }
   h1, h2 { @apply tracking-tight; }
 }
+
 @layer components {
+  /* Shared surfaces and typography; layout and spacing belong to the caller. */
   .ui-panel { @apply rounded-xl border border-line bg-white; }
-  .ui-button { @apply inline-flex min-h-[44px] items-center justify-center rounded-lg px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50; background: var(--color-brand); }
-  .ui-button:hover { background: var(--color-ink); }
-  .ui-button-danger { color: #b91c1c; background: transparent; }
-  .ui-button-danger:hover { color: #991b1b; background: #fef2f2; }
-  .project-card {
-    border-color: var(--color-line);
-    background: #fff;
-    transition: border-color 240ms ease, background-color 240ms ease;
-  }
-  .project-card:focus-within { border-color: #8aa5b3; background: #f9fbfc; }
-  .project-title-link {
-    color: var(--color-ink);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 5px;
-    transition: color 180ms ease, text-decoration-color 180ms ease;
-  }
-  .project-title-link:hover, .project-title-link:focus-visible { color: var(--color-brand); text-decoration-color: currentColor; }
-  .project-actions { border-top: 1px solid #edf1f3; }
-  .project-edit-link {
-    @apply inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 font-semibold;
-    color: var(--color-brand);
-    transition: background-color 180ms ease, color 180ms ease;
-  }
-  .project-edit-link:hover { color: var(--color-ink); background: #eaf0f3; }
-  .project-actions .ui-button-danger { @apply gap-2 px-3; transition: background-color 180ms ease, color 180ms ease; }
-  @media (hover: hover) {
-    .project-card:hover { border-color: #a4bac5; background: #f9fbfc; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .project-card, .project-title-link, .project-edit-link, .project-actions .ui-button-danger { transition: none; }
-  }
-  .text-link { @apply font-semibold underline underline-offset-4; color: var(--color-brand); }
-  .text-link:hover { text-decoration-thickness: 2px; }
-  .site-header { @apply mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-b px-6 py-5; border-color: var(--color-line); }
+  .ui-panel-body { @apply p-5 sm:p-6; }
+  .ui-title { @apply text-2xl font-semibold leading-tight text-ink sm:text-3xl; }
+  .ui-heading { @apply text-lg font-semibold leading-7 text-ink; }
+  .ui-help { @apply text-sm leading-relaxed text-muted; }
+  .ui-caption { @apply text-xs font-normal leading-relaxed text-muted; }
+  .ui-summary { @apply min-h-11 cursor-pointer content-center text-sm font-semibold text-brand; }
+  .ui-stat { @apply break-words text-xl font-semibold tabular-nums sm:text-2xl; }
+  .ui-fields { @apply grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-x-7; }
+
+  .ui-button { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none; }
+  .ui-button-danger { @apply bg-transparent text-red-700 hover:bg-red-50 hover:text-red-800; }
+  .ui-action-link { @apply inline-flex min-h-11 items-center gap-2 rounded-lg px-3 font-semibold text-brand transition-colors hover:bg-paper hover:text-ink motion-reduce:transition-none; }
+  .text-link { @apply font-semibold text-brand underline underline-offset-4 hover:decoration-2; }
+
+  /* Application shell: shared by public and authenticated routes. */
+  .site-header { @apply mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-b border-line px-6 py-5; }
   .wordmark { @apply flex items-center gap-2 text-lg font-bold; }
-  .brand-mark { @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-2xl; background: var(--color-accent); }
+  .brand-mark { @apply inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-2xl; }
   .skip-link { @apply sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4; }
-  .landing { @apply mx-auto max-w-7xl px-6; }
-  .hero { @apply grid gap-12 py-12 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-20 lg:py-24; }
-  .intro-label { @apply mb-5 text-sm font-semibold; color: var(--color-muted); }
-  .hero h1 { @apply text-4xl font-semibold leading-[1.12] sm:text-5xl lg:text-6xl; }
-  .hero-description { @apply mt-6 max-w-lg text-lg leading-8; color: var(--color-muted); }
-  .hero-actions { @apply mt-8 flex flex-wrap items-center gap-6; }
-  .subtle-note { @apply mt-5 max-w-sm text-sm leading-6; color: var(--color-muted); }
-  .house-notebook { @apply overflow-hidden rounded-xl bg-white p-6 sm:p-8; border: 1px solid var(--color-line); border-top: 6px solid var(--color-brand); box-shadow: 8px 8px 0 var(--color-line); }
-  .notebook-heading { @apply flex items-center justify-between gap-4 text-sm font-semibold; }
-  .sample-label { @apply rounded px-2 py-1 text-xs; background: var(--color-paper); }
-  .house-notebook h2 { @apply mb-6 mt-8 text-3xl font-semibold; }
-  .stage-list li { @apply flex gap-4 border-t py-5; border-color: var(--color-line); }
-  .stage-number { @apply pt-0.5 text-sm tabular-nums; color: var(--color-muted); }
-  .stage-list p { @apply mt-1 text-sm leading-6; color: var(--color-muted); }
-  .notebook-footer { @apply mt-2 rounded-md p-3 text-sm; background: var(--color-accent); }
-  .value-section { @apply grid gap-8 border-t py-12 md:grid-cols-2 md:gap-20 md:py-16; border-color: var(--color-line); }
-  .value-section h2 { @apply text-3xl font-semibold sm:text-4xl; }
-  .value-items { @apply space-y-8; }
-  .value-items h3 { @apply mb-2 text-xl font-semibold; }
-  .value-items p { @apply max-w-lg leading-7; color: var(--color-muted); }
-  .landing-footer { @apply flex flex-wrap justify-between gap-4 border-t py-8 text-sm; border-color: var(--color-line); color: var(--color-muted); }
-  .landing-footer p:last-child { @apply w-full text-xs; }
   .app-main { @apply mx-auto max-w-6xl px-6 py-12 sm:py-20; }
-  .auth-panel { @apply rounded-xl border bg-white p-6 sm:p-10; border-color: var(--color-line); }
-  .auth-panel h1 { @apply text-2xl font-semibold; }
-  .auth-description { @apply mt-3 text-sm leading-6; color: var(--color-muted); }
-  .auth-panel form > div { @apply mt-8; }
-  .auth-panel form > div > div.flex { @apply flex-wrap gap-3; }
-}
-
-@layer components {
-  .auth-form-shell { @apply mx-auto w-full max-w-md; }
-  .password-help { @apply mt-2 text-sm leading-6; color: var(--color-muted); }
-  .auth-secondary { @apply mt-6 border-t pt-5 text-center text-sm leading-6; border-color: var(--color-line); }
-}
-
-@layer components {
-  .settings-shell { @apply mx-auto w-full max-w-xl; }
-  .settings-sections { @apply mt-8 space-y-6; }
-  .settings-panel { @apply rounded-xl border bg-white p-6 sm:p-8; border-color: var(--color-line); }
-  .settings-panel h2 { @apply text-xl font-semibold; }
-  .settings-panel > p { @apply mt-2 text-sm leading-6; color: var(--color-muted); }
-}
-
-@layer components {
-  .land-page { @apply mx-auto max-w-6xl; }
-  .land-editor { padding-bottom: 110px; }
-  .land-page-header { @apply mb-6; }
-  .land-page-header h1 { @apply text-2xl font-bold; color: var(--color-ink); }
-  .land-page-header p { color: var(--color-muted); }
-  .land-dashboard { @apply mb-6 overflow-hidden rounded-xl border bg-white; border-color: var(--color-line); }
-  .land-dashboard-header { @apply flex items-center justify-between gap-3 border-b px-5 py-4; border-color: var(--color-line); }
-  .land-dashboard-header h2 { @apply text-sm font-semibold sm:text-base; }
-  .land-mode { @apply rounded-full px-3 py-1 text-center text-xs font-medium; background: #e8eff2; color: var(--color-brand); }
-  .land-metrics { @apply grid grid-cols-2 sm:grid-cols-3; }
-  .land-metrics > div { @apply min-w-0 border-t p-4 sm:border-t-0 sm:px-5 sm:py-6; border-color: var(--color-line); }
-  .land-metrics > div:first-child { @apply col-span-2 border-t-0 sm:col-span-1; }
-  .land-metrics > div:last-child { @apply border-l; }
-  .land-metrics dt { @apply mb-2 text-xs; color: var(--color-muted); }
-  .land-metrics dd { @apply break-words text-xl font-bold tabular-nums sm:text-2xl; }
-  .land-metrics .land-status { @apply text-xl; }
-  #land-total, #land-difference { @apply text-lg sm:text-2xl; }
-  .land-dashboard[data-tone="good"] .land-status, #land-difference[data-tone="good"] { color: #206448; }
-  .land-dashboard[data-tone="warning"] .land-status, #land-difference[data-tone="warning"] { color: #885819; }
-  .land-help { @apply text-xs font-normal leading-relaxed; color: var(--color-muted); }
-  .land-metrics .land-help { @apply mt-1 text-xs font-normal; }
-  .land-alerts { @apply grid grid-cols-2 gap-4 border-y px-5 py-3 text-xs sm:grid-cols-3; border-color: var(--color-line); background: #f7f9fa; }
-  .land-alerts > div { @apply flex min-w-0 items-start gap-2; color: var(--color-muted); }
-  .land-alerts strong { @apply mt-1 block font-semibold; color: var(--color-ink); }
-  .land-alerts .h-4 { @apply mt-0.5 shrink-0; }
-  .land-diagnosis-details { @apply px-5 py-3; }
-  .land-diagnosis-details > summary, .land-saved-information > summary { @apply cursor-pointer text-sm font-semibold; color: var(--color-brand); }
-  .land-dashboard-note { @apply border-t px-5 py-2 text-xs leading-relaxed; border-color: var(--color-line); color: var(--color-muted); }
-  .land-step-navigation ol { @apply mb-4 grid grid-cols-4 border-b; border-color: var(--color-line); }
-  .land-step-navigation button { @apply flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-t-lg border-b-2 border-transparent p-2 text-xs font-semibold sm:flex-row sm:justify-start sm:gap-3 sm:px-4 sm:text-sm; color: var(--color-muted); transition: background-color 180ms ease; }
-  .land-step-navigation button:hover { background: #edf2f4; }
-  .land-step-navigation button[aria-current="step"] { border-color: var(--color-brand); background: #e8eff2; color: var(--color-ink); }
-  .land-step-number { @apply inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs; border-color: #b9cbd3; }
-  [aria-current="step"] .land-step-number { background: var(--color-brand); color: white; border-color: var(--color-brand); }
-  .land-wizard-form { @apply rounded-xl border bg-white; border-color: var(--color-line); }
-  .land-wizard-form > div { margin: 0; }
-  .land-wizard-form > div > * { margin-top: 0 !important; margin-bottom: 0 !important; }
-  .land-step-panel { @apply p-5 sm:p-7; }
-  .land-step-panel h2 { @apply text-xl font-bold; }
-  .land-step-intro { @apply mb-6 mt-2 max-w-2xl text-sm; color: var(--color-muted); }
-  .land-fields { @apply grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-x-7; }
-  .land-fields label { @apply text-xs; }
-  .land-check-row { @apply border-b py-4; border-color: var(--color-line); }
-  .land-check-row:first-of-type { @apply pt-0; }
-  .land-check-row > div:first-of-type { @apply grid items-center gap-3 sm:grid-cols-[1fr_150px]; }
-  .land-check-row select { @apply mt-0; }
-  .land-review-result { @apply rounded-lg border p-4; border-color: var(--color-line); background: #f7f9fa; }
-  .land-review-result h3 { @apply mb-2 font-semibold; }
-  .land-review-result p { @apply text-sm; }
-  .land-review-result[data-tone="good"] { background: #f0f7f2; border-color: #c5dbcd; }
-  .land-validation { @apply px-5 py-4 text-sm text-rose-800; }
-  .land-action-bar { @apply fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t bg-white px-5 py-3 sm:gap-5; border-color: var(--color-line); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-  .land-action-bar > p { @apply ml-auto hidden text-xs sm:block; color: var(--color-muted); }
-  .land-action-bar .ui-button { @apply ml-auto sm:ml-0; }
-  .land-back-button { @apply inline-flex min-h-[44px] items-center text-sm; color: var(--color-brand); }
-  .land-saved-information { @apply rounded-xl border bg-white p-5 sm:p-7; border-color: var(--color-line); }
-  @media (min-width: 1200px) { .land-action-bar { padding-left: calc((100vw - 1152px)/2); padding-right: calc((100vw - 1152px)/2); } }
-  @media (prefers-reduced-motion: reduce) { .land-step-navigation button { transition: none; } }
 }

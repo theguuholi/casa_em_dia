@@ -1,4 +1,4 @@
-<section class="settings-shell" aria-labelledby="project-title">
+<section class="mx-auto w-full max-w-xl" aria-labelledby="project-title">
   <.link navigate={~p"/projects"} class="text-link text-sm">Meus projetos</.link>
   <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
     <h1 id="project-title" class="break-words text-2xl font-semibold">{@project.name}</h1>
@@ -14,7 +14,7 @@
     class="ui-button mt-6"
   >Decisão de caminho</.link>
   <.link id="project-budget" navigate={~p"/projects/#{@project}/budget"} class="ui-button mt-6">Orçamento real</.link>
-  <div class="settings-panel mt-6">
+  <div class="ui-panel ui-panel-body mt-6">
     <.list>
       <:item title="Estado">{@project.city.state.name}</:item>
       <:item title="Cidade">{@project.city.name}</:item>
@@ -28,7 +28,7 @@
       <:item title="Moradores em 10–15 anos">{@project.future_residents}</:item>
       <:item title="Padrão pretendido">{@standard}</:item>
     </.list>
-    <p class="mt-6 text-sm text-zinc-600">
+    <p class="mt-6 text-sm text-muted">
       O padrão pretendido define o CUB de referência e o fator de acabamento no Orçamento real.
     </p>
   </div>
