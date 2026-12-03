@@ -1,5 +1,9 @@
 <section aria-labelledby="stage-title">
-  <.link id="preview-back" navigate={~p"/planning-preview"} class="ui-action-link"><.icon
+  <.link
+    id="preview-back"
+    navigate={~p"/planning-preview?#{@calendar_params}"}
+    class="ui-action-link"
+  ><.icon
     name="hero-arrow-left"
     class="h-4 w-4"
   />Voltar ao cronograma</.link>
@@ -8,7 +12,7 @@
     <:subtitle>Etapa 1 de 7 · {@stage.period}</:subtitle><:actions>
       <.link
         id="preview-new-expense"
-        navigate={~p"/planning-preview/expenses/new"}
+        navigate={~p"/planning-preview/expenses/new?#{@calendar_params}"}
         class="ui-button"
       ><.icon
         name="hero-banknotes"
@@ -29,7 +33,7 @@
         ]
       }
       id={"preview-state-#{state}"}
-      patch={~p"/planning-preview/stage?#{%{state: state}}"}
+      patch={~p"/planning-preview/stage?#{Map.put(@calendar_params, "state", state)}"}
       aria-current={if @scenario.key == state, do: "page"}
       class={if @scenario.key == state, do: "ui-button", else: "ui-action-link"}
     >{label}</.link>
@@ -94,7 +98,7 @@
           </p><.link
             :if={@scenario.key == "filled"}
             id="preview-edit-expense"
-            navigate={~p"/planning-preview/expenses/example/edit"}
+            navigate={~p"/planning-preview/expenses/example/edit?#{@calendar_params}"}
             class="ui-action-link mt-3 px-0"
           >Visualizar edição do lançamento</.link>
         </article>
@@ -117,7 +121,7 @@
         </ul>
       </section><section class="border-t border-line pt-6">
         <h2 class="ui-heading">Previsão mensal</h2><.list>
-          <:item title="Janeiro / 2027">{Money.new(1_724_517)}</:item><:item title="Fevereiro / 2027">
+          <:item title={@first_month}>{Money.new(1_724_517)}</:item><:item title={@second_month}>
             {Money.new(1_724_517)}
           </:item>
         </.list><p class="ui-caption mt-3">Parcelas podem ter datas diferentes da execução.</p>

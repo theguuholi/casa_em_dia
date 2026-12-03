@@ -1,5 +1,5 @@
 defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
-  @moduledoc "Fixed demonstration content for reviewing the planning UI. No project data, financial calculations or persistence are used."
+  @moduledoc "Fixed demonstration content for reviewing the planning UI. Calendar labels can follow a selected start date; no project data or persistence are used."
   @doc "Returns the seven static stages used by the preview."
   @spec stages() :: [map()]
   def stages,
@@ -163,15 +163,65 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
 
   @doc "Returns static page assigns for the timeline."
   @spec timeline() :: map()
-  def timeline,
-    do: %{
-      stages: stages(),
-      months: months(),
+  def timeline, do: timeline(~D[2027-01-01])
+
+  @doc "Shifts demonstration periods to the selected start month, preserving durations and costs."
+  @spec timeline(Date.t()) :: map()
+  def timeline(start_date) do
+    months =
+      Enum.with_index(months(), fn month, offset ->
+        date = Date.shift(Date.beginning_of_month(start_date), month: offset)
+
+        Map.merge(month, %{
+          label:
+            Calendar.strftime(date, "%b",
+              month_names: &month_name/1,
+              abbreviated_month_names: &short_month/1
+            ),
+          year: date.year,
+          full_label: "#{month_name(date.month)} / #{date.year}"
+        })
+      end)
+
+    stages =
+      Enum.zip_with(stages(), [0, 2, 3, 5, 6, 8, 11], fn stage, offset ->
+        first = Enum.at(months, offset)
+        last = Enum.at(months, offset + stage.duration - 1)
+        Map.put(stage, :period, "#{first.label} #{first.year} – #{last.label} #{last.year}")
+      end)
+
+    %{
+      stages: stages,
+      months: months,
+      start_date: start_date,
+      calendar_period: "#{hd(months).full_label} – #{List.last(months).full_label}",
+      margin_period: month_label(Date.shift(start_date, month: 13)),
+      peak_period: Enum.at(months, 5).full_label,
+      parallel_first: Enum.at(months, 5).full_label,
+      parallel_second: Enum.at(months, 6).full_label,
       page_title: "Cronograma — prévia",
       total: Money.new(57_483_893),
       reserve: Money.new(7_760_326),
       total_with_reserve: Money.new(65_244_219)
     }
+  end
+
+  defp month_name(month),
+    do:
+      Enum.at(
+        ~w(Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro),
+        month - 1
+      )
+
+  defp short_month(month),
+    do: Enum.at(~w(Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez), month - 1)
+
+  defp month_label(date), do: "#{month_name(date.month)} / #{date.year}"
+
+  @doc "Parses the optional preview date; a missing value uses today, while invalid dates return an error."
+  @spec parse_start(String.t() | nil) :: {:ok, Date.t()} | {:error, atom()}
+  def parse_start(nil), do: {:ok, Date.utc_today()}
+  def parse_start(value), do: Date.from_iso8601(value)
 
   @doc "Returns one of the three visual expense scenarios; unknown values show the filled example."
   @spec scenario(String.t() | nil) :: map()

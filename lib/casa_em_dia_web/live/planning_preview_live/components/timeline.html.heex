@@ -10,6 +10,22 @@
   <p id="preview-notice" class="mb-6 rounded-lg border border-line bg-accent p-4 text-sm">
     Prévia visual com dados de demonstração. Os valores não pertencem ao seu projeto e não são salvos.
   </p>
+  <.form
+    for={@date_form}
+    id="preview-calendar"
+    phx-change="change_start"
+    phx-submit="change_start"
+    class="ui-panel ui-panel-body mb-6"
+  >
+    <.input
+      field={@date_form[:start_date]}
+      type="date"
+      label="Data de início da obra (real ou prevista)"
+    />
+    <p :if={@date_error} id="preview-date-error" role="alert" class="mt-2 text-sm text-red-700">
+      {@date_error}
+    </p>
+  </.form>
   <dl class="ui-panel mb-8 grid divide-y divide-line overflow-hidden sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
     <div class="min-w-0 bg-brand p-6 text-white">
       <dt class="text-sm">Previsto para as etapas</dt><dd id="preview-total" class="ui-stat mt-2">
@@ -26,13 +42,13 @@
     </div>
     <div class="min-w-0 p-6">
       <dt class="ui-caption">Execução planejada</dt><dd class="ui-stat mt-2">12 meses</dd><dd class="ui-caption mt-2">
-        Janeiro a dezembro de 2027 · exemplo
+        {@calendar_period}
       </dd>
     </div>
     <div class="min-w-0 p-6">
       <dt class="ui-caption">Maior desembolso previsto</dt><dd class="ui-stat mt-2">
         {Money.new(9_197_423)}
-      </dd><dd class="ui-caption mt-2">Junho de 2027</dd>
+      </dd><dd class="ui-caption mt-2">{@peak_period}</dd>
     </div>
   </dl>
   <h2 class="ui-heading">Quando acontece e quanto custa</h2>
@@ -40,7 +56,7 @@
     As etapas podem acontecer em paralelo. Consulte o detalhe de Projetos e aprovações para revisar o modelo.
   </p>
   <p id="preview-calendar-source" class="ui-caption mb-4">
-    Calendário ilustrativo: início, duração e término são fixos nesta prévia e ainda não usam informações do projeto.
+    O calendário acompanha a data escolhida. Sem data informada, começa no mês atual. Durações e valores ainda são exemplos; a data fica no endereço desta prévia, sem salvar no projeto.
   </p>
   <section class="ui-panel overflow-hidden" aria-label="Timeline de demonstração">
     <div class="hidden grid-cols-[300px_minmax(0,1fr)] border-b border-line bg-paper text-xs text-muted lg:grid">
@@ -60,7 +76,7 @@
           </p><p class="ui-caption mt-1">{stage.period} · {stage.duration} mês(es)</p><.link
             :if={stage.id == 1}
             id="preview-stage-link"
-            navigate={~p"/planning-preview/stage"}
+            navigate={~p"/planning-preview/stage?#{@calendar_params}"}
             class="ui-action-link mt-1 px-0 text-xs"
           >Consultar etapa <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
         </div>
@@ -73,7 +89,7 @@
       </div>
     </article>
     <p class="ui-help border-t border-line bg-paper p-5">
-      <.icon name="hero-information-circle" class="mr-2 h-5 w-5" />Margem de prazo de 15%: janela adicional até fevereiro de 2028. A meta de morar em 12 meses não inclui essa margem.
+      <.icon name="hero-information-circle" class="mr-2 h-5 w-5" />Margem de prazo de 15%: janela adicional até {@margin_period}. A meta de morar em 12 meses não inclui essa margem.
     </p>
   </section>
   <section class="mt-8" aria-labelledby="parallel-title">
@@ -85,7 +101,7 @@
     <dl class="grid gap-4 sm:grid-cols-2">
       <div id="parallel-june" class="ui-panel ui-panel-body">
         <dt class="font-semibold">
-          <.icon name="hero-arrows-right-left" class="mr-2 h-5 w-5" />Junho · duas frentes
+          <.icon name="hero-arrows-right-left" class="mr-2 h-5 w-5" />{@parallel_first} · duas frentes
         </dt>
         <dd class="mt-2 text-sm font-semibold">Estrutura, alvenaria e cobertura + Instalações</dd>
         <dd class="ui-help mt-2">
@@ -94,7 +110,7 @@
       </div>
       <div id="parallel-july" class="ui-panel ui-panel-body">
         <dt class="font-semibold">
-          <.icon name="hero-arrows-right-left" class="mr-2 h-5 w-5" />Julho · duas frentes
+          <.icon name="hero-arrows-right-left" class="mr-2 h-5 w-5" />{@parallel_second} · duas frentes
         </dt>
         <dd class="mt-2 text-sm font-semibold">
           Instalações + Reboco, contrapiso e impermeabilização
@@ -116,7 +132,7 @@
       class="ui-panel grid grid-cols-2 divide-line sm:grid-cols-3 lg:grid-cols-6"
     >
       <div :for={month <- @months} class="min-w-0 border-b border-line p-4">
-        <dt class="ui-caption">{month.label} / 2027</dt><dd class="mt-2 break-words text-sm font-semibold tabular-nums">
+        <dt class="ui-caption">{month.label} / {month.year}</dt><dd class="mt-2 break-words text-sm font-semibold tabular-nums">
           {month.amount}
         </dd>
       </div>

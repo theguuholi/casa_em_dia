@@ -11,12 +11,12 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
       assert has_element?(
                view,
                "#preview-calendar-source",
-               "ainda não usam informações do projeto"
+               "O calendário acompanha a data escolhida"
              )
 
       assert has_element?(view, "#parallel-title", "O que acontece em paralelo")
       assert has_element?(view, "#parallel-help", "responsável técnico")
-      assert has_element?(view, "#parallel-june dt", "Junho · duas frentes")
+      assert has_element?(view, "#parallel-june dt", "Junho / 2027 · duas frentes")
 
       assert has_element?(
                view,
@@ -25,7 +25,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
              )
 
       assert has_element?(view, "#parallel-june dd", "ambientes liberados")
-      assert has_element?(view, "#parallel-july dt", "Julho · duas frentes")
+      assert has_element?(view, "#parallel-july dt", "Julho / 2027 · duas frentes")
 
       assert has_element?(
                view,
@@ -54,7 +54,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
       assert has_element?(
                view,
                "section[aria-label='Timeline de demonstração'] > p",
-               "fevereiro de 2028"
+               "Fevereiro / 2028"
              )
 
       assert has_element?(view, "#cash-title", "Quanto reservar em cada mês")
@@ -84,7 +84,8 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
 
       assert has_element?(view, "#preview-stage-link[href='/planning-preview/stage']")
       assert has_element?(view, "#preview-months > div:nth-child(6)", "R$91,974.23")
-      refute has_element?(view, "form, dialog, [phx-hook]")
+      assert has_element?(view, "form#preview-calendar input[type='date']")
+      refute has_element?(view, "dialog, [phx-hook]")
     end
   end
 
@@ -260,6 +261,18 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
   end
 
   defp component(conn, name, props) do
+    props =
+      Map.merge(
+        %{
+          calendar_params: %{},
+          date_error: nil,
+          date_form: Phoenix.Component.to_form(%{"start_date" => "2027-01-01"}, as: :calendar),
+          first_month: "Janeiro / 2027",
+          second_month: "Fevereiro / 2027"
+        },
+        props
+      )
+
     {:ok, view, _html} =
       live_isolated(conn, ComponentHost,
         session: %{"module" => Components, "component" => name, "props" => props}
