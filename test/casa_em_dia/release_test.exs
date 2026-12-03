@@ -39,7 +39,10 @@ defmodule CasaEmDia.ReleaseTest do
                  ["project_decisions"],
                  ["project_lands"],
                  ["project_programs"],
+                 ["project_schedules"],
+                 ["project_stages"],
                  ["projects"],
+                 ["stage_dependencies"],
                  ["states"],
                  ["users"],
                  ["users_tokens"]
@@ -64,6 +67,17 @@ defmodule CasaEmDia.ReleaseTest do
 
       query = ~s(SELECT version FROM "#{prefix}_versions" ORDER BY version)
       assert %{rows: [_ | _] = versions} = Ecto.Adapters.SQL.query!(MigrationRepo, query)
+      assert :ok = CasaEmDia.Release.migrate()
+      assert %{rows: ^versions} = Ecto.Adapters.SQL.query!(MigrationRepo, query)
+      assert [20_261_203_160_000] = Ecto.Migrator.run(MigrationRepo, :down, step: 1, log: false)
+
+      assert %{rows: [[0]]} =
+               Ecto.Adapters.SQL.query!(
+                 MigrationRepo,
+                 "SELECT count(*) FROM information_schema.tables WHERE table_schema = $1 AND table_name IN ('project_schedules', 'project_stages', 'stage_dependencies')",
+                 [prefix]
+               )
+
       assert :ok = CasaEmDia.Release.migrate()
       assert %{rows: ^versions} = Ecto.Adapters.SQL.query!(MigrationRepo, query)
     after
