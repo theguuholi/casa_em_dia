@@ -24,7 +24,7 @@ defmodule CasaEmDia.Planning do
     end
   end
 
-  @doc "Creates or updates planning dates and margin without changing stage dates or household goals."
+  @doc "Creates or updates the start reference and margin without changing stage dates or household goals."
   @spec save_schedule(Scope.t(), Ecto.UUID.t(), map()) ::
           {:ok, Schedule.t()} | {:error, Ecto.Changeset.t()}
   def save_schedule(scope, project_id, attrs) do
@@ -189,11 +189,11 @@ defmodule CasaEmDia.Planning do
       schedule =
         Repo.get_by(Schedule, project_id: project_id) || %Schedule{project_id: project_id}
 
-      if schedule.template_version == 0 and list_stages(scope, project_id) != [],
+      if is_nil(schedule.template_applied_at) and list_stages(scope, project_id) != [],
         do: Repo.rollback(:stages_already_exist)
 
-      if schedule.template_version == 0 do
-        install_template(schedule, start_date || schedule.planned_start)
+      if is_nil(schedule.template_applied_at) do
+        install_template(schedule, start_date || schedule.start_date)
       end
 
       get_schedule(scope, project_id,
@@ -220,11 +220,11 @@ defmodule CasaEmDia.Planning do
     end)
 
     schedule
-    |> Schedule.changeset(%{
-      planned_start: start_date,
-      planned_end: List.last(stages).planned_end
-    })
-    |> Ecto.Changeset.put_change(:template_version, 1)
+    |> Schedule.changeset(%{start_date: start_date})
+    |> Ecto.Changeset.put_change(
+      :template_applied_at,
+      DateTime.utc_now() |> DateTime.truncate(:second)
+    )
     |> Repo.insert_or_update!()
   end
 

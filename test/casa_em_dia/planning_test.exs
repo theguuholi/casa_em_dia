@@ -4,7 +4,7 @@ defmodule CasaEmDia.PlanningTest do
   import CasaEmDia.ProjectsFixtures
   alias CasaEmDia.Accounts.Scope
   alias CasaEmDia.Planning
-  alias CasaEmDia.Planning.Dependency
+  alias CasaEmDia.Planning.{Dependency, Schedule, Stage}
 
   setup do
     user = user_fixture()
@@ -24,24 +24,23 @@ defmodule CasaEmDia.PlanningTest do
              Planning.save_schedule(scope, project.id, %{
                margin_percent: 20,
                project_id: Ecto.UUID.generate(),
-               template_version: 8
+               template_applied_at: ~U[2020-01-01 00:00:00Z]
              })
 
     assert schedule.project_id == project.id
-    assert schedule.template_version == 0
-    assert schedule.planned_start == nil
+    assert schedule.template_applied_at == nil
+    assert schedule.start_date == nil
     assert %Ecto.Association.NotLoaded{} = schedule.stages
 
     assert {:ok, changed} =
              Planning.save_schedule(scope, project.id, %{
-               planned_start: ~D[2027-01-15],
-               planned_end: ~D[2027-12-15]
+               start_date: ~D[2027-01-15]
              })
 
     assert changed.id == schedule.id
     assert changed.margin_percent == 20
     assert {:ok, initialized} = Planning.apply_template(scope, project.id)
-    assert initialized.planned_start == ~D[2027-01-15]
+    assert initialized.start_date == ~D[2027-01-15]
     assert hd(initialized.stages).planned_start == ~D[2027-01-15]
 
     assert CasaEmDia.Projects.get_project!(scope, project.id).target_months ==
@@ -53,13 +52,14 @@ defmodule CasaEmDia.PlanningTest do
     project: project
   } do
     assert {:ok, schedule} = Planning.apply_template(scope, project.id)
-    assert schedule.template_version == 1
+    assert %DateTime{} = schedule.template_applied_at
     assert length(schedule.stages) == 7
     assert length(schedule.dependencies) == 6
 
     assert Enum.all?(
              schedule.stages,
-             &(&1.planned_start == nil and &1.actual_start == nil and &1.status == :not_started)
+             &(&1.planned_start == nil and &1.actual_start == nil and
+                 Stage.progress(&1).status == :not_started)
            )
 
     stage = hd(schedule.stages)
@@ -73,7 +73,7 @@ defmodule CasaEmDia.PlanningTest do
     assert repeated.id == schedule.id
     assert length(repeated.stages) == 6
     assert hd(repeated.stages).name == "Projeto executivo"
-    assert repeated.planned_start == nil
+    assert repeated.start_date == nil
     assert length(repeated.dependencies) == 5
   end
 
@@ -82,8 +82,8 @@ defmodule CasaEmDia.PlanningTest do
     project: project
   } do
     assert {:ok, schedule} = Planning.apply_template(scope, project.id, ~D[2027-01-01])
-    assert schedule.planned_start == ~D[2027-01-01]
-    assert schedule.planned_end == ~D[2027-12-31]
+    assert schedule.start_date == ~D[2027-01-01]
+    assert Schedule.period(schedule.stages).planned_end == ~D[2027-12-31]
     [design, foundation | _] = schedule.stages
     assert design.planned_end == ~D[2027-04-30]
     assert foundation.planned_start == ~D[2027-03-01]
@@ -136,18 +136,18 @@ defmodule CasaEmDia.PlanningTest do
 
     [a, b] = stage.checklist
     assert {:ok, partial} = Planning.set_check(scope, stage, a.id, true)
-    assert partial.status == :in_progress
+    assert Stage.progress(partial).status == :in_progress
     assert {:error, _} = Planning.set_check(scope, stage, b.id, true)
     assert {:ok, complete} = Planning.set_check(scope, partial, b.id, true)
-    assert complete.status == :completed
+    assert Stage.progress(complete).status == :completed
     assert complete.actual_start == nil and complete.actual_end == nil
     assert {:ok, reopened} = Planning.set_check(scope, complete, a.id, false)
-    assert reopened.status == :in_progress
+    assert Stage.progress(reopened).status == :in_progress
 
     assert {:error, :item_not_found} =
              Planning.set_check(scope, reopened, Ecto.UUID.generate(), true)
 
-    assert Planning.get_stage!(scope, project.id, stage.id).status == :in_progress
+    assert Stage.progress(Planning.get_stage!(scope, project.id, stage.id)).status == :in_progress
   end
 
   test "graph rejects self, indirect and concurrent-style reverse edges but permits parallel stages",

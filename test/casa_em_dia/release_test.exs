@@ -69,7 +69,9 @@ defmodule CasaEmDia.ReleaseTest do
       assert %{rows: [_ | _] = versions} = Ecto.Adapters.SQL.query!(MigrationRepo, query)
       assert :ok = CasaEmDia.Release.migrate()
       assert %{rows: ^versions} = Ecto.Adapters.SQL.query!(MigrationRepo, query)
-      assert [20_261_203_160_000] = Ecto.Migrator.run(MigrationRepo, :down, step: 1, log: false)
+
+      assert [20_261_203_170_000, 20_261_203_160_000] =
+               Ecto.Migrator.run(MigrationRepo, :down, step: 2, log: false)
 
       assert %{rows: [[0]]} =
                Ecto.Adapters.SQL.query!(

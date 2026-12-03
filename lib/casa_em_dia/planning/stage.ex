@@ -10,9 +10,9 @@ defmodule CasaEmDia.Planning.Stage do
     field :description, :string
     field :position, :integer
 
-    field :status, Ecto.Enum,
-      values: [:not_started, :in_progress, :blocked, :completed, :not_applicable],
-      default: :not_started
+    field :condition, Ecto.Enum,
+      values: [:active, :blocked, :not_applicable],
+      default: :active
 
     field :planned_start, :date
     field :planned_end, :date
@@ -33,8 +33,8 @@ defmodule CasaEmDia.Planning.Stage do
   @type description :: String.t() | nil
   @typedoc "Stable ordering within the project."
   @type position :: pos_integer() | nil
-  @typedoc "Reported stage state; never physical progress."
-  @type status :: :not_started | :in_progress | :blocked | :completed | :not_applicable
+  @typedoc "Explicit operational condition, independent of checklist completion."
+  @type condition :: :active | :blocked | :not_applicable
   @typedoc "Optional planned start date; never inferred from checkboxes."
   @type planned_start :: Date.t() | nil
   @typedoc "Optional planned end date; never inferred from checkboxes."
@@ -58,7 +58,7 @@ defmodule CasaEmDia.Planning.Stage do
           name: name(),
           description: description(),
           position: position(),
-          status: status(),
+          condition: condition(),
           planned_start: planned_start(),
           planned_end: planned_end(),
           actual_start: actual_start(),
@@ -77,40 +77,27 @@ defmodule CasaEmDia.Planning.Stage do
       :name,
       :description,
       :position,
-      :status,
+      :condition,
       :planned_start,
       :planned_end,
       :actual_start,
       :actual_end
     ])
     |> update_change(:name, &String.trim/1)
-    |> validate_required([:project_id, :name, :position, :status])
+    |> validate_required([:project_id, :name, :position, :condition])
     |> validate_length(:name, max: 120)
     |> validate_number(:position, greater_than: 0)
     |> cast_embed(:checklist)
-    |> derive_status()
     |> CasaEmDia.Planning.Dates.validate(:planned_start, :planned_end)
     |> CasaEmDia.Planning.Dates.validate(:actual_start, :actual_end)
     |> unique_constraint(:position, name: :project_stages_project_position)
     |> foreign_key_constraint(:project_id)
     |> check_constraint(:position, name: :project_stages_position)
-    |> check_constraint(:status, name: :project_stages_status)
+    |> check_constraint(:condition, name: :project_stages_condition)
     |> check_constraint(:planned_end, name: :project_stages_planned_dates)
     |> check_constraint(:actual_end, name: :project_stages_actual_dates)
     |> check_constraint(:checklist, name: :project_stages_checklist_array)
   end
-
-  defp derive_status(%{valid?: true} = changeset) do
-    stage = apply_changes(changeset)
-
-    if stage.checklist == [] or stage.status in [:blocked, :not_applicable] do
-      changeset
-    else
-      put_change(changeset, :status, progress(stage).status)
-    end
-  end
-
-  defp derive_status(changeset), do: changeset
 
   @doc "Derives task progress; an empty checklist never implies completion."
   @spec progress(t()) :: %{

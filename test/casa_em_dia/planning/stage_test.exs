@@ -7,15 +7,15 @@ defmodule CasaEmDia.Planning.StageTest do
   test "required fields, enum values, intervals and ownership protection" do
     stage = %Stage{project_id: Ecto.UUID.generate(), position: 1}
 
-    for status <- [:not_started, :in_progress, :blocked, :completed, :not_applicable] do
-      assert Stage.changeset(stage, %{name: "Obra", status: status}).valid?
+    for condition <- [:active, :blocked, :not_applicable] do
+      assert Stage.changeset(stage, %{name: "Obra", condition: condition}).valid?
     end
 
     for attrs <- [
           %{name: ""},
           %{name: String.duplicate("x", 121)},
           %{name: "A", position: 0},
-          %{name: "A", status: "unknown"},
+          %{name: "A", condition: "unknown"},
           %{name: "A", planned_start: "invalid"},
           %{name: "A", checklist: [%{label: ""}]}
         ] do
@@ -57,17 +57,19 @@ defmodule CasaEmDia.Planning.StageTest do
              status: :completed
            }
 
-    for status <- [:blocked, :not_applicable] do
+    for condition <- [:blocked, :not_applicable] do
       changeset =
-        Stage.changeset(stage, %{status: status, checklist: [%{label: "A", checked: true}]})
+        Stage.changeset(stage, %{condition: condition, checklist: [%{label: "A", checked: true}]})
 
-      assert Ecto.Changeset.apply_changes(changeset).status == status
+      assert Ecto.Changeset.apply_changes(changeset).condition == condition
+      assert Stage.progress(Ecto.Changeset.apply_changes(changeset)).status == :completed
     end
 
     changeset =
       Stage.changeset(stage, %{status: :completed, checklist: [%{label: "A", checked: false}]})
 
-    assert Ecto.Changeset.apply_changes(changeset).status == :not_started
+    refute Map.has_key?(changeset.changes, :status)
+    assert Stage.progress(Ecto.Changeset.apply_changes(changeset)).status == :not_started
   end
 
   test "database constraints protect ordering, intervals, status, ownership and checklist shape" do
@@ -106,7 +108,7 @@ defmodule CasaEmDia.Planning.StageTest do
 
     assert_raise Postgrex.Error, fn ->
       Repo.query!(
-        "UPDATE project_stages SET status = 'invalid' WHERE id = $1",
+        "UPDATE project_stages SET condition = 'invalid' WHERE id = $1",
         [Ecto.UUID.dump!(stage.id)],
         mode: :savepoint
       )
