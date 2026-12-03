@@ -55,7 +55,12 @@
   </dl>
   <h2 class="ui-heading">Quando acontece e quanto custa</h2>
   <p class="ui-help mb-4 mt-1">
-    As etapas podem acontecer em paralelo. Consulte o detalhe de Projetos e aprovações para revisar o modelo.
+    As barras nos mesmos meses mostram frentes em paralelo. Projetos e aprovações duram 4 meses: os detalhamentos continuam enquanto a obra avança nas frentes já liberadas.
+  </p>
+  <p id="parallel-help" class="ui-caption mb-4">
+    Cada frente depende dos projetos, aprovações e liberações necessários pelo responsável técnico.
+    Instalações precisam ser conferidas e testadas antes de fechar cada ambiente.
+    Os custos simultâneos já estão somados na previsão mensal; não são despesas adicionais.
   </p>
   <p id="preview-calendar-source" class="ui-caption mb-4">
     O calendário acompanha a data escolhida. Sem data informada, começa no mês atual. Durações e valores ainda são exemplos; a data fica no endereço desta prévia, sem salvar no projeto.
@@ -91,24 +96,18 @@
             navigate={~p"/planning-preview/stage?#{@calendar_params}"}
             class="ui-action-link mt-1 px-0 text-xs"
           >Consultar etapa <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
-          <.form
-            :if={stage.id == 1}
-            for={@duration_form}
-            id="project-duration-form"
-            phx-change="change_duration"
-            phx-submit="change_duration"
-            class="mt-3"
+          <div
+            :if={stage.overlaps != []}
+            id={"stage-overlaps-#{stage.id}"}
+            class="mt-3 text-xs text-muted"
           >
-            <.input
-              field={@duration_form[:project_months]}
-              type="select"
-              label="Prazo de projetos e aprovações"
-              options={Enum.map(1..12, &{"#{&1} mês(es)", &1})}
-            />
-            <p id="project-duration-help" class="ui-caption mt-1">
-              Inclua executivos, detalhamentos e aprovações. As próximas etapas acompanham esse prazo.
+            <p class="font-semibold text-ink">
+              <.icon name="hero-arrows-right-left" class="mr-1 h-4 w-4" />Em paralelo
             </p>
-          </.form>
+            <ul class="mt-1 space-y-1">
+              <li :for={overlap <- stage.overlaps}>{overlap.name} · {overlap.period}</li>
+            </ul>
+          </div>
           <.button
             id={"stage-complete-#{stage.id}"}
             type="button"
@@ -158,38 +157,6 @@
     </article>
     <p class="ui-help border-t border-line bg-paper p-5">
       <.icon name="hero-information-circle" class="mr-2 h-5 w-5" />Margem de prazo de 15%: janela adicional até {@margin_period}. O prazo de {@duration_months} meses não inclui essa margem.
-    </p>
-  </section>
-  <section class="mt-8" aria-labelledby="parallel-title">
-    <h2 id="parallel-title" class="ui-heading">O que acontece em paralelo</h2>
-    <p id="parallel-help" class="ui-help mb-4 mt-1">
-      Sobreposições deste exemplo, sujeitas à liberação das frentes pelo responsável técnico.
-      As equipes trabalham em áreas diferentes; a etapa anterior precisa estar liberada em cada ambiente.
-    </p>
-    <dl class="grid gap-4 sm:grid-cols-2">
-      <div id="parallel-june" class="ui-panel ui-panel-body">
-        <dt class="font-semibold">
-          <.icon name="hero-arrows-right-left" class="mr-2 h-5 w-5" />{@parallel_first} · duas frentes
-        </dt>
-        <dd class="mt-2 text-sm font-semibold">Estrutura, alvenaria e cobertura + Instalações</dd>
-        <dd class="ui-help mt-2">
-          Instalações começam nos ambientes liberados enquanto estrutura, alvenaria e cobertura seguem em outras áreas.
-        </dd>
-      </div>
-      <div id="parallel-july" class="ui-panel ui-panel-body">
-        <dt class="font-semibold">
-          <.icon name="hero-arrows-right-left" class="mr-2 h-5 w-5" />{@parallel_second} · duas frentes
-        </dt>
-        <dd class="mt-2 text-sm font-semibold">
-          Instalações + Reboco, contrapiso e impermeabilização
-        </dd>
-        <dd class="ui-help mt-2">
-          Reboco e contrapiso avançam nas áreas com instalações conferidas e testadas, enquanto as instalações continuam nas demais.
-        </dd>
-      </div>
-    </dl>
-    <p id="parallel-cost-note" class="ui-caption mt-3">
-      Os custos dessas frentes já estão nas etapas e na previsão mensal abaixo. Não são despesas adicionais.
     </p>
   </section>
   <section class="mt-8" aria-labelledby="cash-title">

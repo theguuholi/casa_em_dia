@@ -14,27 +14,26 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
                "O calendário acompanha a data escolhida"
              )
 
-      assert has_element?(view, "#parallel-title", "O que acontece em paralelo")
       assert has_element?(view, "#parallel-help", "responsável técnico")
-      assert has_element?(view, "#parallel-june dt", "Junho / 2027 · duas frentes")
+      assert has_element?(view, "#parallel-help", "conferidas e testadas")
+      assert has_element?(view, "#parallel-help", "não são despesas adicionais")
+      assert has_element?(view, "#stage-overlaps-1 li", "Fundação e infraestrutura · Mar 2027")
 
       assert has_element?(
                view,
-               "#parallel-june dd",
-               "Estrutura, alvenaria e cobertura + Instalações"
+               "#stage-overlaps-1 li",
+               "Estrutura, alvenaria e cobertura · Abr 2027"
              )
 
-      assert has_element?(view, "#parallel-june dd", "ambientes liberados")
-      assert has_element?(view, "#parallel-july dt", "Julho / 2027 · duas frentes")
+      assert has_element?(view, "#stage-overlaps-3 li", "Instalações · Jun 2027")
 
       assert has_element?(
                view,
-               "#parallel-july dd",
-               "Instalações + Reboco, contrapiso e impermeabilização"
+               "#stage-overlaps-4 li",
+               "Reboco, contrapiso e impermeabilização · Jul 2027"
              )
 
-      assert has_element?(view, "#parallel-july dd", "conferidas e testadas")
-      assert has_element?(view, "#parallel-cost-note", "Não são despesas adicionais")
+      refute has_element?(view, "#project-duration-form, #parallel-title, #stage-overlaps-7")
     end
 
     test "mostra cada etapa e os totais fornecidos sem formulários", %{conn: conn} do
@@ -173,7 +172,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
 
       assert has_element?(view, "aside dl", "Janeiro / 2027")
       assert has_element?(view, "aside dl", "Fevereiro / 2027")
-      assert has_element?(view, "aside dl dd", "R$17,245.17")
+      assert has_element?(view, "aside dl dd", "R$8,622.59")
 
       assert has_element?(view, "#expense-example", "Parcela inicial")
       assert has_element?(view, "#preview-new-expense[href='/planning-preview/expenses/new']")
@@ -279,10 +278,9 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
         %{
           calendar_params: %{},
           completed_ids: [],
-          duration_form: Phoenix.Component.to_form(%{"project_months" => 2}, as: :duration),
           date_error: nil,
           date_form: Phoenix.Component.to_form(%{"start_date" => "2027-01-01"}, as: :calendar),
-          stage_months: Enum.take(Samples.timeline().months, 2)
+          stage_months: Samples.timeline().stage_months
         },
         props
       )

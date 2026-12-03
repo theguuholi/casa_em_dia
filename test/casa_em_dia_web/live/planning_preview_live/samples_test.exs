@@ -2,14 +2,15 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.SamplesTest do
   use ExUnit.Case, async: true
   alias CasaEmDiaWeb.PlanningPreviewLive.Samples
 
-  test "redistribution preserves every cent and stage cost across all supported durations" do
-    for duration <- 1..12 do
-      timeline = Samples.timeline(~D[2028-02-29], duration)
-      assert length(timeline.months) == 10 + duration
-      assert Enum.sum(Enum.map(timeline.months, & &1.amount.amount)) == 57_483_893
-      assert Enum.sum(Enum.map(timeline.stages, & &1.amount.amount)) == 57_483_893
-      assert hd(timeline.stages).amount.amount == 3_449_034
-      assert timeline.reserve.amount == 7_760_326
-    end
+  test "overlapping phases preserve every cent without duplicating costs in stage details" do
+    timeline = Samples.timeline(~D[2028-02-29])
+    assert length(timeline.months) == 12
+    assert Enum.sum(Enum.map(timeline.months, & &1.amount.amount)) == 57_483_893
+    assert Enum.sum(Enum.map(timeline.stages, & &1.amount.amount)) == 57_483_893
+    assert Enum.sum(Enum.map(timeline.stage_months, & &1.amount.amount)) == 3_449_034
+    assert hd(timeline.stages).duration == 4
+    assert timeline.reserve.amount == 7_760_326
+    assert Enum.at(timeline.months, 2).amount.amount == 6_610_647
+    assert Enum.at(timeline.stage_months, 2).amount.amount == 862_258
   end
 end

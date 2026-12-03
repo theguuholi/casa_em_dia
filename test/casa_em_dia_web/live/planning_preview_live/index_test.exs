@@ -51,43 +51,30 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
     end
   end
 
-  describe "Prazo dos projetos e aprovações" do
+  describe "Projetos em paralelo com a obra" do
     setup :register_and_log_in_user
 
-    test "quatro meses deslocam a obra e redistribuem o custo sem perder conclusões", %{
-      conn: conn
-    } do
-      {:ok, view, _} = live(conn, ~p"/planning-preview?start_date=2027-01-01&completed=3")
-      view |> form("#project-duration-form", duration: %{project_months: "4"}) |> render_change()
-      assert has_element?(view, "#duration_project_months option[value='4'][selected]")
+    test "projetos duram quatro meses sem seletor e sobrepõem as frentes liberadas", %{conn: conn} do
+      {:ok, view, _} =
+        live(conn, ~p"/planning-preview?start_date=2027-01-01&completed=3&project_months=2")
+
+      refute has_element?(view, "#project-duration-form, select")
       assert has_element?(view, "#preview-stage-1", "Jan 2027 – Abr 2027")
-      assert has_element?(view, "#preview-stage-2", "Mai 2027 – Mai 2027")
-      assert has_element?(view, "#preview-stage-7", "Fev 2028 – Fev 2028")
+      assert has_element?(view, "#preview-stage-2", "Mar 2027 – Mar 2027")
+      assert has_element?(view, "#preview-stage-7", "Dez 2027 – Dez 2027")
       assert has_element?(view, "#preview-stage-3 button[aria-pressed='true']")
       assert has_element?(view, "#preview-months > div:first-child dd", "R$8,622.59")
-      assert has_element?(view, "#preview-months > div:nth-child(4) dd", "R$8,622.58")
-      assert has_element?(view, "#parallel-june", "Agosto / 2027")
+      assert has_element?(view, "#preview-months > div:nth-child(3) dd", "R$66,106.47")
+      assert has_element?(view, "#stage-overlaps-1", "Fundação e infraestrutura")
       assert has_element?(view, "#preview-total", "R$574,838.93")
       result = view |> element("#preview-stage-link") |> render_click()
       {:ok, stage, _} = follow_redirect(result, conn)
       assert has_element?(stage, "aside dl", "Abril / 2027")
       assert has_element?(stage, "aside dl dd", "R$8,622.58")
+      refute has_element?(stage, "aside dl dd", "R$66,106.47")
       result = stage |> element("#preview-back") |> render_click()
       {:ok, timeline, _} = follow_redirect(result, conn)
-      assert has_element?(timeline, "#duration_project_months option[value='4'][selected]")
-
-      timeline
-      |> form("#project-duration-form", duration: %{project_months: "2"})
-      |> render_change()
-
-      assert has_element?(timeline, "#preview-stage-7", "Dez 2027 – Dez 2027")
-    end
-
-    test "prazo inválido na URL mantém o exemplo de dois meses", %{conn: conn} do
-      for value <- ["0", "13", "abc"] do
-        {:ok, view, _} = live(conn, ~p"/planning-preview?#{%{project_months: value}}")
-        assert has_element?(view, "#duration_project_months option[value='2'][selected]")
-      end
+      assert has_element?(timeline, "#preview-stage-1", "Jan 2027 – Abr 2027")
     end
   end
 
@@ -99,12 +86,17 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
       assert has_element?(view, "#calendar_start_date[value='#{Date.utc_today()}']")
       view |> form("#preview-calendar", calendar: %{start_date: "2027-10-31"}) |> render_change()
       assert_patch(view, ~p"/planning-preview?start_date=2027-10-31")
-      assert has_element?(view, "#preview-stage-1", "Out 2027 – Nov 2027")
+      assert has_element?(view, "#preview-stage-1", "Out 2027 – Jan 2028")
       assert has_element?(view, "#preview-stage-7", "Set 2028 – Set 2028")
       assert has_element?(view, "#preview-months > div:first-child dt", "Out / 2027")
       assert has_element?(view, "#preview-months > div:last-child dt", "Set / 2028")
-      assert has_element?(view, "#parallel-june dt", "Março / 2028")
-      assert has_element?(view, "#parallel-july dt", "Abril / 2028")
+      assert has_element?(view, "#stage-overlaps-3", "Instalações · Mar 2028")
+
+      assert has_element?(
+               view,
+               "#stage-overlaps-4",
+               "Reboco, contrapiso e impermeabilização · Abr 2028"
+             )
 
       assert has_element?(
                view,
@@ -133,7 +125,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
       {:ok, view, _} = live(conn, ~p"/planning-preview?start_date=2028-02-29")
       view |> form("#preview-calendar", calendar: %{start_date: ""}) |> render_change()
       assert has_element?(view, "#preview-date-error", "Informe uma data válida")
-      assert has_element?(view, "#preview-stage-1", "Fev 2028 – Mar 2028")
+      assert has_element?(view, "#preview-stage-1", "Fev 2028 – Mai 2028")
       view |> form("#preview-calendar", calendar: %{start_date: "2028-03-01"}) |> render_submit()
       assert_patch(view, ~p"/planning-preview?start_date=2028-03-01")
       refute has_element?(view, "#preview-date-error")

@@ -6,7 +6,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Show do
   @impl true
   def handle_params(params, _url, socket) do
     {:ok, date} = params["start_date"] |> Samples.parse_start() |> valid_date()
-    timeline = Samples.timeline(date, Samples.project_months(params["project_months"]))
+    timeline = Samples.timeline(date)
 
     {:noreply,
      assign(socket,
@@ -14,10 +14,10 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Show do
        stage: hd(timeline.stages),
        calendar_params:
          if(params["start_date"] == Date.to_iso8601(date),
-           do: Map.take(params, ["start_date", "completed", "project_months"]),
-           else: Map.take(params, ["completed", "project_months"])
+           do: Map.take(params, ["start_date", "completed"]),
+           else: Map.take(params, ["completed"])
          ),
-       stage_months: Enum.take(timeline.months, timeline.project_months),
+       stage_months: timeline.stage_months,
        scenario: Samples.scenario(params["state"])
      )}
   end

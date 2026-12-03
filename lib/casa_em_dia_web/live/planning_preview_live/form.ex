@@ -13,7 +13,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Form do
        page_title: "Gasto da etapa — prévia",
        editing?: editing?,
        expense: expense,
-       calendar_params: Map.take(params, ["start_date", "completed", "project_months"])
+       calendar_params: Map.take(params, ["start_date", "completed"])
      )}
   end
 end

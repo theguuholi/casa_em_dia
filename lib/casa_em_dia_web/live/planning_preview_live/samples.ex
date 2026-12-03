@@ -7,10 +7,10 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
       %{
         id: 1,
         name: "Projetos e aprovações",
-        period: "Jan–Fev 2027",
+        period: "Jan–Abr 2027",
         amount: Money.new(3_449_034),
-        duration: 2,
-        bar_style: "grid-column: 1 / 3",
+        duration: 4,
+        bar_style: "grid-column: 1 / 5",
         icon: "hero-document-text",
         items: [
           %{
@@ -147,25 +147,15 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
   @spec timeline() :: map()
   def timeline, do: timeline(~D[2027-01-01])
 
-  @doc "Builds the preview calendar, shifting later stages when the design phase changes. Costs remain illustrative."
+  @doc "Builds a twelve-month preview with four months of design work overlapping released construction fronts."
   @spec timeline(Date.t()) :: map()
-  @spec timeline(Date.t(), 1..12) :: map()
-  def timeline(start_date, project_months \\ 2) do
-    count = 10 + project_months
-
-    offsets = [
-      0,
-      project_months,
-      project_months + 1,
-      project_months + 3,
-      project_months + 4,
-      project_months + 6,
-      project_months + 9
-    ]
+  def timeline(start_date) do
+    count = 12
+    offsets = [0, 2, 3, 5, 6, 8, 11]
 
     stages =
       Enum.zip_with(stages(), offsets, fn stage, offset ->
-        duration = if stage.id == 1, do: project_months, else: stage.duration
+        duration = stage.duration
         first = Date.shift(Date.beginning_of_month(start_date), month: offset)
         last = Date.shift(first, month: duration - 1)
 
@@ -176,6 +166,36 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
             "#{short_month(first.month)} #{first.year} – #{short_month(last.month)} #{last.year}",
           bar_style: "grid-column: #{offset + 1} / #{offset + duration + 1}"
         })
+      end)
+
+    stages =
+      Enum.map(stages, fn stage ->
+        overlaps =
+          stages
+          |> Enum.filter(fn other ->
+            other.id != stage.id and
+              max(stage.offset, other.offset) <
+                min(stage.offset + stage.duration, other.offset + other.duration)
+          end)
+          |> Enum.map(fn other ->
+            first =
+              Date.shift(Date.beginning_of_month(start_date),
+                month: max(stage.offset, other.offset)
+              )
+
+            last =
+              Date.shift(Date.beginning_of_month(start_date),
+                month: min(stage.offset + stage.duration, other.offset + other.duration) - 1
+              )
+
+            %{
+              name: other.name,
+              period:
+                "#{short_month(first.month)} #{first.year} – #{short_month(last.month)} #{last.year}"
+            }
+          end)
+
+        Map.put(stage, :overlaps, overlaps)
       end)
 
     months =
@@ -197,14 +217,17 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
       stages: stages,
       months: months,
       start_date: start_date,
-      project_months: project_months,
+      stage_months:
+        months
+        |> Enum.take(hd(stages).duration)
+        |> Enum.with_index(fn month, offset ->
+          Map.put(month, :amount, Money.new(monthly_amount(hd(stages), offset)))
+        end),
       duration_months: count,
       calendar_period: "#{hd(months).full_label} – #{List.last(months).full_label}",
       margin_period: month_label(Date.shift(start_date, month: count + ceil(count * 0.15) - 1)),
       peak_period: peak.full_label,
       peak_amount: peak.amount,
-      parallel_first: Enum.at(months, project_months + 3).full_label,
-      parallel_second: Enum.at(months, project_months + 4).full_label,
       page_title: "Cronograma — prévia",
       total: Money.new(57_483_893),
       reserve: Money.new(7_760_326),
@@ -222,17 +245,6 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
       0
     end
   end
-
-  @doc "Accepts a design-phase duration of 1–12 months; missing or invalid URL values use two months."
-  @spec project_months(term()) :: 1..12
-  def project_months(value) when is_binary(value) do
-    case Integer.parse(value) do
-      {months, ""} when months in 1..12 -> months
-      _ -> 2
-    end
-  end
-
-  def project_months(_value), do: 2
 
   defp month_name(month),
     do:
