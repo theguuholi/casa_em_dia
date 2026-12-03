@@ -216,8 +216,6 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
         follow_redirect(result, conn, ~p"/planning-preview/stage?start_date=2027-10-01")
 
       assert has_element?(stage, "aside dl", "Outubro / 2027")
-      stage |> element("#preview-state-empty") |> render_click()
-      assert has_element?(stage, "#expenses-empty")
       result = stage |> element("#preview-back") |> render_click()
 
       {:ok, timeline, _} =

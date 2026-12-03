@@ -49,25 +49,6 @@
       </div>
     </.form>
   </section>
-  <nav
-    :if={@stage.id == 1}
-    class="my-5 flex flex-wrap gap-3"
-    aria-label="Estados de demonstração"
-  >
-    <.link
-      :for={
-        {state, label} <- [
-          {"filled", "Com gastos"},
-          {"empty", "Sem gastos"},
-          {"over-budget", "Acima do previsto"}
-        ]
-      }
-      id={"preview-state-#{state}"}
-      patch={~p"/planning-preview/stage?#{Map.put(@calendar_params, "state", state)}"}
-      aria-current={if @scenario.key == state, do: "page"}
-      class={if @scenario.key == state, do: "ui-button", else: "ui-action-link"}
-    >{label}</.link>
-  </nav>
   <dl class="ui-panel mb-6 grid overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
     <div class="min-w-0 p-5">
       <dt class="ui-caption">Referência do orçamento</dt><dd
@@ -81,23 +62,29 @@
         {@stage.amount}
       </dd><dd class="mt-2 text-xs">Composição detalhada abaixo.</dd>
     </div><div class="min-w-0 p-5">
-      <dt class="ui-caption">Gasto registrado</dt><dd id="stage-actual" class="ui-stat mt-2">
+      <dt class="ui-caption">Gasto registrado</dt><dd
+        id="stage-actual"
+        class={["ui-stat mt-2", @scenario.actual.amount > @stage.amount.amount && "text-red-700"]}
+      >
         {@scenario.actual}
       </dd><dd class="ui-caption mt-2">Soma dos lançamentos de exemplo.</dd>
     </div><div class="min-w-0 p-5">
       <dt class="ui-caption">{@scenario.balance_label}</dt><dd
         id="stage-balance"
-        class="ui-stat mt-2"
+        class={["ui-stat mt-2", @scenario.actual.amount > @stage.amount.amount && "text-red-700"]}
       >
         {@scenario.balance}
       </dd><dd class="ui-caption mt-2">Saldo não é uma previsão de custo para concluir.</dd>
     </div>
   </dl>
   <p
-    :if={@scenario.key == "over-budget"}
+    :if={@scenario.actual.amount > @stage.amount.amount}
     id="stage-over-budget"
-    class="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+    role="alert"
+    class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
   >
+    <.icon name="hero-exclamation-triangle" class="mr-1 h-5 w-5" />
+    <strong>Orçamento da etapa ultrapassado em {Money.subtract(@scenario.actual, @stage.amount)}.</strong>
     Os gastos registrados ultrapassam o previsto. Revise o escopo e o planejamento antes de assumir novos custos.
   </p>
   <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">

@@ -133,17 +133,8 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
       assert has_element?(view, "#expense-example strong", "R$12,000.00")
       assert has_element?(view, "#expense-example p", "2027-01-12")
 
-      for {state, label} <- [
-            {"filled", "Com gastos"},
-            {"empty", "Sem gastos"},
-            {"over-budget", "Acima do previsto"}
-          ] do
-        assert has_element?(
-                 view,
-                 "#preview-state-#{state}[href='/planning-preview/stage?state=#{state}'][data-phx-link='patch']",
-                 label
-               )
-      end
+      refute has_element?(view, "nav[aria-label='Estados de demonstração']")
+      refute has_element?(view, "#stage-over-budget")
 
       for title <- [
             "Como ler os valores",
@@ -177,8 +168,6 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
                view,
                "#preview-edit-expense[href='/planning-preview/expenses/example/edit']"
              )
-
-      assert has_element?(view, "#preview-state-filled[aria-current='page']")
     end
 
     test "estado vazio não confunde previsão com pagamento", %{conn: conn} do
@@ -190,7 +179,21 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
 
       assert has_element?(view, "#stage-actual", "R$0.00")
       assert has_element?(view, "#expenses-empty", "Nenhum gasto registrado")
-      refute has_element?(view, "#expense-example")
+      refute has_element?(view, "#expense-example, #stage-over-budget")
+    end
+
+    test "alerta depende dos valores e não do nome do cenário", %{conn: conn} do
+      stage = hd(Samples.stages())
+
+      for actual <- [Money.new(0), stage.amount] do
+        scenario = %{Samples.scenario("over-budget") | actual: actual}
+        view = component(conn, :stage, %{stage: stage, scenario: scenario})
+        refute has_element?(view, "#stage-over-budget")
+      end
+
+      scenario = %{Samples.scenario("filled") | actual: Money.add(stage.amount, Money.new(1))}
+      view = component(conn, :stage, %{stage: stage, scenario: scenario})
+      assert has_element?(view, "#stage-over-budget[role='alert']", "R$0.01")
     end
 
     test "gasto acima do previsto mostra excesso e aviso", %{conn: conn} do
@@ -202,7 +205,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
 
       assert has_element?(view, "#stage-actual", "R$36,000.00")
       assert has_element?(view, "#stage-balance", "R$1,509.66")
-      assert has_element?(view, "#stage-over-budget", "ultrapassam o previsto")
+      assert has_element?(view, "#stage-over-budget[role='alert']", "R$1,509.66")
       refute has_element?(view, "#preview-edit-expense")
     end
   end

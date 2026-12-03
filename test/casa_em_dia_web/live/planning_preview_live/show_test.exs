@@ -6,21 +6,12 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ShowTest do
   setup %{conn: conn}, do: %{conn: log_in_user(conn, user_fixture())}
 
   describe "Revisão dos estados financeiros" do
-    test "links alternam exemplos por URL sem sair da LiveView", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/planning-preview/stage")
-
-      for {state, label, amount, content} <- [
-            {"empty", "Sem gastos", "R$0.00", "#expenses-empty"},
-            {"over-budget", "Acima do previsto", "R$36,000.00", "#stage-over-budget"},
-            {"filled", "Com gastos", "R$12,000.00", "#expense-example"}
-          ] do
-        view |> element("#preview-state-#{state}", label) |> render_click()
-        assert_patch(view, ~p"/planning-preview/stage?#{%{state: state}}")
-        assert has_element?(view, "#preview-state-#{state}[aria-current='page']")
-        assert has_element?(view, "#stage-actual", amount)
-        assert has_element?(view, content)
-        assert has_element?(view, "#stage-planned", "R$34,490.34")
-      end
+    test "mostra excesso automaticamente sem menu de estados", %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/planning-preview/stage?state=over-budget")
+      refute has_element?(view, "nav[aria-label='Estados de demonstração']")
+      assert has_element?(view, "#stage-over-budget[role='alert']", "R$1,509.66")
+      assert has_element?(view, "#stage-over-budget", "Orçamento da etapa ultrapassado")
+      assert has_element?(view, "#stage-actual", "R$36,000.00")
     end
 
     test "URL direta restaura estado e valor desconhecido usa o exemplo preenchido", %{conn: conn} do
