@@ -121,9 +121,7 @@
         </ul>
       </section><section class="border-t border-line pt-6">
         <h2 class="ui-heading">Previsão mensal</h2><.list>
-          <:item title={@first_month}>{Money.new(1_724_517)}</:item><:item title={@second_month}>
-            {Money.new(1_724_517)}
-          </:item>
+          <:item :for={month <- @stage_months} title={month.full_label}>{month.amount}</:item>
         </.list><p class="ui-caption mt-3">Parcelas podem ter datas diferentes da execução.</p>
       </section>
     </aside>

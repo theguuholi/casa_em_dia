@@ -72,15 +72,19 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
 
       for stage <- props.stages do
         assert has_element?(view, "#preview-stage-#{stage.id} h3", stage.name)
-        assert has_element?(view, "#stage-complete-#{stage.id}[type='checkbox']")
 
         assert has_element?(
                  view,
-                 "label:has(input#stage-complete-#{stage.id})",
-                 "Concluir: #{stage.name}"
+                 "#stage-complete-#{stage.id}[type='button'][aria-pressed='false']"
                )
 
-        assert has_element?(view, "#stage-status-#{stage.id}", "Pendente")
+        assert has_element?(
+                 view,
+                 "#stage-complete-#{stage.id}",
+                 "Concluir etapa"
+               )
+
+        assert has_element?(view, "#stage-complete-#{stage.id}", "Concluir etapa")
         assert has_element?(view, "#preview-stage-#{stage.id}", to_string(stage.amount))
         assert has_element?(view, "#preview-stage-#{stage.id}", stage.period)
         assert has_element?(view, "#preview-stage-#{stage.id} span.#{stage.icon}")
@@ -275,12 +279,10 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
         %{
           calendar_params: %{},
           completed_ids: [],
-          completion_form:
-            Phoenix.Component.to_form(Map.new(1..7, &{to_string(&1), false}), as: :completion),
+          duration_form: Phoenix.Component.to_form(%{"project_months" => 2}, as: :duration),
           date_error: nil,
           date_form: Phoenix.Component.to_form(%{"start_date" => "2027-01-01"}, as: :calendar),
-          first_month: "Janeiro / 2027",
-          second_month: "Fevereiro / 2027"
+          stage_months: Enum.take(Samples.timeline().months, 2)
         },
         props
       )

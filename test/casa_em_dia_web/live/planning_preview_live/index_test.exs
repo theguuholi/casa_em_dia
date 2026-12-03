@@ -11,22 +11,21 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
       assert has_element?(view, "#preview-completion-summary", "0 de 7")
 
       for id <- 1..7 do
-        assert has_element?(view, "label:has(input#stage-complete-#{id})")
-        assert has_element?(view, "#stage-status-#{id}", "Pendente")
+        assert has_element?(view, "button#stage-complete-#{id}")
+        assert has_element?(view, "#stage-complete-#{id}", "Concluir etapa")
       end
 
-      view
-      |> form("#preview-checklist", completion: %{"1" => "true", "3" => "true"})
-      |> render_change()
+      view |> element("#stage-complete-1", "Concluir etapa") |> render_click()
+      view |> element("#stage-complete-3", "Concluir etapa") |> render_click()
 
-      assert has_element?(view, "#stage-complete-1[checked]")
-      assert has_element?(view, "#stage-status-1", "Concluída")
-      assert has_element?(view, "#stage-status-3", "Concluída")
-      assert has_element?(view, "#stage-status-2", "Pendente")
+      assert has_element?(view, "#stage-complete-1[aria-pressed='true']")
+      assert has_element?(view, "#stage-complete-1", "Concluída")
+      assert has_element?(view, "#stage-complete-3", "Concluída")
+      assert has_element?(view, "#stage-complete-2", "Concluir etapa")
       assert has_element?(view, "#preview-completion-summary", "2 de 7")
       assert has_element?(view, "#preview-total", "R$574,838.93")
       view |> form("#preview-calendar", calendar: %{start_date: "2028-02-29"}) |> render_change()
-      assert has_element?(view, "#stage-status-1", "Concluída")
+      assert has_element?(view, "#stage-complete-1", "Concluída")
       result = view |> element("#preview-stage-link") |> render_click()
       {:ok, stage, _} = follow_redirect(result, conn)
       result = stage |> element("#preview-back") |> render_click()
@@ -34,12 +33,10 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
       assert has_element?(timeline, "#preview-completion-summary", "2 de 7")
       assert has_element?(timeline, "#calendar_start_date[value='2028-02-29']")
 
-      timeline
-      |> form("#preview-checklist", completion: %{"1" => "false", "3" => "true"})
-      |> render_change()
+      timeline |> element("#stage-complete-1", "Concluída · Desfazer") |> render_click()
 
-      assert has_element?(timeline, "#stage-status-1", "Pendente")
-      refute has_element?(timeline, "#stage-complete-1[checked]")
+      assert has_element?(timeline, "#stage-complete-1", "Concluir etapa")
+      refute has_element?(timeline, "#stage-complete-1[aria-pressed='true']")
       assert has_element?(timeline, "#preview-completion-summary", "1 de 7")
     end
 
@@ -48,8 +45,48 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
       assert has_element?(view, "#preview-completion-summary", "7 de 7")
 
       for id <- 1..7 do
-        assert has_element?(view, "#stage-status-#{id}", "Concluída")
-        assert has_element?(view, "#stage-complete-#{id}[checked]")
+        assert has_element?(view, "#stage-complete-#{id}", "Concluída")
+        assert has_element?(view, "#stage-complete-#{id}[aria-pressed='true']")
+      end
+    end
+  end
+
+  describe "Prazo dos projetos e aprovações" do
+    setup :register_and_log_in_user
+
+    test "quatro meses deslocam a obra e redistribuem o custo sem perder conclusões", %{
+      conn: conn
+    } do
+      {:ok, view, _} = live(conn, ~p"/planning-preview?start_date=2027-01-01&completed=3")
+      view |> form("#project-duration-form", duration: %{project_months: "4"}) |> render_change()
+      assert has_element?(view, "#duration_project_months option[value='4'][selected]")
+      assert has_element?(view, "#preview-stage-1", "Jan 2027 – Abr 2027")
+      assert has_element?(view, "#preview-stage-2", "Mai 2027 – Mai 2027")
+      assert has_element?(view, "#preview-stage-7", "Fev 2028 – Fev 2028")
+      assert has_element?(view, "#preview-stage-3 button[aria-pressed='true']")
+      assert has_element?(view, "#preview-months > div:first-child dd", "R$8,622.59")
+      assert has_element?(view, "#preview-months > div:nth-child(4) dd", "R$8,622.58")
+      assert has_element?(view, "#parallel-june", "Agosto / 2027")
+      assert has_element?(view, "#preview-total", "R$574,838.93")
+      result = view |> element("#preview-stage-link") |> render_click()
+      {:ok, stage, _} = follow_redirect(result, conn)
+      assert has_element?(stage, "aside dl", "Abril / 2027")
+      assert has_element?(stage, "aside dl dd", "R$8,622.58")
+      result = stage |> element("#preview-back") |> render_click()
+      {:ok, timeline, _} = follow_redirect(result, conn)
+      assert has_element?(timeline, "#duration_project_months option[value='4'][selected]")
+
+      timeline
+      |> form("#project-duration-form", duration: %{project_months: "2"})
+      |> render_change()
+
+      assert has_element?(timeline, "#preview-stage-7", "Dez 2027 – Dez 2027")
+    end
+
+    test "prazo inválido na URL mantém o exemplo de dois meses", %{conn: conn} do
+      for value <- ["0", "13", "abc"] do
+        {:ok, view, _} = live(conn, ~p"/planning-preview?#{%{project_months: value}}")
+        assert has_element?(view, "#duration_project_months option[value='2'][selected]")
       end
     end
   end

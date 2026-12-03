@@ -7,22 +7,21 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
   def handle_params(params, _url, socket) do
     completed = Samples.completed_ids(params["completed"])
 
+    project_months = Samples.project_months(params["project_months"])
+
     socket =
       assign(socket,
         completed_ids: completed,
-        completion_form:
-          to_form(Map.new(1..7, fn id -> {to_string(id), to_string(id) in completed} end),
-            as: :completion
-          )
+        duration_form: to_form(%{"project_months" => project_months}, as: :duration)
       )
 
     case Samples.parse_start(params["start_date"]) do
       {:ok, date} ->
         {:noreply,
          socket
-         |> assign(Samples.timeline(date))
+         |> assign(Samples.timeline(date, project_months))
          |> assign(
-           calendar_params: Map.take(params, ["start_date", "completed"]),
+           calendar_params: Map.take(params, ["start_date", "completed", "project_months"]),
            date_error: nil,
            date_form: to_form(%{"start_date" => Date.to_iso8601(date)}, as: :calendar)
          )}
@@ -30,9 +29,9 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
       {:error, _} ->
         {:noreply,
          socket
-         |> assign(Samples.timeline(Date.utc_today()))
+         |> assign(Samples.timeline(Date.utc_today(), project_months))
          |> assign(
-           calendar_params: Map.take(params, ["completed"]),
+           calendar_params: Map.take(params, ["completed", "project_months"]),
            date_error: "Informe uma data válida.",
            date_form: to_form(%{"start_date" => ""}, as: :calendar)
          )}
@@ -54,13 +53,16 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
     end
   end
 
-  def handle_event("change_completion", %{"completion" => values}, socket) do
-    completed =
-      Enum.filter(socket.assigns.stages, fn stage -> values[to_string(stage.id)] == "true" end)
+  def handle_event("toggle_completion", %{"id" => id}, socket) do
+    completed = socket.assigns.completed_ids
+    updated = if id in completed, do: List.delete(completed, id), else: completed ++ [id]
+    params = Map.put(socket.assigns.calendar_params, "completed", Enum.join(updated, ","))
+    {:noreply, push_patch(socket, to: ~p"/planning-preview?#{params}")}
+  end
 
-    params =
-      Map.put(socket.assigns.calendar_params, "completed", Enum.map_join(completed, ",", & &1.id))
-
+  def handle_event("change_duration", %{"duration" => %{"project_months" => value}}, socket) do
+    months = Samples.project_months(value)
+    params = Map.put(socket.assigns.calendar_params, "project_months", to_string(months))
     {:noreply, push_patch(socket, to: ~p"/planning-preview?#{params}")}
   end
 end

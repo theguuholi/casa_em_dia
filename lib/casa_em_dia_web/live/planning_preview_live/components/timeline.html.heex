@@ -41,13 +41,15 @@
       </dd><dd class="ui-caption mt-2">Fora dos desembolsos previstos.</dd>
     </div>
     <div class="min-w-0 p-6">
-      <dt class="ui-caption">Execução planejada</dt><dd class="ui-stat mt-2">12 meses</dd><dd class="ui-caption mt-2">
+      <dt class="ui-caption">Execução planejada</dt><dd class="ui-stat mt-2">
+        {@duration_months} meses
+      </dd><dd class="ui-caption mt-2">
         {@calendar_period}
       </dd>
     </div>
     <div class="min-w-0 p-6">
       <dt class="ui-caption">Maior desembolso previsto</dt><dd class="ui-stat mt-2">
-        {Money.new(9_197_423)}
+        {@peak_amount}
       </dd><dd class="ui-caption mt-2">{@peak_period}</dd>
     </div>
   </dl>
@@ -62,78 +64,102 @@
     {length(@completed_ids)} de {length(@stages)} etapas concluídas
   </p>
   <p id="preview-completion-help" class="ui-caption mb-4">
-    Marque as etapas que você considera concluídas. Desmarque para reabrir.
+    Conclua cada etapa com um clique. Use Desfazer se precisar reabri-la.
     Nesta prévia, as marcações ficam apenas na URL; não registram execução ou pagamentos no projeto.
   </p>
-  <.form
-    for={@completion_form}
-    id="preview-checklist"
-    phx-change="change_completion"
-    phx-submit="change_completion"
-  >
-    <section class="ui-panel overflow-hidden" aria-label="Timeline de demonstração">
-      <div class="hidden grid-cols-[300px_minmax(0,1fr)] border-b border-line bg-paper text-xs text-muted lg:grid">
-        <p class="p-4">Etapa e custo previsto</p><div class="grid grid-cols-12 items-center text-center">
-          <span :for={month <- @months}>{month.label}</span>
-        </div>
-      </div>
-      <article
-        :for={stage <- @stages}
-        id={"preview-stage-#{stage.id}"}
-        class="grid border-b border-line last:border-b-0 lg:grid-cols-[300px_minmax(0,1fr)]"
+  <section class="ui-panel overflow-hidden" aria-label="Timeline de demonstração">
+    <div class="hidden grid-cols-[300px_minmax(0,1fr)] border-b border-line bg-paper text-xs text-muted lg:grid">
+      <p class="p-4">Etapa e custo previsto</p><div
+        class="grid items-center text-center"
+        style={"grid-template-columns: repeat(#{@duration_months}, minmax(0, 1fr))"}
       >
-        <div class="flex min-w-0 gap-3 p-5">
-          <.icon name={stage.icon} class="mt-1 h-5 w-5 shrink-0 text-brand" /><div class="min-w-0">
-            <h3 class="text-sm font-semibold">{stage.name}</h3><p class="mt-1 break-words font-semibold tabular-nums">
-              {stage.amount}
-            </p><p class="ui-caption mt-1">{stage.period} · {stage.duration} mês(es)</p><.link
-              :if={stage.id == 1}
-              id="preview-stage-link"
-              navigate={~p"/planning-preview/stage?#{@calendar_params}"}
-              class="ui-action-link mt-1 px-0 text-xs"
-            >Consultar etapa <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
-            <div class="mt-3">
-              <.input
-                field={@completion_form[to_string(stage.id)]}
-                id={"stage-complete-#{stage.id}"}
-                type="checkbox"
-                label={"Concluir: #{stage.name}"}
-              />
-            </div>
-            <p id={"stage-status-#{stage.id}"} class="mt-2 text-sm font-semibold">
-              <.icon
-                :if={to_string(stage.id) in @completed_ids}
-                name="hero-check-circle"
-                class="mr-1 h-5 w-5 text-green-700"
-              />
-              {if to_string(stage.id) in @completed_ids, do: "Concluída", else: "Pendente"}
+        <span :for={month <- @months}>{month.label}</span>
+      </div>
+    </div>
+    <article
+      :for={stage <- @stages}
+      id={"preview-stage-#{stage.id}"}
+      class="grid border-b border-line last:border-b-0 lg:grid-cols-[300px_minmax(0,1fr)]"
+    >
+      <div class="flex min-w-0 gap-3 p-5">
+        <.icon name={stage.icon} class="mt-1 h-5 w-5 shrink-0 text-brand" /><div class="min-w-0">
+          <h3 class="text-sm font-semibold">{stage.name}</h3><p class="mt-1 break-words font-semibold tabular-nums">
+            {stage.amount}
+          </p><p class="ui-caption mt-1">{stage.period} · {stage.duration} mês(es)</p><.link
+            :if={stage.id == 1}
+            id="preview-stage-link"
+            navigate={~p"/planning-preview/stage?#{@calendar_params}"}
+            class="ui-action-link mt-1 px-0 text-xs"
+          >Consultar etapa <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
+          <.form
+            :if={stage.id == 1}
+            for={@duration_form}
+            id="project-duration-form"
+            phx-change="change_duration"
+            phx-submit="change_duration"
+            class="mt-3"
+          >
+            <.input
+              field={@duration_form[:project_months]}
+              type="select"
+              label="Prazo de projetos e aprovações"
+              options={Enum.map(1..12, &{"#{&1} mês(es)", &1})}
+            />
+            <p id="project-duration-help" class="ui-caption mt-1">
+              Inclua executivos, detalhamentos e aprovações. As próximas etapas acompanham esse prazo.
             </p>
-          </div>
-        </div>
-        <div
-          class="mx-5 mb-4 grid grid-cols-12 items-center rounded-lg bg-paper lg:mx-0 lg:mb-0 lg:rounded-none lg:border-l lg:border-line lg:bg-white"
-          aria-hidden="true"
-        >
-          <div
-            style={stage.bar_style}
-            class={[
-              "mx-1 flex h-6 items-center justify-center rounded lg:h-7",
-              if(to_string(stage.id) in @completed_ids, do: "bg-green-700", else: "bg-brand")
-            ]}
+          </.form>
+          <.button
+            id={"stage-complete-#{stage.id}"}
+            type="button"
+            phx-click="toggle_completion"
+            phx-value-id={stage.id}
+            aria-pressed={to_string(to_string(stage.id) in @completed_ids)}
+            aria-label={
+              if to_string(stage.id) in @completed_ids,
+                do: "Desfazer conclusão: #{stage.name}",
+                else: "Concluir etapa: #{stage.name}"
+            }
+            class="mt-3 min-h-11 w-full justify-center text-sm sm:w-auto"
           >
             <.icon
-              :if={to_string(stage.id) in @completed_ids}
-              name="hero-check"
-              class="h-4 w-4 text-white"
+              name={
+                if to_string(stage.id) in @completed_ids,
+                  do: "hero-check-circle",
+                  else: "hero-check"
+              }
+              class="h-5 w-5"
             />
-          </div>
+            {if to_string(stage.id) in @completed_ids,
+              do: "Concluída · Desfazer",
+              else: "Concluir etapa"}
+          </.button>
         </div>
-      </article>
-      <p class="ui-help border-t border-line bg-paper p-5">
-        <.icon name="hero-information-circle" class="mr-2 h-5 w-5" />Margem de prazo de 15%: janela adicional até {@margin_period}. A meta de morar em 12 meses não inclui essa margem.
-      </p>
-    </section>
-  </.form>
+      </div>
+      <div
+        class="mx-5 mb-4 grid items-center rounded-lg bg-paper lg:mx-0 lg:mb-0 lg:rounded-none lg:border-l lg:border-line lg:bg-white"
+        aria-hidden="true"
+        style={"grid-template-columns: repeat(#{@duration_months}, minmax(0, 1fr))"}
+      >
+        <div
+          style={stage.bar_style}
+          class={[
+            "mx-1 flex h-6 items-center justify-center rounded lg:h-7",
+            if(to_string(stage.id) in @completed_ids, do: "bg-green-700", else: "bg-brand")
+          ]}
+        >
+          <.icon
+            :if={to_string(stage.id) in @completed_ids}
+            name="hero-check"
+            class="h-4 w-4 text-white"
+          />
+        </div>
+      </div>
+    </article>
+    <p class="ui-help border-t border-line bg-paper p-5">
+      <.icon name="hero-information-circle" class="mr-2 h-5 w-5" />Margem de prazo de 15%: janela adicional até {@margin_period}. O prazo de {@duration_months} meses não inclui essa margem.
+    </p>
+  </section>
   <section class="mt-8" aria-labelledby="parallel-title">
     <h2 id="parallel-title" class="ui-heading">O que acontece em paralelo</h2>
     <p id="parallel-help" class="ui-help mb-4 mt-1">

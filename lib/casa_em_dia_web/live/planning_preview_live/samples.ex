@@ -143,68 +143,96 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
       }
     ]
 
-  @doc "Returns static monthly labels and illustrative disbursements."
-  @spec months() :: [map()]
-  def months,
-    do: [
-      %{label: "Jan", amount: Money.new(1_724_517)},
-      %{label: "Fev", amount: Money.new(1_724_517)},
-      %{label: "Mar", amount: Money.new(5_748_389)},
-      %{label: "Abr", amount: Money.new(5_173_551)},
-      %{label: "Mai", amount: Money.new(5_173_550)},
-      %{label: "Jun", amount: Money.new(9_197_423)},
-      %{label: "Jul", amount: Money.new(7_185_486)},
-      %{label: "Ago", amount: Money.new(3_161_614)},
-      %{label: "Set", amount: Money.new(5_365_164)},
-      %{label: "Out", amount: Money.new(5_365_163)},
-      %{label: "Nov", amount: Money.new(5_365_163)},
-      %{label: "Dez", amount: Money.new(2_299_356)}
-    ]
-
   @doc "Returns static page assigns for the timeline."
   @spec timeline() :: map()
   def timeline, do: timeline(~D[2027-01-01])
 
-  @doc "Shifts demonstration periods to the selected start month, preserving durations and costs."
+  @doc "Builds the preview calendar, shifting later stages when the design phase changes. Costs remain illustrative."
   @spec timeline(Date.t()) :: map()
-  def timeline(start_date) do
-    months =
-      Enum.with_index(months(), fn month, offset ->
-        date = Date.shift(Date.beginning_of_month(start_date), month: offset)
+  @spec timeline(Date.t(), 1..12) :: map()
+  def timeline(start_date, project_months \\ 2) do
+    count = 10 + project_months
 
-        Map.merge(month, %{
-          label:
-            Calendar.strftime(date, "%b",
-              month_names: &month_name/1,
-              abbreviated_month_names: &short_month/1
-            ),
-          year: date.year,
-          full_label: "#{month_name(date.month)} / #{date.year}"
+    offsets = [
+      0,
+      project_months,
+      project_months + 1,
+      project_months + 3,
+      project_months + 4,
+      project_months + 6,
+      project_months + 9
+    ]
+
+    stages =
+      Enum.zip_with(stages(), offsets, fn stage, offset ->
+        duration = if stage.id == 1, do: project_months, else: stage.duration
+        first = Date.shift(Date.beginning_of_month(start_date), month: offset)
+        last = Date.shift(first, month: duration - 1)
+
+        Map.merge(stage, %{
+          offset: offset,
+          duration: duration,
+          period:
+            "#{short_month(first.month)} #{first.year} – #{short_month(last.month)} #{last.year}",
+          bar_style: "grid-column: #{offset + 1} / #{offset + duration + 1}"
         })
       end)
 
-    stages =
-      Enum.zip_with(stages(), [0, 2, 3, 5, 6, 8, 11], fn stage, offset ->
-        first = Enum.at(months, offset)
-        last = Enum.at(months, offset + stage.duration - 1)
-        Map.put(stage, :period, "#{first.label} #{first.year} – #{last.label} #{last.year}")
+    months =
+      Enum.map(0..(count - 1), fn offset ->
+        date = Date.shift(Date.beginning_of_month(start_date), month: offset)
+        amount = stages |> Enum.map(&monthly_amount(&1, offset)) |> Enum.sum()
+
+        %{
+          label: short_month(date.month),
+          year: date.year,
+          full_label: month_label(date),
+          amount: Money.new(amount)
+        }
       end)
+
+    peak = Enum.max_by(months, & &1.amount.amount)
 
     %{
       stages: stages,
       months: months,
       start_date: start_date,
+      project_months: project_months,
+      duration_months: count,
       calendar_period: "#{hd(months).full_label} – #{List.last(months).full_label}",
-      margin_period: month_label(Date.shift(start_date, month: 13)),
-      peak_period: Enum.at(months, 5).full_label,
-      parallel_first: Enum.at(months, 5).full_label,
-      parallel_second: Enum.at(months, 6).full_label,
+      margin_period: month_label(Date.shift(start_date, month: count + ceil(count * 0.15) - 1)),
+      peak_period: peak.full_label,
+      peak_amount: peak.amount,
+      parallel_first: Enum.at(months, project_months + 3).full_label,
+      parallel_second: Enum.at(months, project_months + 4).full_label,
       page_title: "Cronograma — prévia",
       total: Money.new(57_483_893),
       reserve: Money.new(7_760_326),
       total_with_reserve: Money.new(65_244_219)
     }
   end
+
+  defp monthly_amount(stage, month) do
+    index = month - stage.offset
+
+    if index >= 0 and index < stage.duration do
+      div(stage.amount.amount, stage.duration) +
+        if(index < rem(stage.amount.amount, stage.duration), do: 1, else: 0)
+    else
+      0
+    end
+  end
+
+  @doc "Accepts a design-phase duration of 1–12 months; missing or invalid URL values use two months."
+  @spec project_months(term()) :: 1..12
+  def project_months(value) when is_binary(value) do
+    case Integer.parse(value) do
+      {months, ""} when months in 1..12 -> months
+      _ -> 2
+    end
+  end
+
+  def project_months(_value), do: 2
 
   defp month_name(month),
     do:
