@@ -25,33 +25,19 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
                "Estrutura, alvenaria e cobertura · Abr 2027"
              )
 
-      assert has_element?(view, "#stage-overlaps-3 li", "Instalações · Jun 2027")
+      for stage <- Samples.timeline().stages do
+        selected = component(conn, :timeline, Map.put(Samples.timeline(), :selected_stage, stage))
 
-      assert has_element?(
-               view,
-               "#stage-overlaps-4 li",
-               "Reboco, contrapiso e impermeabilização · Jul 2027"
-             )
+        for overlap <- stage.overlaps do
+          assert has_element?(
+                   selected,
+                   "#stage-overlaps-#{stage.id} li",
+                   "#{overlap.name} · #{overlap.period}"
+                 )
+        end
 
-      assert has_element?(
-               view,
-               "#stage-overlaps-5 li",
-               "Acabamentos, esquadrias e pintura · Ago 2027"
-             )
-
-      assert has_element?(
-               view,
-               "#stage-overlaps-6 li",
-               "Reboco, contrapiso e impermeabilização · Ago 2027"
-             )
-
-      assert has_element?(view, "#stage-overlaps-6 li", "Vistoria e regularização · Nov 2027")
-
-      assert has_element?(
-               view,
-               "#stage-overlaps-7 li",
-               "Acabamentos, esquadrias e pintura · Nov 2027"
-             )
+        assert has_element?(selected, "#preview-selected-stage h3", stage.name)
+      end
 
       assert has_element?(view, "#parallel-help", "regularização final fica após a conclusão")
       refute has_element?(view, "#project-duration-form, #parallel-title")
@@ -88,16 +74,16 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
         assert has_element?(view, "#stage-ring-#{stage.id}[stroke-dasharray='0.0 100']")
         refute has_element?(view, "#preview-stage-#{stage.id} input[type='checkbox']")
         assert has_element?(view, "#preview-stage-#{stage.id}", to_string(stage.amount))
-        assert has_element?(view, "#preview-stage-#{stage.id}", stage.period)
+        assert has_element?(view, "#select-stage-#{stage.id}[title='#{stage.period}']")
 
         assert has_element?(
                  view,
-                 "#preview-stage-#{stage.id} [aria-hidden='true'] > div[style='#{stage.bar_style}']"
+                 "#stage-bar-#{stage.id}[style='#{stage.bar_style}']"
                )
       end
 
       assert has_element?(view, "#preview-stage-link[href='/planning-preview/stage']")
-      assert has_element?(view, "form#preview-calendar input[type='date']")
+      assert has_element?(view, "form#preview-calendar input[type='month']")
       refute has_element?(view, "dialog, [phx-hook]")
     end
   end
@@ -287,6 +273,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
       Map.merge(
         %{
           calendar_params: %{},
+          selected_stage: hd(Samples.timeline().stages),
           completed_ids: [],
           progress: Samples.checklist(nil).stage_progress[1],
           stage_progress: Samples.checklist(nil).stage_progress,
