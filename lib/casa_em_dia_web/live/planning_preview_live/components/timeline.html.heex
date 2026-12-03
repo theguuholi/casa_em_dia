@@ -1,5 +1,5 @@
 <section aria-labelledby="planning-title">
-  <.link href={~p"/projects"} class="ui-action-link" id="preview-projects"><.icon
+  <.link navigate={~p"/projects"} class="ui-action-link" id="preview-projects"><.icon
     name="hero-arrow-left"
     class="h-4 w-4"
   />Meus projetos</.link>
@@ -57,7 +57,7 @@
           </p><p class="ui-caption mt-1">{stage.period} · {stage.duration} mês(es)</p><.link
             :if={stage.id == 1}
             id="preview-stage-link"
-            href={~p"/planning-preview/stage"}
+            navigate={~p"/planning-preview/stage"}
             class="ui-action-link mt-1 px-0 text-xs"
           >Consultar etapa <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
         </div>

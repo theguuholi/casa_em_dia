@@ -1,12 +1,16 @@
 <section aria-labelledby="stage-title">
-  <.link id="preview-back" href={~p"/planning-preview"} class="ui-action-link"><.icon
+  <.link id="preview-back" navigate={~p"/planning-preview"} class="ui-action-link"><.icon
     name="hero-arrow-left"
     class="h-4 w-4"
   />Voltar ao cronograma</.link>
   <.header title_id="stage-title" class="my-6">
     {@stage.name}
     <:subtitle>Etapa 1 de 7 · {@stage.period}</:subtitle><:actions>
-      <.link id="preview-new-expense" href={~p"/planning-preview/expenses/new"} class="ui-button"><.icon
+      <.link
+        id="preview-new-expense"
+        navigate={~p"/planning-preview/expenses/new"}
+        class="ui-button"
+      ><.icon
         name="hero-banknotes"
         class="h-5 w-5"
       />Visualizar registro de gasto</.link>
@@ -25,7 +29,7 @@
         ]
       }
       id={"preview-state-#{state}"}
-      href={~p"/planning-preview/stage?#{%{state: state}}"}
+      patch={~p"/planning-preview/stage?#{%{state: state}}"}
       aria-current={if @scenario.key == state, do: "page"}
       class={if @scenario.key == state, do: "ui-button", else: "ui-action-link"}
     >{label}</.link>
@@ -90,7 +94,7 @@
           </p><.link
             :if={@scenario.key == "filled"}
             id="preview-edit-expense"
-            href={~p"/planning-preview/expenses/example/edit"}
+            navigate={~p"/planning-preview/expenses/example/edit"}
             class="ui-action-link mt-3 px-0"
           >Visualizar edição do lançamento</.link>
         </article>

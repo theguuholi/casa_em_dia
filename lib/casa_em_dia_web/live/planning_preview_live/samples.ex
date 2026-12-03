@@ -1,4 +1,4 @@
-defmodule CasaEmDiaWeb.PlanningPreviewSamples do
+defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
   @moduledoc "Fixed demonstration content for reviewing the planning UI. No project data, financial calculations or persistence are used."
   @doc "Returns the seven static stages used by the preview."
   @spec stages() :: [map()]

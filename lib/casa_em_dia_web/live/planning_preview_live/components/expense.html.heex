@@ -1,5 +1,5 @@
 <section class="mx-auto max-w-2xl" aria-labelledby="expense-title">
-  <.link id="expense-back" href={~p"/planning-preview/stage"} class="ui-action-link"><.icon
+  <.link id="expense-back" navigate={~p"/planning-preview/stage"} class="ui-action-link"><.icon
     name="hero-arrow-left"
     class="h-4 w-4"
   />Voltar à etapa</.link>
@@ -51,7 +51,7 @@
       Salvar ficará disponível na etapa de implementação de gastos. O previsto e a referência original serão preservados.
     </p>
     <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
-      <.link href={~p"/planning-preview/stage"} class="ui-action-link">Voltar sem salvar</.link><.button
+      <.link id="expense-cancel" navigate={~p"/planning-preview/stage"} class="ui-action-link">Voltar sem salvar</.link><.button
         id="expense-save"
         type="button"
         disabled
