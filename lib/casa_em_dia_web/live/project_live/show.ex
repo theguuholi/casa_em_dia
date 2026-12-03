@@ -3,10 +3,11 @@ defmodule CasaEmDiaWeb.ProjectLive.Show do
 
   import CasaEmDiaWeb.ProjectBudgetLive.Components, only: [budget_summary: 1, cost_breakdown: 1]
 
-  alias CasaEmDia.{Budgets, Decisions, Lands, Programs, Projects}
-  alias CasaEmDia.Budgets.Estimate
-  alias CasaEmDia.Decisions.Comparison
+  alias CasaEmDia.Budgets.{Budget, Estimate}
+  alias CasaEmDia.Decisions.{Comparison, Decision}
   alias CasaEmDia.Lands.Presentation
+  alias CasaEmDia.Programs
+  alias CasaEmDia.Projects
 
   @impl true
   def mount(_params, _session, socket), do: {:ok, socket}
@@ -14,12 +15,20 @@ defmodule CasaEmDiaWeb.ProjectLive.Show do
   @impl true
   def handle_params(%{"id" => id}, _url, socket) do
     scope = socket.assigns.current_scope
-    project = Projects.get_project!(scope, id)
-    program = Programs.get_program(scope, project)
-    budget = Budgets.get_budget(scope, project)
-    estimate = Budgets.estimate(scope, project, budget)
-    land = Lands.get_land(scope, project.id)
-    decision = Decisions.get_decision(scope, project)
+    project = Projects.get_project!(scope, id, [:program, :budget, :land, :decision])
+    program = project.program || Programs.initial_program(project.id)
+    budget = project.budget || %Budget{project_id: project.id}
+    land = project.land
+    decision = project.decision || %Decision{project_id: project.id}
+
+    estimate =
+      Estimate.calculate(
+        budget,
+        Programs.built_area(program),
+        project.city.state.abbreviation,
+        project.construction_standard,
+        project.available_capital
+      )
 
     references = %{
       area: Programs.built_area(program),

@@ -142,18 +142,9 @@ defmodule CasaEmDia.Programs do
   def idle?(room),
     do: room.priority == :wish and not is_nil(room.frequency) and room.frequency < 2
 
-  defp owned_program(scope, %Program{project_id: project_id, id: nil, rooms: rooms}) do
-    project = Projects.get_project!(scope, project_id)
-    %Program{project_id: project.id, rooms: rooms}
-  end
-
-  defp owned_program(scope, %Program{project_id: project_id, id: id, lock_version: version}) do
-    project = Projects.get_project!(scope, project_id)
-    program = Repo.one!(from p in Program, where: p.id == ^id and p.project_id == ^project.id)
-    %{program | lock_version: version}
-  end
-
-  defp initial_program(project_id) do
+  @doc "Builds unsaved worksheet defaults for a project without querying or persisting records."
+  @spec initial_program(Ecto.UUID.t()) :: Program.t()
+  def initial_program(project_id) do
     rooms =
       Enum.map(@initial_rooms, fn {name, priority, frequency, area} ->
         %Room{
@@ -166,6 +157,17 @@ defmodule CasaEmDia.Programs do
       end)
 
     %Program{project_id: project_id, rooms: rooms}
+  end
+
+  defp owned_program(scope, %Program{project_id: project_id, id: nil, rooms: rooms}) do
+    project = Projects.get_project!(scope, project_id)
+    %Program{project_id: project.id, rooms: rooms}
+  end
+
+  defp owned_program(scope, %Program{project_id: project_id, id: id, lock_version: version}) do
+    project = Projects.get_project!(scope, project_id)
+    program = Repo.one!(from p in Program, where: p.id == ^id and p.project_id == ^project.id)
+    %{program | lock_version: version}
   end
 
   defp total(rooms),
