@@ -1,6 +1,6 @@
-<section class="land-page" aria-labelledby="land-title">
+<section aria-labelledby="land-title">
   <.back navigate={~p"/projects/#{@project}"} class="mb-6">Voltar ao projeto</.back>
-  <.header title_id="land-title" class="land-page-header">
+  <.header title_id="land-title" class="mb-6">
     Terreno de {@project.name}
     <:subtitle>
       {@project.address} · {@project.city.name} / {@project.city.state.abbreviation}
@@ -25,11 +25,11 @@
     dashboard={@dashboard}
     saved?={true}
   />
-  <details :if={@land} id="saved-land-information" class="land-saved-information">
-    <summary>Consultar informações e verificações do terreno</summary>
+  <details :if={@land} id="saved-land-information" class="ui-panel ui-panel-body">
+    <summary class="ui-summary">Consultar informações e verificações do terreno</summary>
     <div class="mt-6 space-y-8">
       <section id="land-details" aria-labelledby="land-details-title">
-        <h2 id="land-details-title" class="text-lg font-semibold">Dados do terreno</h2>
+        <h2 id="land-details-title" class="ui-heading">Dados do terreno</h2>
         <.list>
           <:item title="Área do lote (m²)">{Presentation.number(@land.area_m2)}</:item>
           <:item title="Declividade (%)">{Presentation.number(@land.slope_percent)}</:item>
@@ -55,8 +55,8 @@
         </.list>
       </section>
       <section id="land-checklist" aria-labelledby="land-checklist-title">
-        <h2 id="land-checklist-title" class="text-lg font-semibold">Verificações documentais</h2>
-        <ul class="mt-4 divide-y divide-slate-200">
+        <h2 id="land-checklist-title" class="ui-heading">Verificações documentais</h2>
+        <ul class="mt-4 divide-y divide-line">
           <li :for={check <- @land.checks} id={"check-#{check.key}"} class="space-y-2 py-4">
             <h3 class="font-semibold">{Presentation.check_label(check.key)}</h3>
             <p>{Presentation.label(:answer, check.answer)}</p>

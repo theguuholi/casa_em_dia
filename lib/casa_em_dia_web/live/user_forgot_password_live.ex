@@ -5,8 +5,8 @@ defmodule CasaEmDiaWeb.UserForgotPasswordLive do
 
   def render(assigns) do
     ~H"""
-    <div class="auth-form-shell auth-panel">
-      <.header class="text-center">
+    <div class="mx-auto w-full max-w-md ui-panel ui-panel-body">
+      <.header>
         Forgot your password?
         <:subtitle>We'll send a password reset link to your inbox</:subtitle>
       </.header>

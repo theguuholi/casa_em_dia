@@ -14,7 +14,12 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        brand: "#214D64",
+        ink: "var(--color-ink)",
+        muted: "var(--color-muted)",
+        brand: "var(--color-brand)",
+        paper: "var(--color-paper)",
+        line: "var(--color-line)",
+        accent: "var(--color-accent)",
       }
     },
   },

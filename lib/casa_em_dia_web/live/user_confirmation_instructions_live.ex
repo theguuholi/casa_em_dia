@@ -5,8 +5,8 @@ defmodule CasaEmDiaWeb.UserConfirmationInstructionsLive do
 
   def render(assigns) do
     ~H"""
-    <div class="auth-form-shell auth-panel">
-      <.header class="text-center">
+    <div class="mx-auto w-full max-w-md ui-panel ui-panel-body">
+      <.header>
         No confirmation instructions received?
         <:subtitle>We'll send a new confirmation link to your inbox</:subtitle>
       </.header>

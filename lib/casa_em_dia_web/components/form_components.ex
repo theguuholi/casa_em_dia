@@ -20,6 +20,10 @@ defmodule CasaEmDiaWeb.FormComponents do
   attr :for, :any, required: true, doc: "the data structure for the form"
   attr :as, :any, default: nil, doc: "the server side parameter to collect all input under"
 
+  attr :compact, :boolean,
+    default: false,
+    doc: "removes wrapper spacing for composed wizard steps"
+
   attr :rest, :global,
     include: ~w(autocomplete name rel action enctype method novalidate target multipart),
     doc: "the arbitrary HTML attributes to apply to the form tag"
@@ -30,9 +34,12 @@ defmodule CasaEmDiaWeb.FormComponents do
   def simple_form(assigns) do
     ~H"""
     <.form :let={f} for={@for} as={@as} {@rest}>
-      <div class="mt-8 space-y-6">
+      <div class={if @compact, do: nil, else: "mt-8 space-y-6"}>
         {render_slot(@inner_block, f)}
-        <div :for={action <- @actions} class="mt-2 flex items-center justify-between gap-6">
+        <div
+          :for={action <- @actions}
+          class={if @compact, do: nil, else: "mt-2 flex flex-wrap items-center justify-between gap-3"}
+        >
           {render_slot(action, f)}
         </div>
       </div>

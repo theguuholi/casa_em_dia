@@ -9,8 +9,7 @@ são identificados como exemplos, sem inventar funcionalidades, aprovações ou 
 
 ## Tokens e composição
 
-A fonte de verdade está em `assets/css/app.css`, nos tokens de `:root`. O token
-`brand` do Tailwind acompanha `--color-brand` para os componentes existentes.
+A fonte de verdade está em `assets/css/app.css`, nos tokens de `:root`. As cores do Tailwind referenciam essas variáveis nos componentes existentes.
 
 | Token | Cor | Uso |
 | --- | --- | --- |
@@ -124,3 +123,42 @@ Use `update/2` ou `handle_event/3` quando o componente tiver preparação de est
 ou eventos próprios. Componentes que apenas recebem assigns usam o comportamento
 padrão do LiveView. O formulário compartilhado continua pertencendo à LiveView;
 não duplicar changesets nem salvar cada etapa separadamente.
+
+## Reúso de estilos nas páginas
+
+Componha páginas com os componentes existentes e utilities do Tailwind antes de
+acrescentar CSS. As cores `ink`, `muted`, `brand`, `paper`, `line` e `accent` do
+Tailwind apontam para as variáveis de `:root`; não duplique a paleta.
+
+- `.ui-panel` define apenas superfície: fundo branco, borda e cantos de 12 px.
+  O elemento semântico, padding, espaçamento e grid pertencem ao function component.
+- Use `.header`, `.text-link` e `.ui-button` existentes. Não sobrescreva títulos por ID.
+- InputComponents define altura mínima dos inputs/selects e estados readonly/disabled.
+  Use o atributo `[readonly]` para distinguir campos somente leitura de tipos editáveis
+  que também correspondem à pseudoclasse CSS `:read-only`.
+- Layouts são mobile-first, com utilities responsivas no HEEx. A ordem visual deve
+  acompanhar a ordem do DOM. `.app-main` já define largura e margens da aplicação.
+- CSS adicional deve representar um padrão reutilizável ou uma necessidade específica
+  demonstrada. Não criar um bloco de CSS para cada nova página nem classes que só
+  renomeiam uma utility. IDs continuam destinados à acessibilidade e aos testes.
+
+### Primitivas compartilhadas
+
+Todas as famílias de páginas (landing, autenticação, conta, projetos e planejamento)
+compõem os mesmos padrões. Use apenas os que correspondem ao conteúdo:
+
+| Classe | Responsabilidade |
+| --- | --- |
+| `ui-panel` / `ui-panel-body` | Superfície e espaçamento interno, separados para permitir grids e cabeçalhos de painel. |
+| `ui-title` / `ui-heading` | Título de página e título de seção. O header existente usa ui-title. |
+| `ui-help` / `ui-caption` | Texto auxiliar normal e compacto. |
+| `ui-summary` | Controle expansível com área de toque e foco. |
+| `ui-stat` | Valor destacado, com números tabulares e quebra de texto. |
+| `ui-fields` | Grid responsivo de campos, uma coluna no celular. |
+| `ui-action-link` / `text-link` | Ação de navegação e link textual. |
+| `ui-button` / `ui-button-danger` | Ações normais e destrutivas, incluindo movimento reduzido. |
+
+O `simple_form` mantém seu espaçamento padrão; `compact` retira apenas o
+espaçamento dos wrappers para formulários compostos por etapas. Não sobrescreva
+os wrappers com seletores descendentes ou `!important`. Cores de erro, sucesso e
+alerta permanecem semânticas e acompanham mensagens, nunca substituem texto.

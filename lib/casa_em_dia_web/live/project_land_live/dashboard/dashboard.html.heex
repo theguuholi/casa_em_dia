@@ -1,71 +1,91 @@
 <section
   id="land-analysis"
-  class="land-dashboard"
+  class="ui-panel mb-6 overflow-hidden"
   aria-labelledby="land-analysis-title"
   data-tone={@dashboard.tone}
 >
-  <header class="land-dashboard-header">
-    <h2 id="land-analysis-title">Diagnóstico do terreno</h2>
-    <span id="diagnosis-mode" class="land-mode">{if @saved?,
+  <header class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+    <h2 id="land-analysis-title" class="ui-heading">Diagnóstico do terreno</h2>
+    <span
+      id="diagnosis-mode"
+      class="rounded-full bg-paper px-3 py-1 text-center text-xs font-medium text-brand"
+    >{if @saved?,
       do: "Diagnóstico salvo",
       else: "Em edição · prévia"}</span>
   </header>
-  <dl class="land-metrics" aria-live="polite">
-    <div>
-      <dt>Veredito final</dt>
-      <dd id="land-status" class="land-status">{@dashboard.status}</dd>
-      <dd class="land-help">
+  <dl class="grid grid-cols-2 sm:grid-cols-3" aria-live="polite">
+    <div class="min-w-0 border-t border-line p-4 first:col-span-2 first:border-t-0 last:border-l sm:border-t-0 sm:px-5 sm:py-6 sm:first:col-span-1">
+      <dt class="ui-caption mb-2">Veredito final</dt>
+      <dd
+        id="land-status"
+        class="ui-stat data-[tone=good]:text-emerald-800 data-[tone=warning]:text-amber-800"
+        data-tone={@dashboard.tone}
+      >
+        {@dashboard.status}
+      </dd>
+      <dd class="ui-caption mt-1">
         {if @saved?,
           do: "Calculado com as informações salvas do terreno.",
           else: "Resultado preliminar. Confirme ao salvar."}
       </dd>
     </div>
-    <div>
-      <dt>Custo real total de implantação</dt><dd id="land-total">{@dashboard.total}</dd><dd class="land-help">
+    <div class="min-w-0 border-t border-line p-4 first:col-span-2 first:border-t-0 last:border-l sm:border-t-0 sm:px-5 sm:py-6 sm:first:col-span-1">
+      <dt class="ui-caption mb-2">Custo real total de implantação</dt><dd
+        id="land-total"
+        class="ui-stat"
+      >
+        {@dashboard.total}
+      </dd><dd class="ui-caption mt-1">
         Terreno + contenção + solução de água/esgoto
       </dd>
     </div>
-    <div>
-      <dt>Diferença vs. valor de mercado</dt><dd
+    <div class="min-w-0 border-t border-line p-4 first:col-span-2 first:border-t-0 last:border-l sm:border-t-0 sm:px-5 sm:py-6 sm:first:col-span-1">
+      <dt class="ui-caption mb-2">Diferença vs. valor de mercado</dt><dd
         id="land-difference"
+        class="ui-stat data-[tone=good]:text-emerald-800 data-[tone=warning]:text-amber-800"
         data-tone={@dashboard.comparison_tone}
       >
         {@dashboard.difference}
-      </dd><dd class="land-help">{@dashboard.comparison}</dd><dd class="land-help">
+      </dd><dd class="ui-caption mt-1">{@dashboard.comparison}</dd><dd class="ui-caption mt-1">
         Referência: {@dashboard.reference}
       </dd>
     </div>
   </dl>
-  <p :if={!@dashboard.valid?} id="analysis-pending" class="land-validation" role="status">
+  <p
+    :if={!@dashboard.valid?}
+    id="analysis-pending"
+    class="px-5 py-4 text-sm text-rose-800"
+    role="status"
+  >
     Preencha a área e corrija os campos inválidos para visualizar a análise.
   </p>
-  <div class="land-alerts">
-    <div>
-      <.icon name="hero-arrow-trending-up" class="h-4 w-4" /><span>Declividade
-      <strong id="land-slope">{@dashboard.slope}</strong></span>
+  <div class="grid grid-cols-2 gap-4 border-y border-line bg-paper px-5 py-3 text-xs sm:grid-cols-3">
+    <div class="flex min-w-0 items-start gap-2 text-muted">
+      <.icon name="hero-arrow-trending-up" class="mt-0.5 h-4 w-4 shrink-0" /><span>Declividade
+      <strong class="mt-1 block font-semibold text-ink" id="land-slope">{@dashboard.slope}</strong></span>
     </div>
-    <div>
-      <.icon name="hero-sun" class="h-4 w-4" /><span>Orientação solar
-      <strong id="land-solar">{@dashboard.solar}</strong></span>
+    <div class="flex min-w-0 items-start gap-2 text-muted">
+      <.icon name="hero-sun" class="mt-0.5 h-4 w-4 shrink-0" /><span>Orientação solar
+      <strong class="mt-1 block font-semibold text-ink" id="land-solar">{@dashboard.solar}</strong></span>
     </div>
-    <div>
-      <.icon name="hero-document-check" class="h-4 w-4" /><span>Itens marcados “Não”
-      <strong id="land-documents">{@dashboard.documents}</strong></span>
+    <div class="flex min-w-0 items-start gap-2 text-muted">
+      <.icon name="hero-document-check" class="mt-0.5 h-4 w-4 shrink-0" /><span>Itens marcados “Não”
+      <strong class="mt-1 block font-semibold text-ink" id="land-documents">{@dashboard.documents}</strong></span>
     </div>
   </div>
-  <details id="diagnosis-details" class="land-diagnosis-details">
-    <summary>Ver composição do custo e regras do diagnóstico</summary>
+  <details id="diagnosis-details" class="px-5 py-3">
+    <summary class="ui-summary">Ver composição do custo e regras do diagnóstico</summary>
     <.list>
       <:item :for={{label, value} <- @dashboard.rows} title={label}>{value}</:item>
     </.list>
-    <p class="land-help mt-4">
+    <p class="ui-caption mt-4">
       A estimativa de contenção depende do custo base da construção, ainda não disponível neste cadastro. Quando necessário, os valores de contenção e implantação ficam aguardando essa informação.
     </p>
-    <p id="land-applicability" class="land-help mt-3">
+    <p id="land-applicability" class="ui-caption mt-3">
       Este diagnóstico se aplica à construção em terreno próprio.
     </p>
   </details>
-  <p class="land-dashboard-note">
+  <p class="ui-caption border-t border-line px-5 py-2">
     O diagnóstico apresenta estimativas e alertas para orientar a análise do terreno. Não substitui uma avaliação técnica ou jurídica do imóvel.
   </p>
 </section>

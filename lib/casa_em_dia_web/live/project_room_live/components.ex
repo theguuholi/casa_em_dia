@@ -21,11 +21,13 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Components do
       id="program-form"
       phx-change="validate"
       phx-submit="validate"
-      class="rooms-editor"
     >
       <.room_summary form={@form} summary={@summary} typologies={@typologies} />
-      <div class="rooms-status" role="status" aria-live="polite">
-        <span class="rooms-saving">Salvando…</span><span id="save-status" class="rooms-saved">{@status}</span>
+      <div class="my-4 text-sm text-muted" role="status" aria-live="polite">
+        <span class="hidden phx-change-loading:inline">Salvando…</span><span
+          id="save-status"
+          class="phx-change-loading:hidden"
+        >{@status}</span>
       </div>
       <p :for={{_field, error} <- @form.errors} class="mb-4 text-sm text-red-800" role="alert">
         {translate_error(error)}
@@ -34,17 +36,23 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Components do
         <span class="text-sm">Ambiente removido da lista.</span>
         <.button type="button" id="undo-remove" phx-click="undo">Desfazer</.button>
       </div>
-      <div :if={@form[:rooms].value == []} id="rooms-empty" class="rooms-empty">
-        <h2>Quais ambientes sua casa precisa ter?</h2>
-        <p>Adicione um ambiente abaixo. Escolha uma sugestão ou escreva um nome.</p>
+      <div
+        :if={@form[:rooms].value == []}
+        id="rooms-empty"
+        class="rounded-xl border border-dashed border-line p-8 text-center"
+      >
+        <h2 class="mb-2 ui-heading">Quais ambientes sua casa precisa ter?</h2>
+        <p class="text-muted">
+          Adicione um ambiente abaixo. Escolha uma sugestão ou escreva um nome.
+        </p>
       </div>
       <%!-- section>form>div#rooms-list>fieldset#room-UUID>legend+div --%>
       <div id="rooms-list" class="space-y-4">
         <.inputs_for :let={room} field={@form[:rooms]}>
-          <fieldset id={"room-#{room[:id].value}"} class="room-fields">
+          <fieldset id={"room-#{room[:id].value}"} class="ui-panel min-w-0 p-4 sm:p-5">
             <legend class="sr-only">Ambiente {room.index + 1}</legend>
-            <div class="room-inputs">
-              <div>
+            <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_44px]">
+              <div class="min-w-0">
                 <.input
                   field={room[:name]}
                   id={"room-#{room[:id].value}-name"}
@@ -53,7 +61,7 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Components do
                   phx-debounce="400"
                 />
               </div>
-              <div>
+              <div class="min-w-0">
                 <.input
                   field={room[:priority]}
                   id={"room-#{room[:id].value}-priority"}
@@ -62,7 +70,7 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Components do
                   options={[{"Necessidade", :need}, {"Desejo", :wish}]}
                 />
               </div>
-              <div>
+              <div class="min-w-0">
                 <.input
                   field={room[:frequency]}
                   id={"room-#{room[:id].value}-frequency"}
@@ -75,7 +83,7 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Components do
                   phx-debounce="400"
                 />
               </div>
-              <div>
+              <div class="min-w-0">
                 <.input
                   field={room[:area]}
                   id={"room-#{room[:id].value}-area"}
@@ -88,6 +96,7 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Components do
               <.button
                 type="button"
                 variant="danger"
+                class="self-end px-3"
                 id={"remove-room-#{room[:id].value}"}
                 phx-click="remove"
                 phx-value-id={room[:id].value}
@@ -113,10 +122,13 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Components do
   @spec room_summary(map()) :: Phoenix.LiveView.Rendered.t()
   def room_summary(assigns) do
     ~H"""
-    <section class="rooms-summary" aria-labelledby="area-title">
+    <section
+      class="grid gap-6 rounded-xl border border-line bg-accent p-5 sm:grid-cols-2 sm:p-6"
+      aria-labelledby="area-title"
+    >
       <div>
-        <h2 id="area-title">Área construída estimada</h2>
-        <p class="rooms-total">
+        <h2 id="area-title" class="text-sm font-semibold">Área construída estimada</h2>
+        <p class="my-2 text-4xl font-semibold tabular-nums">
           <span id="built-area">{@summary.built}</span> <span class="text-lg">m²</span>
         </p>
         <p class="text-sm">
@@ -148,9 +160,9 @@ defmodule CasaEmDiaWeb.ProjectRoomLive.Components do
   @spec add_room(map()) :: Phoenix.LiveView.Rendered.t()
   def add_room(assigns) do
     ~H"""
-    <section aria-labelledby="add-title" class="rooms-add">
-      <h2 id="add-title" class="text-lg font-semibold">Adicionar ambiente</h2>
-      <p class="mt-1 text-sm">
+    <section aria-labelledby="add-title" class="ui-panel ui-panel-body mt-6">
+      <h2 id="add-title" class="ui-heading">Adicionar ambiente</h2>
+      <p class="mt-1 text-sm text-muted">
         Use nomes separados para quarto, banheiro e closet. As sugestões são opcionais.
       </p>
       <.form

@@ -1,6 +1,9 @@
-<section class="auth-form-shell auth-panel" aria-labelledby="registration-title">
-  <h1 id="registration-title">Criar sua conta</h1>
-  <p class="auth-description">
+<section
+  class="mx-auto w-full max-w-md ui-panel ui-panel-body"
+  aria-labelledby="registration-title"
+>
+  <h1 id="registration-title" class="ui-title">Criar sua conta</h1>
+  <p class="ui-help mt-3">
     Já tem uma conta?
     <.link id="registration-login" navigate={~p"/users/log_in"} class="text-link">Entrar</.link>
   </p>
@@ -24,7 +27,7 @@
         aria-describedby="password-guidance"
         required
       />
-      <p id="password-guidance" class="password-help">
+      <p id="password-guidance" class="ui-help mt-2">
         Use pelo menos 12 caracteres, com maiúscula, minúscula e número ou símbolo.
       </p>
     </div>

@@ -50,10 +50,10 @@ defmodule CasaEmDiaWeb.CoreComponents do
     ~H"""
     <header class={[@actions != [] && "flex flex-wrap items-center justify-between gap-6", @class]}>
       <div>
-        <h1 id={@title_id} class="text-lg font-semibold leading-8 text-zinc-800">
+        <h1 id={@title_id} class="ui-title">
           {render_slot(@inner_block)}
         </h1>
-        <p :if={@subtitle != []} class="mt-2 text-sm leading-6 text-zinc-600">
+        <p :if={@subtitle != []} class="mt-2 ui-help">
           {render_slot(@subtitle)}
         </p>
       </div>
@@ -78,7 +78,7 @@ defmodule CasaEmDiaWeb.CoreComponents do
     <div class={@class}>
       <.link
         navigate={@navigate}
-        class="text-sm font-semibold leading-6 text-zinc-900 hover:text-zinc-700"
+        class="text-link inline-flex min-h-11 items-center gap-2 text-sm"
       >
         <.icon name="hero-arrow-left-solid" class="h-3 w-3" />
         {render_slot(@inner_block)}

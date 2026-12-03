@@ -1,18 +1,21 @@
 <section
   id="step-documentos"
   aria-labelledby="documentos-title"
-  class="land-step-panel"
+  class="ui-panel-body"
 >
-  <h2 id="documentos-title">Checklist jurídico e documental</h2>
-  <p class="land-step-intro">
+  <h2 id="documentos-title" class="ui-heading">Checklist jurídico e documental</h2>
+  <p class="ui-help mb-6 mt-2 max-w-2xl">
     Registre a situação de cada verificação com Sim ou Não.
   </p>
-  <div class="land-checks">
+  <div>
     <p :for={error <- @form[:checks].errors} id="land-checks-error" role="alert">
       {translate_error(error)}
     </p>
     <.inputs_for :let={check_form} field={@form[:checks]}>
-      <div id={"check-#{check_form[:key].value}"} class="land-check-row">
+      <div
+        id={"check-#{check_form[:key].value}"}
+        class="border-b border-line py-4 first:pt-0 [&>div]:grid [&>div]:items-center [&>div]:gap-3 sm:[&>div]:grid-cols-[1fr_150px]"
+      >
         <input type="hidden" name={check_form[:key].name} value={check_form[:key].value} />
         <.input
           field={check_form[:answer]}

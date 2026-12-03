@@ -5,8 +5,8 @@ defmodule CasaEmDiaWeb.UserResetPasswordLive do
 
   def render(assigns) do
     ~H"""
-    <div class="auth-form-shell auth-panel">
-      <.header class="text-center">Reset Password</.header>
+    <div class="mx-auto w-full max-w-md ui-panel ui-panel-body">
+      <.header>Reset Password</.header>
 
       <.simple_form
         for={@form}
@@ -18,7 +18,7 @@ defmodule CasaEmDiaWeb.UserResetPasswordLive do
           Oops, something went wrong! Please check the errors below.
         </.error>
 
-        <p id="password-guidance" class="text-sm text-zinc-600">
+        <p id="password-guidance" class="text-sm text-muted">
           Use pelo menos 12 caracteres, com maiúscula, minúscula e número ou símbolo.
         </p>
         <.input

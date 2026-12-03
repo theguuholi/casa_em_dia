@@ -34,7 +34,7 @@
     <p
       :if={@cities == [] and @form[:state_id].value not in [nil, ""]}
       id="cities-empty"
-      class="text-sm text-zinc-600"
+      class="text-sm text-muted"
     >
       Nenhuma cidade disponível para este estado.
     </p>
@@ -68,6 +68,15 @@
       required
     />
     <.input
+      field={@form[:available_capital]}
+      label="Capital disponível (R$)"
+      inputmode="decimal"
+      placeholder="0.00"
+    />
+    <p class="text-sm text-muted">
+      Usado para comparar seus recursos com o Orçamento real. Pode preencher depois.
+    </p>
+    <.input
       field={@form[:target_months]}
       type="number"
       label="Prazo para estar morando no imóvel (meses)"
@@ -99,8 +108,8 @@
       options={[{"Baixo", :low}, {"Normal", :normal}, {"Alto", :high}]}
       required
     />
-    <p class="text-sm text-zinc-600">
-      Referência para um orçamento futuro. Este cadastro não calcula o CUB.
+    <p class="text-sm text-muted">
+      O padrão é usado no CUB de referência e no acabamento do Orçamento real.
     </p>
     <:actions>
       <.button type="submit" phx-disable-with="Salvando...">Salvar projeto</.button>

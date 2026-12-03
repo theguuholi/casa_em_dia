@@ -9,10 +9,10 @@
   <div
     :if={@empty?}
     id="projects-empty"
-    class="mt-8 rounded-xl border border-dashed border-slate-300 p-8 text-center"
+    class="mt-8 rounded-xl border border-dashed border-line p-8 text-center"
   >
-    <h2 class="text-lg font-semibold">Sua próxima obra começa aqui</h2>
-    <p class="mt-2 text-sm text-zinc-600">
+    <h2 class="ui-heading">Sua próxima obra começa aqui</h2>
+    <p class="mt-2 text-sm text-muted">
       Cadastre o endereço e os objetivos do seu primeiro projeto.
     </p>
   </div>
@@ -20,20 +20,23 @@
     <article
       :for={{dom_id, project} <- @streams.projects}
       id={dom_id}
-      class="project-card rounded-xl border p-6"
+      class="ui-panel transition-colors duration-200 focus-within:border-brand focus-within:bg-paper motion-reduce:transition-none [@media(hover:hover)]:hover:border-brand [@media(hover:hover)]:hover:bg-paper rounded-xl border p-6"
     >
-      <h2 class="break-words text-lg font-semibold">
-        <.link navigate={~p"/projects/#{project}"} class="project-title-link">{project.name}</.link>
+      <h2 class="break-words ui-heading">
+        <.link
+          navigate={~p"/projects/#{project}"}
+          class="text-ink underline decoration-transparent underline-offset-4 transition-colors hover:text-brand hover:decoration-current focus-visible:text-brand focus-visible:decoration-current motion-reduce:transition-none"
+        >{project.name}</.link>
       </h2>
-      <p class="mt-2 text-sm text-zinc-600">
+      <p class="mt-2 text-sm text-muted">
         {project.city.name} / {project.city.state.abbreviation}
       </p>
-      <p class="mt-1 break-words text-sm text-zinc-600">{project.address}</p>
+      <p class="mt-1 break-words text-sm text-muted">{project.address}</p>
       <nav
         aria-label={"Ações de #{project.name}"}
-        class="project-actions mt-5 flex flex-wrap items-center justify-between gap-3 pt-3 text-sm"
+        class="border-t border-line mt-5 flex flex-wrap items-center justify-between gap-3 pt-3 text-sm"
       >
-        <.link navigate={~p"/projects/#{project}/edit"} class="project-edit-link">
+        <.link navigate={~p"/projects/#{project}/edit"} class="ui-action-link">
           <.icon name="hero-pencil-square" class="h-4 w-4" /> Editar
         </.link>
         <.button
