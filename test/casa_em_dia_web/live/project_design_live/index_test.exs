@@ -134,7 +134,7 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.IndexTest do
       |> render_submit()
 
       assert has_element?(view, "#design-actual", "R$1,500.50")
-      assert has_element?(view, "#design-count", "1")
+      refute has_element?(view, "#history-architecture li:nth-child(2)")
       assert has_element?(view, "#history-architecture", "Entrada corrigida")
       assert has_element?(view, "#history-architecture time[datetime='2026-12-03']")
       refute has_element?(view, "#edit-expense-form, #excess-architecture")
@@ -284,6 +284,7 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.IndexTest do
       assert has_element?(budget, "#budget-save-status", "Salvo")
       {:ok, reloaded, _} = live(conn, ~p"/projects/#{project}/design-costs")
       assert has_element?(reloaded, "#design-reference", "R$32,200.00")
+      assert has_element?(reloaded, "#design-planned", "R$53,642.34")
       assert has_element?(reloaded, "#design-actual", "R$15,000.00")
       refute has_element?(reloaded, "#excess-architecture")
       result = reloaded |> element("#design-back", "Voltar ao cronograma") |> render_click()
@@ -314,9 +315,9 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.IndexTest do
       end
 
       assert has_element?(view, "#design-actual", "R$60.06")
-      assert has_element?(view, "#design-count", "6")
+      assert has_element?(view, "#design-planned", "R$34,322.34")
       {:ok, other_view, _} = live(conn, ~p"/projects/#{other}/design-costs")
-      assert has_element?(other_view, "#design-count", "0")
+      assert has_element?(other_view, "#design-actual", "R$0.00")
       refute has_element?(other_view, "[id^='history-']")
     end
 

@@ -110,6 +110,7 @@ defmodule CasaEmDia.DesignCostsTest do
     assert empty.count == 0
     assert empty.reference == CasaEmDia.Budgets.Estimate.money(Decimal.mult(empty.area, 10_000))
     assert empty.fee_per_m2 == Money.new(10_000)
+    assert empty.planned_total == Money.add(empty.reference, Money.new(2_144_234))
 
     for item <- empty.items do
       {:ok, expense} = DesignCosts.create_expense(scope, project.id, item.key, attrs())

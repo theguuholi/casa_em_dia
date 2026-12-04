@@ -139,6 +139,7 @@ defmodule CasaEmDia.DesignCosts do
       actual: total(expenses),
       count: length(expenses),
       reference: reference,
+      planned_total: Money.new(Enum.sum(Enum.map(items, & &1.planned.amount))),
       area: estimate.area,
       fee_per_m2: budget.fee_per_m2
     }
