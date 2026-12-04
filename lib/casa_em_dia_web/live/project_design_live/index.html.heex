@@ -1,8 +1,12 @@
 <section aria-labelledby="design-title">
-  <.link id="design-back" navigate={~p"/projects/#{@summary.project}"} class="ui-action-link"><.icon
+  <.link
+    id="design-back"
+    navigate={~p"/planning-preview?#{@calendar_params}"}
+    class="ui-action-link"
+  ><.icon
     name="hero-arrow-left"
     class="h-4 w-4"
-  />{@summary.project.name}</.link>
+  />Voltar ao cronograma</.link>
   <.header title_id="design-title" class="my-6">
     Projetos e aprovações<:subtitle>Pagamentos por item · {@summary.project.name}</:subtitle>
   </.header>

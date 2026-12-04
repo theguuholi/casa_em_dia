@@ -3,7 +3,7 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.Index do
   alias CasaEmDia.DesignCosts
 
   @impl true
-  def mount(%{"project_id" => id}, _session, socket) do
+  def mount(%{"project_id" => id} = params, _session, socket) do
     summary = DesignCosts.summary(socket.assigns.current_scope, id)
 
     forms =
@@ -15,6 +15,10 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.Index do
     {:ok,
      assign(socket,
        summary: summary,
+       calendar_params:
+         params
+         |> Map.take(["start_date", "checked"])
+         |> Map.merge(%{"project_id" => id, "selected" => "1"}),
        forms: forms,
        editing: nil,
        edit_form: nil,

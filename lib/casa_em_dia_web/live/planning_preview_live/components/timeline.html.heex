@@ -153,7 +153,8 @@
               }
               navigate={
                 if @project && stage.id == 1,
-                  do: ~p"/projects/#{@project}/design-costs",
+                  do:
+                    ~p"/projects/#{@project}/design-costs?#{Map.take(@calendar_params, ["start_date", "checked"])}",
                   else:
                     ~p"/planning-preview/stage?#{if stage.id == 1, do: @calendar_params, else: Map.put(@calendar_params, "stage", stage.id)}"
               }
@@ -240,7 +241,8 @@
         id="preview-selected-link"
         navigate={
           if @project && @selected_stage.id == 1,
-            do: ~p"/projects/#{@project}/design-costs",
+            do:
+              ~p"/projects/#{@project}/design-costs?#{Map.take(@calendar_params, ["start_date", "checked"])}",
             else:
               ~p"/planning-preview/stage?#{if @selected_stage.id == 1, do: @calendar_params, else: Map.put(@calendar_params, "stage", @selected_stage.id)}"
         }

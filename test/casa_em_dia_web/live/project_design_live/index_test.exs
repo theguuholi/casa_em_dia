@@ -6,6 +6,20 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.IndexTest do
   describe "Registro dos pagamentos de projetos e aprovações" do
     setup :register_and_log_in_user
 
+    test "volta da etapa ao cronograma mantendo o mês selecionado", %{conn: conn, user: user} do
+      project = project_fixture(user)
+      params = %{"project_id" => project.id, "selected" => "1", "start_date" => "2026-11-01"}
+      {:ok, timeline, _} = live(conn, ~p"/planning-preview?#{params}")
+      result = timeline |> element("#preview-stage-link") |> render_click()
+      assert_redirect(timeline, ~p"/projects/#{project}/design-costs?start_date=2026-11-01")
+      {:ok, stage, _} = follow_redirect(result, conn)
+      result = stage |> element("#design-back", "Voltar ao cronograma") |> render_click()
+      assert_redirect(stage, ~p"/planning-preview?#{params}")
+      {:ok, timeline, _} = follow_redirect(result, conn)
+      assert has_element?(timeline, "#planning-title", "Planejamento da obra")
+      assert has_element?(timeline, "input[name='calendar[start_date]'][value='2026-11']")
+    end
+
     test "checklist conclui a etapa, persiste e permite reabrir sem registrar gastos", %{
       conn: conn,
       user: user
@@ -272,10 +286,15 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.IndexTest do
       assert has_element?(reloaded, "#design-reference", "R$32,200.00")
       assert has_element?(reloaded, "#design-actual", "R$15,000.00")
       refute has_element?(reloaded, "#excess-architecture")
-      result = reloaded |> element("#design-back", project.name) |> render_click()
-      assert_redirect(reloaded, ~p"/projects/#{project}")
-      {:ok, dashboard, _} = follow_redirect(result, conn)
-      assert has_element?(dashboard, "#project-title", project.name)
+      result = reloaded |> element("#design-back", "Voltar ao cronograma") |> render_click()
+
+      assert_redirect(
+        reloaded,
+        ~p"/planning-preview?#{%{"project_id" => project.id, "selected" => "1"}}"
+      )
+
+      {:ok, timeline, _} = follow_redirect(result, conn)
+      assert has_element?(timeline, "#planning-title", "Planejamento da obra")
     end
 
     test "seis itens e outro projeto mantêm históricos independentes", %{conn: conn, user: user} do
