@@ -164,9 +164,9 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
       assert has_element?(view, "#payment-1-1-1", "Parcela inicial")
       refute has_element?(view, "#preview-new-expense, #preview-edit-expense")
       assert has_element?(view, "#payment-history-1-1 summary", "Ver 1 lançamento")
-      assert has_element?(view, "#edit-payment-1-1-1 summary", "Editar lançamento")
-      assert has_element?(view, "#edit-amount-1-1-1[value='R$12,000.00']")
-      assert has_element?(view, "#edit-save-1-1-1[disabled]")
+      assert has_element?(view, "#edit-payment-1-1-1", "Lançamento de exemplo")
+      refute has_element?(view, "#edit-save-1-1-1")
+      assert has_element?(view, "#edit-payment-1-1-1 a[href='/projects/new']")
       refute has_element?(view, "#payment-amount-1-1")
       assert has_element?(view, "#new-payment-1-1 a[href='/projects/new']")
       refute has_element?(view, "#cost-item-1-2 [id^='payment-history-']")
@@ -228,15 +228,9 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
 
       assert has_element?(view, "#expense-title", "Editar lançamento")
 
-      assert has_element?(
-               view,
-               "#expense-description[value='Entrada do projeto arquitetônico executivo']"
-             )
-
-      assert has_element?(view, "#expense-amount[value='R$12,000.00']")
-      assert has_element?(view, "#expense-date[value='2027-01-12']")
-      assert has_element?(view, "#expense-reason", "Parcela inicial")
-      assert has_element?(view, "#expense-save[disabled]", "Salvar alteração")
+      assert has_element?(view, "#expense-projects", "escolha o lançamento no histórico")
+      assert has_element?(view, "#expense-projects a[href='/projects/new']")
+      refute has_element?(view, "#expense-save, input, textarea")
     end
   end
 

@@ -11,83 +11,23 @@
     {if @editing?, do: "Editar lançamento", else: "Registrar gasto"}
     <:subtitle>Projetos e aprovações · prévia visual</:subtitle>
   </.header>
-  <p
-    :if={@editing?}
-    id="preview-notice"
-    class="mb-6 rounded-lg border border-line bg-accent p-4 text-sm"
-  >
-    Demonstração do formulário. Os campos podem ser explorados, mas nenhum valor será salvo.
-  </p>
-  <section :if={not @editing?} id="expense-projects" class="ui-panel ui-panel-body">
+  <section id="expense-projects" class="ui-panel ui-panel-body">
     <p class="ui-help">
-      Selecione o projeto para registrar o pagamento dentro do item de Projetos e aprovações.
+      {if @editing?,
+        do: "Abra o projeto e escolha o lançamento no histórico do item para editar o pagamento.",
+        else:
+          "Selecione o projeto para registrar o pagamento dentro do item de Projetos e aprovações."}
     </p>
     <.link
       :for={project <- @registration_projects}
       navigate={~p"/projects/#{project}/design-costs"}
       class="ui-action-link mt-2"
-    >Registrar gasto em {project.name} <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
+    >{if @editing?, do: "Ver pagamentos de", else: "Registrar gasto em"} {project.name}
+    <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
     <.link
       :if={@registration_projects == []}
       navigate={~p"/projects/new"}
       class="ui-action-link mt-2"
     >Criar projeto para registrar gastos</.link>
-  </section>
-  <section
-    :if={@editing?}
-    class="ui-panel ui-panel-body"
-    aria-label="Campos de exemplo, sem envio"
-  >
-    <div class="ui-fields">
-      <div class="sm:col-span-2">
-        <.input
-          id="expense-description"
-          name="description"
-          label="O que foi pago?"
-          value={@expense && @expense.description}
-          placeholder="Ex.: parcela do projeto estrutural"
-        />
-      </div>
-      <.input
-        id="expense-amount"
-        name="amount"
-        label="Valor gasto (R$)"
-        inputmode="decimal"
-        placeholder="0.00"
-        value={@expense && @expense.amount}
-      />
-      <.input
-        id="expense-date"
-        name="date"
-        type="date"
-        label="Data do pagamento"
-        value={@expense && @expense.date}
-      />
-      <div class="sm:col-span-2">
-        <.input
-          id="expense-reason"
-          name="reason"
-          type="textarea"
-          label="Justificativa / contexto do gasto"
-          value={@expense && @expense.reason}
-          placeholder="Explique a parcela, o serviço ou o motivo do gasto."
-        />
-      </div>
-    </div>
-    <p id="expense-save-help" class="ui-help mt-5">
-      Salvar ficará disponível na etapa de implementação de gastos. O previsto e a referência original serão preservados.
-    </p>
-    <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
-      <.link
-        id="expense-cancel"
-        navigate={~p"/planning-preview/stage?#{@calendar_params}"}
-        class="ui-action-link"
-      >Voltar sem salvar</.link><.button
-        id="expense-save"
-        type="button"
-        disabled
-        aria-describedby="expense-save-help"
-      >{if @editing?, do: "Salvar alteração", else: "Registrar gasto"}</.button>
-    </div>
   </section>
 </section>
