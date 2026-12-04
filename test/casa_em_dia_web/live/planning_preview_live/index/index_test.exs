@@ -3,7 +3,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
   import Phoenix.LiveViewTest
   import CasaEmDia.AccountsFixtures
 
-  describe "Timeline compacta" do
+  describe "handle_params/3 - seleção da timeline" do
     setup :register_and_log_in_user
 
     test "selecionar etapa e mudar o mês preserva seleção e checklist", %{conn: conn} do
@@ -46,7 +46,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
     end
   end
 
-  describe "Checklist das etapas" do
+  describe "handle_params/3 - restauração dos checklists" do
     setup :register_and_log_in_user
 
     test "abrir a etapa e marcar seus itens preenche o círculo; desmarcar reabre", %{conn: conn} do
@@ -137,7 +137,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
     end
   end
 
-  describe "Projetos em paralelo com a obra" do
+  describe "handle_params/3 - projetos em paralelo" do
     setup :register_and_log_in_user
 
     test "projetos duram quatro meses sem seletor e sobrepõem as frentes liberadas", %{conn: conn} do
@@ -165,7 +165,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
     end
   end
 
-  describe "Calendário da timeline" do
+  describe "handle_event/3 - alteração do calendário" do
     setup :register_and_log_in_user
 
     test "alterar início desloca etapas, meses e sobreposições ao atravessar o ano", %{conn: conn} do
@@ -244,7 +244,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.IndexTest do
     end
   end
 
-  describe "Acesso e navegação na prévia" do
+  describe "handle_params/3 - acesso e navegação" do
     test "visitantes precisam entrar antes de acessar qualquer tela", %{conn: conn} do
       for path <- [
             ~p"/planning-preview",

@@ -40,10 +40,17 @@
           class="ui-action-link"
         ><.icon name="hero-chart-bar" class="h-5 w-5" />Orçamento real</.link>
       </li>
+      <li>
+        <.link
+          id="project-design-costs"
+          navigate={~p"/projects/#{@project}/design-costs"}
+          class="ui-action-link"
+        ><.icon name="hero-document-text" class="h-5 w-5" />Projetos e aprovações</.link>
+      </li>
     </ul>
     <.link
       id="project-planning-preview"
-      navigate={~p"/planning-preview"}
+      navigate={~p"/planning-preview?#{%{project_id: @project.id}}"}
       class="ui-action-link mt-2"
     ><.icon
       name="hero-calendar-days"

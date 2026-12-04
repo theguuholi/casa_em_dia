@@ -4,7 +4,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
   alias CasaEmDiaWeb.ComponentHost
   alias CasaEmDiaWeb.PlanningPreviewLive.{Components, Samples}
 
-  describe "Timeline com dados estáticos" do
+  describe "timeline/1 - calendário e etapas" do
     test "explica o calendário ilustrativo e as frentes simultâneas", %{conn: conn} do
       view = component(conn, :timeline, Samples.timeline())
 
@@ -88,7 +88,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
     end
   end
 
-  describe "Detalhe financeiro da etapa" do
+  describe "stage/1 - detalhe financeiro da etapa" do
     test "separa o executivo e cada item do previsto dos gastos", %{conn: conn} do
       stage = hd(Samples.stages())
 
@@ -164,11 +164,11 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
       assert has_element?(view, "#payment-1-1-1", "Parcela inicial")
       refute has_element?(view, "#preview-new-expense, #preview-edit-expense")
       assert has_element?(view, "#payment-history-1-1 summary", "Ver 1 lançamento")
-      assert has_element?(view, "#edit-payment-1-1-1 summary", "Editar lançamento")
-      assert has_element?(view, "#edit-amount-1-1-1[value='R$12,000.00']")
-      assert has_element?(view, "#edit-save-1-1-1[disabled]")
-      assert has_element?(view, "#payment-amount-1-1[placeholder='0.00']")
-      refute has_element?(view, "#payment-amount-1-1[value]")
+      assert has_element?(view, "#edit-payment-1-1-1", "Lançamento de exemplo")
+      refute has_element?(view, "#edit-save-1-1-1")
+      assert has_element?(view, "#edit-payment-1-1-1 a[href='/projects/new']")
+      refute has_element?(view, "#payment-amount-1-1")
+      assert has_element?(view, "#new-payment-1-1 a[href='/projects/new']")
       refute has_element?(view, "#cost-item-1-2 [id^='payment-history-']")
     end
 
@@ -212,44 +212,11 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
     end
   end
 
-  describe "Formulários apenas visuais" do
-    test "novo gasto tem campos rotulados e não permite envio", %{conn: conn} do
+  describe "expense/1 - formulários apenas visuais" do
+    test "registro antigo orienta criar projeto sem formulário desabilitado", %{conn: conn} do
       view = component(conn, :expense, %{editing?: false, expense: nil})
-
-      for id <- ["description", "amount", "date", "reason"] do
-        assert has_element?(view, "label[for='expense-#{id}']")
-        assert has_element?(view, "#expense-#{id}")
-      end
-
-      assert has_element?(view, "#expense-save[type='button'][disabled]", "Registrar gasto")
-      assert has_element?(view, "#expense-save-help", "Salvar ficará disponível")
-
-      assert has_element?(
-               view,
-               "#expense-description[type='text'][name='description'][placeholder='Ex.: parcela do projeto estrutural']"
-             )
-
-      assert has_element?(
-               view,
-               "#expense-amount[name='amount'][inputmode='decimal'][placeholder='0.00']"
-             )
-
-      assert has_element?(view, "#expense-date[type='date'][name='date']")
-      assert has_element?(view, "textarea#expense-reason[name='reason']")
-      assert has_element?(view, "#expense-save[aria-describedby='expense-save-help']")
-
-      assert has_element?(
-               view,
-               "#expense-back[href='/planning-preview/stage'][data-phx-link='redirect']"
-             )
-
-      assert has_element?(
-               view,
-               "#expense-cancel[href='/planning-preview/stage'][data-phx-link='redirect']"
-             )
-
-      assert has_element?(view, "#preview-notice", "nenhum valor será salvo")
-      refute has_element?(view, "form, [phx-change], [phx-submit], dialog")
+      assert has_element?(view, "#expense-projects a[href='/projects/new']", "Criar projeto")
+      refute has_element?(view, "#expense-save, input, textarea")
     end
 
     test "edição apresenta o lançamento de exemplo com justificativa", %{conn: conn} do
@@ -261,15 +228,9 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
 
       assert has_element?(view, "#expense-title", "Editar lançamento")
 
-      assert has_element?(
-               view,
-               "#expense-description[value='Entrada do projeto arquitetônico executivo']"
-             )
-
-      assert has_element?(view, "#expense-amount[value='R$12,000.00']")
-      assert has_element?(view, "#expense-date[value='2027-01-12']")
-      assert has_element?(view, "#expense-reason", "Parcela inicial")
-      assert has_element?(view, "#expense-save[disabled]", "Salvar alteração")
+      assert has_element?(view, "#expense-projects", "escolha o lançamento no histórico")
+      assert has_element?(view, "#expense-projects a[href='/projects/new']")
+      refute has_element?(view, "#expense-save, input, textarea")
     end
   end
 
@@ -278,6 +239,8 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
       Map.merge(
         %{
           calendar_params: %{},
+          project: nil,
+          registration_projects: [],
           selected_stage: hd(Samples.timeline().stages),
           completed_ids: [],
           progress: Samples.checklist(nil).stage_progress[1],

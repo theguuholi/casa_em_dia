@@ -26,4 +26,14 @@ defmodule CasaEmDia.ProjectsFixtures do
 
     Projects.get_project!(Scope.for_user(user), project.id)
   end
+
+  def legacy_design_project_fixture(user) do
+    project = project_fixture(user)
+
+    CasaEmDia.DesignCosts.save_checklist(Scope.for_user(user), project.id, %{
+      "architecture" => "true"
+    })
+
+    project
+  end
 end

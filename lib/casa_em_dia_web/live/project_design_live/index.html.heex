@@ -1,0 +1,85 @@
+<section aria-labelledby="design-title">
+  <.link
+    id="design-back"
+    navigate={~p"/planning-preview?#{@calendar_params}"}
+    class="ui-action-link"
+  ><.icon name="hero-arrow-left" class="h-4 w-4" />Voltar ao cronograma</.link>
+  <.header title_id="design-title" class="my-6">
+    Projetos e aprovações<:subtitle>
+      {@summary.project.name} · Entregas, contratação e pagamentos
+    </:subtitle>
+  </.header>
+  <.financial_summary summary={@summary} />
+  <.stage_progress summary={@summary} />
+  <.legacy_checklist checks={@summary.checklist} checked={@summary.project.design_checked_items} />
+  <p class="ui-help mb-6">
+    Confira se os honorários já incluem complementares. Informe apenas a parcela atribuída a cada item para não contar o mesmo contrato duas vezes.
+  </p>
+  <div id="design-items" class="space-y-3">
+    <article
+      :for={item <- @summary.items}
+      id={"item-#{item.key}"}
+      class="ui-panel overflow-hidden"
+    >
+      <.item_header
+        item={item}
+        project={@summary.project}
+        query={@query}
+        expanded={@active_item == item.key}
+      />
+      <section
+        :if={@active_item == item.key}
+        id={"panel-#{item.key}"}
+        class="border-t border-line px-5 pb-5"
+        aria-label={item.name}
+      >
+        <.item_tabs
+          item={item}
+          project={@summary.project}
+          query={@query}
+          active_tab={@active_tab}
+        />
+        <p :if={item.key != "architecture"} class="ui-caption mb-4">
+          Estimativa inicial. Confirme o valor na proposta do profissional.
+        </p>
+        <p :if={item.key == "architecture"} class="ui-caption mb-4">
+          Referência do Orçamento real: <span id="design-reference">{item.planned}</span>
+          · {@summary.area} m² × {@summary.fee_per_m2}/m².
+          <.link
+            id="design-budget-link"
+            navigate={~p"/projects/#{@summary.project}/budget"}
+            class="text-link"
+          >Editar no Orçamento real</.link>
+        </p>
+        <.live_component
+          :if={@active_tab == "before"}
+          module={Contract}
+          id={"contract-#{item.key}"}
+          current_scope={@current_scope}
+          project={@summary.project}
+          item={item}
+          before_checklist={@summary.before_checklist}
+        />
+        <.live_component
+          :if={@active_tab == "delivery"}
+          module={Delivery}
+          id={"delivery-#{item.key}"}
+          current_scope={@current_scope}
+          project={@summary.project}
+          item={item}
+          query={@query}
+        />
+        <.live_component
+          :if={@active_tab == "payments"}
+          module={Payments}
+          id={"payments-#{item.key}"}
+          current_scope={@current_scope}
+          project={@summary.project}
+          item={item}
+          query={@query}
+          editing={@editing}
+        />
+      </section>
+    </article>
+  </div>
+</section>

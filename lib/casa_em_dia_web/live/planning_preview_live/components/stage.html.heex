@@ -136,7 +136,23 @@
             <summary class="ui-summary text-brand">
               <.icon name="hero-plus" class="mr-1 h-4 w-4" />Registrar gasto
             </summary>
+            <div :if={@stage.id == 1} class="mt-3 rounded-lg bg-paper p-4">
+              <p class="ui-help">
+                Abra o projeto para registrar pagamentos reais. Os valores desta prévia não serão copiados.
+              </p>
+              <.link
+                :for={project <- @registration_projects}
+                navigate={~p"/projects/#{project}/design-costs"}
+                class="ui-action-link mt-2"
+              >Registrar gasto em {project.name} <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
+              <.link
+                :if={@registration_projects == []}
+                navigate={~p"/projects/new"}
+                class="ui-action-link mt-2"
+              >Criar projeto para registrar gastos</.link>
+            </div>
             <section
+              :if={@stage.id != 1}
               class="mt-3 rounded-lg bg-paper p-4"
               aria-label={"Registrar gasto em #{item.name}"}
             >
@@ -198,7 +214,22 @@
                 </div>
                 <p class="ui-caption mt-2">Data do pagamento: {expense.date}</p>
                 <p class="ui-help mt-2">{expense.reason}</p>
-                <details id={"edit-payment-#{item.id}-#{index}"} class="mt-2">
+                <div :if={@stage.id == 1} id={"edit-payment-#{item.id}-#{index}"} class="mt-2">
+                  <p class="ui-caption">
+                    Lançamento de exemplo. Abra o histórico do projeto para editar seus pagamentos.
+                  </p>
+                  <.link
+                    :for={project <- @registration_projects}
+                    navigate={~p"/projects/#{project}/design-costs"}
+                    class="ui-action-link mt-2"
+                  >Ver pagamentos de {project.name}</.link>
+                  <.link
+                    :if={@registration_projects == []}
+                    navigate={~p"/projects/new"}
+                    class="ui-action-link mt-2"
+                  >Criar projeto para registrar gastos</.link>
+                </div>
+                <details :if={@stage.id != 1} id={"edit-payment-#{item.id}-#{index}"} class="mt-2">
                   <summary class="ui-summary text-brand">Editar lançamento</summary>
                   <div class="ui-fields mt-3">
                     <.input

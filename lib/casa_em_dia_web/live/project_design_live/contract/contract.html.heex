@@ -1,0 +1,62 @@
+<section id={"before-#{@item.key}"}>
+  <p
+    :if={@error}
+    id={"contract-error-#{@item.key}"}
+    role="alert"
+    class="my-3 text-sm text-red-700"
+  >
+    {@error}
+  </p>
+
+  <h3 class="font-semibold">Confirme antes de fechar a proposta</h3>
+  <.form
+    for={%{}}
+    as={:review}
+    id={"before-form-#{@item.key}"}
+    phx-change="review"
+    phx-submit="review"
+    phx-target={@myself}
+    class="my-4 space-y-3"
+  >
+    <.input
+      :for={task <- @before_checklist}
+      id={"before-#{@item.key}-#{task.key}"}
+      name={"review[#{task.key}]"}
+      type="checkbox"
+      label={task.label}
+      checked={task.key in @item.agreement.before}
+    />
+  </.form>
+  <.form
+    for={@form}
+    id={"agreement-form-#{@item.key}"}
+    phx-submit="save_agreement"
+    phx-target={@myself}
+    class="rounded-lg bg-paper p-4"
+  >
+    <h3 class="mb-4 font-semibold">Combinado com o profissional</h3>
+    <div class="ui-fields">
+      <.input field={@form[:responsible]} label="Responsável" />
+      <.input
+        field={@form[:due_on]}
+        type="date"
+        label="Entrega prevista"
+      />
+      <.input
+        field={@form[:contracted]}
+        label="Valor contratado deste item (R$)"
+        inputmode="decimal"
+        placeholder="0.00"
+      />
+      <.input
+        field={@form[:notes]}
+        type="textarea"
+        label="Escopo, exclusões e referência do contrato"
+      />
+    </div>
+    <p class="ui-caption mt-3">
+      Use ponto para os centavos. Em contratos com várias disciplinas, distribua o valor entre os itens sem duplicar o total.
+    </p>
+    <.button type="submit" class="mt-4" phx-disable-with="Salvando…">Salvar contratação</.button>
+  </.form>
+</section>
