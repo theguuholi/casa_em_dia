@@ -24,6 +24,14 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.Index do
   end
 
   @impl true
+  def handle_event("change_checklist", %{"checklist" => values}, socket) do
+    scope = socket.assigns.current_scope
+    project_id = socket.assigns.summary.project.id
+    DesignCosts.save_checklist(scope, project_id, values)
+    {:noreply, assign(socket, summary: DesignCosts.summary(scope, project_id))}
+  end
+
+  @impl true
   def handle_event("register", %{"item" => item, "expense" => attrs}, socket) do
     case DesignCosts.create_expense(
            socket.assigns.current_scope,

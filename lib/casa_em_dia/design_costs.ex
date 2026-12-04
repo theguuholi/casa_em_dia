@@ -17,6 +17,32 @@ defmodule CasaEmDia.DesignCosts do
     {"approvals", "Levantamentos, aprovações e taxas"}
   ]
 
+  @checklist [
+    {"survey", "Levantamentos e programa definidos"},
+    {"architecture", "Projeto arquitetônico executivo detalhado"},
+    {"complementary", "Projetos complementares compatibilizados"},
+    {"approvals", "Aprovações necessárias obtidas"}
+  ]
+
+  @initial_estimates %{
+    "structural" => 650_000,
+    "electrical" => 320_000,
+    "plumbing" => 280_000,
+    "coordination" => 250_000,
+    "approvals" => 644_234
+  }
+
+  @doc "Saves completion of the fixed design checklist in an owned project, independently of payments. Unknown submitted keys are ignored."
+  @spec save_checklist(Scope.t(), Ecto.UUID.t(), map()) :: Projects.Project.t()
+  def save_checklist(scope, project_id, values) do
+    project = Projects.get_project!(scope, project_id)
+    checked = for {key, _label} <- @checklist, values[key] == "true", do: key
+
+    project
+    |> Ecto.Changeset.change(design_checked_items: checked)
+    |> Repo.update!()
+  end
+
   @doc "Prepares a new payment form, binding its item independently of submitted fields."
   @spec change_expense(String.t(), map()) :: Ecto.Changeset.t()
   def change_expense(item, attrs), do: Expense.changeset(%Expense{}, Map.put(attrs, "item", item))
@@ -74,7 +100,7 @@ defmodule CasaEmDia.DesignCosts do
     )
   end
 
-  @doc "Builds the six item summaries and current real-budget reference. Only the architectural item uses that reference; other item estimates are unknown, never fictitious."
+  @doc "Builds the six item summaries and current real-budget reference. The architectural item uses that reference; complementary items retain initial planning estimates, separate from payments."
   @spec summary(Scope.t(), Ecto.UUID.t()) :: map()
   def summary(scope, project_id) do
     project = Projects.get_project!(scope, project_id)
@@ -87,7 +113,11 @@ defmodule CasaEmDia.DesignCosts do
       Enum.map(@items, fn {key, name} ->
         payments = Enum.filter(expenses, &(Atom.to_string(&1.item) == key))
         actual = total(payments)
-        planned = if key == "architecture", do: reference
+
+        planned =
+          if key == "architecture",
+            do: reference,
+            else: Money.new(Map.fetch!(@initial_estimates, key))
 
         %{
           key: key,
@@ -102,6 +132,9 @@ defmodule CasaEmDia.DesignCosts do
 
     %{
       project: project,
+      checklist: Enum.map(@checklist, fn {key, label} -> %{key: key, label: label} end),
+      completed_count: length(project.design_checked_items),
+      completed?: length(project.design_checked_items) == length(@checklist),
       items: items,
       actual: total(expenses),
       count: length(expenses),

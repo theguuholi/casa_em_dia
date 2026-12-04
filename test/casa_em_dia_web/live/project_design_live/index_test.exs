@@ -6,6 +6,61 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.IndexTest do
   describe "Registro dos pagamentos de projetos e aprovações" do
     setup :register_and_log_in_user
 
+    test "checklist conclui a etapa, persiste e permite reabrir sem registrar gastos", %{
+      conn: conn,
+      user: user
+    } do
+      project = project_fixture(user)
+      {:ok, view, _} = live(conn, ~p"/projects/#{project}/design-costs")
+      assert has_element?(view, "#design-progress", "Pendente · 0/4")
+      values = Map.new(~w(survey architecture complementary approvals), &{&1, "true"})
+      view |> form("#design-checklist-form", checklist: values) |> render_change()
+      assert has_element?(view, "#design-progress", "Concluída · 4/4")
+      assert has_element?(view, "#design-actual", "R$0.00")
+      {:ok, reloaded, _} = live(conn, ~p"/projects/#{project}/design-costs")
+      assert has_element?(reloaded, "#design-progress", "Concluída · 4/4")
+
+      for key <- Map.keys(values),
+          do: assert(has_element?(reloaded, "#design-check-#{key}[checked]"))
+
+      {:ok, timeline, _} = live(conn, ~p"/planning-preview?project_id=#{project.id}")
+      assert has_element?(timeline, "#stage-status-1", "Concluída")
+
+      reloaded
+      |> form("#design-checklist-form", checklist: Map.put(values, "approvals", "false"))
+      |> render_change()
+
+      assert has_element?(reloaded, "#design-progress", "Pendente · 3/4")
+      refute has_element?(reloaded, "#design-check-approvals[checked]")
+    end
+
+    test "previsões iniciais permanecem separadas dos pagamentos", %{conn: conn, user: user} do
+      project = project_fixture(user)
+      {:ok, view, _} = live(conn, ~p"/projects/#{project}/design-costs")
+
+      for {key, amount} <- [
+            {"structural", "R$6,500.00"},
+            {"electrical", "R$3,200.00"},
+            {"plumbing", "R$2,800.00"},
+            {"coordination", "R$2,500.00"},
+            {"approvals", "R$6,442.34"}
+          ] do
+        assert has_element?(view, "#planned-#{key}", amount)
+        assert has_element?(view, "#actual-#{key}", "R$0.00")
+        assert has_element?(view, "#item-#{key}", "Estimativa inicial")
+      end
+
+      view
+      |> form("#payment-form-structural",
+        expense: %{amount: "7000.00", paid_on: "2026-12-04", description: "Projeto estrutural"}
+      )
+      |> render_submit()
+
+      assert has_element?(view, "#planned-structural", "R$6,500.00")
+      assert has_element?(view, "#actual-structural", "R$7,000.00")
+      assert has_element?(view, "#excess-structural", "R$500.00")
+    end
+
     test "duas abas não sobrescrevem silenciosamente o mesmo pagamento", %{conn: conn, user: user} do
       project = project_fixture(user)
       {:ok, first, _} = live(conn, ~p"/projects/#{project}/design-costs")

@@ -11,6 +11,20 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
 
     checklist = Samples.checklist(params["checked"])
 
+    checklist =
+      if project do
+        saved =
+          ["survey", "architecture", "complementary", "approvals"]
+          |> Enum.with_index(1)
+          |> Enum.filter(fn {key, _} -> key in project.design_checked_items end)
+          |> Enum.map(fn {_, index} -> "1-#{index}" end)
+
+        other = Enum.reject(checklist.checked_ids, &String.starts_with?(&1, "1-"))
+        Samples.checklist(Enum.join(saved ++ other, ","))
+      else
+        checklist
+      end
+
     socket =
       socket
       |> assign(checklist)

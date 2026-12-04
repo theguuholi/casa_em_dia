@@ -6,6 +6,38 @@
   <.header title_id="design-title" class="my-6">
     Projetos e aprovações<:subtitle>Pagamentos por item · {@summary.project.name}</:subtitle>
   </.header>
+  <section class="ui-panel ui-panel-body mb-6" aria-labelledby="design-checklist-title">
+    <h2 id="design-checklist-title" class="ui-heading">Checklist da etapa</h2>
+    <p class="ui-help mt-2">
+      Marque os itens realizados. A etapa será concluída quando todos estiverem marcados.
+    </p>
+    <p id="design-progress" class="mt-3 font-semibold" role="status">
+      <.icon
+        :if={@summary.completed?}
+        name="hero-check-circle"
+        class="mr-1 h-5 w-5 text-green-700"
+      />
+      {if @summary.completed?, do: "Concluída", else: "Pendente"} · {@summary.completed_count}/4 itens
+    </p>
+    <.form
+      for={%{}}
+      as={:checklist}
+      id="design-checklist-form"
+      phx-change="change_checklist"
+      phx-submit="change_checklist"
+      class="mt-3 space-y-2"
+    >
+      <div :for={item <- @summary.checklist} class="flex min-h-11 items-center">
+        <.input
+          id={"design-check-#{item.key}"}
+          name={"checklist[#{item.key}]"}
+          type="checkbox"
+          label={item.label}
+          checked={item.key in @summary.project.design_checked_items}
+        />
+      </div>
+    </.form>
+  </section>
   <dl class="ui-panel mb-6 grid divide-y divide-line sm:grid-cols-3 sm:divide-y-0">
     <div class="p-5">
       <dt class="ui-caption">Referência de honorários</dt><dd
@@ -35,8 +67,8 @@
       <div class="mt-3 flex flex-wrap gap-x-12 gap-y-4">
         <div>
           <p class="ui-caption">
-            {if item.planned, do: "Referência do Orçamento real", else: "Previsto"}
-          </p><p class="mt-1 font-semibold">{item.planned || "Não definido"}</p>
+            {if item.key == "architecture", do: "Referência do Orçamento real", else: "Previsto"}
+          </p><p id={"planned-#{item.key}"} class="mt-1 font-semibold">{item.planned}</p>
         </div>
         <div>
           <p class="ui-caption">Gasto registrado</p><p
@@ -47,7 +79,10 @@
           </p>
         </div>
       </div>
-      <p :if={item.planned} class="ui-caption mt-3">
+      <p :if={item.key != "architecture"} class="ui-caption mt-3">
+        Estimativa inicial. Confirme o valor na proposta do profissional.
+      </p>
+      <p :if={item.key == "architecture"} class="ui-caption mt-3">
         {@summary.area} m² × {@summary.fee_per_m2}/m².
         <.link
           id="design-budget-link"

@@ -13,6 +13,33 @@ defmodule CasaEmDia.DesignCostsTest do
 
   defp attrs, do: %{"amount" => "2000.01", "paid_on" => "2026-12-04", "description" => "Entrada"}
 
+  test "checklist persiste só itens conhecidos e verifica o dono", %{
+    scope: scope,
+    project: project
+  } do
+    saved =
+      DesignCosts.save_checklist(scope, project.id, %{
+        "survey" => "true",
+        "unknown" => "true",
+        "architecture" => "false"
+      })
+
+    assert saved.design_checked_items == ["survey"]
+    summary = DesignCosts.summary(scope, project.id)
+    assert summary.completed_count == 1
+    refute summary.completed?
+    assert summary.count == 0
+    foreign = Scope.for_user(user_fixture())
+
+    assert_raise Ecto.NoResultsError, fn ->
+      DesignCosts.save_checklist(foreign, project.id, %{})
+    end
+
+    assert DesignCosts.summary(scope, project.id).completed_count == 1
+    DesignCosts.save_checklist(scope, project.id, %{})
+    assert DesignCosts.summary(scope, project.id).completed_count == 0
+  end
+
   test "edição mantém item e projeto, valida valores e rejeita revisões antigas", %{
     scope: scope,
     project: project
@@ -94,7 +121,10 @@ defmodule CasaEmDia.DesignCostsTest do
     assert summary.count == 6
     assert summary.actual == Money.new(1_200_006)
     assert Enum.all?(summary.items, &(length(&1.expenses) == 1))
-    assert Enum.all?(tl(summary.items), &is_nil(&1.planned))
+
+    assert Enum.map(tl(summary.items), & &1.planned.amount) ==
+             [650_000, 320_000, 280_000, 250_000, 644_234]
+
     assert is_nil(hd(summary.items).excess)
 
     {:ok, _} =
