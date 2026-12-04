@@ -1,0 +1,67 @@
+<section
+  id={"delivery-#{@item.key}"}
+  class="grid gap-6 lg:grid-cols-[1fr_280px]"
+>
+  <p
+    :if={@error}
+    id={"delivery-error-#{@item.key}"}
+    role="alert"
+    class="my-3 text-sm text-red-700"
+  >
+    {@error}
+  </p>
+
+  <div>
+    <h3 class="font-semibold">O que falta conferir</h3>
+    <.form
+      for={%{}}
+      as={:review}
+      id={"delivery-form-#{@item.key}"}
+      phx-change="review"
+      phx-submit="review"
+      phx-target={@myself}
+      class="mt-3"
+    >
+      <div :for={task <- @item.progress.tasks} class="border-b border-line py-3">
+        <.input
+          id={"delivery-#{@item.key}-#{task.key}"}
+          name={"review[#{task.key}]"}
+          type="checkbox"
+          label={task.label}
+          checked={task.checked?}
+        /><p class="ui-caption ml-6 mt-1">{task.help}</p>
+      </div>
+    </.form><p class="ui-caption mt-4">
+      Receber um arquivo não confirma a entrega. As marcações são salvas automaticamente.
+    </p>
+  </div>
+  <aside class="h-fit rounded-lg bg-paper p-4" aria-label="Combinado com o profissional">
+    <h3 class="font-semibold">Combinado com o profissional</h3>
+    <dl class="mt-4 space-y-3 text-sm">
+      <div>
+        <dt class="ui-caption">Responsável</dt><dd>
+          {@item.agreement.responsible || "A definir"}
+        </dd>
+      </div><div>
+        <dt class="ui-caption">Entrega prevista</dt><dd>
+          {if @item.agreement.due_on,
+            do: Calendar.strftime(@item.agreement.due_on, "%d/%m/%Y"),
+            else: "A combinar"}
+        </dd>
+      </div><div>
+        <dt class="ui-caption">Valor contratado</dt><dd>
+          {@item.agreement.contracted || "Ainda não informado"}
+        </dd>
+      </div><div>
+        <dt class="ui-caption">Escopo e referência</dt><dd class="break-words">
+          {@item.agreement.notes || "Aguardando informação"}
+        </dd>
+      </div>
+    </dl>
+    <.link
+      id={"agreement-link-#{@item.key}"}
+      patch={~p"/projects/#{@project}/design-costs?#{Map.put(@query, "tab", "before")}"}
+      class="ui-action-link mt-3"
+    >Editar contratação</.link>
+  </aside>
+</section>

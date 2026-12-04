@@ -4,6 +4,79 @@ defmodule CasaEmDiaWeb.DataComponents do
   """
   use Phoenix.Component
   use Gettext, backend: CasaEmDiaWeb.Gettext
+  import CasaEmDiaWeb.CoreComponents, only: [icon: 1]
+
+  @doc "Displays bounded completion as an accessible ring with a count or completion check. Empty totals remain neutral."
+  attr :id, :string, required: true
+  attr :count, :integer, required: true
+  attr :total, :integer, required: true
+  attr :label, :string, required: true
+  attr :size, :string, default: "normal", values: ~w(normal compact)
+  attr :ring_id, :string, default: nil
+
+  @spec progress_ring(map()) :: Phoenix.LiveView.Rendered.t()
+  def progress_ring(assigns) do
+    total = max(assigns.total, 0)
+    count = assigns.count |> max(0) |> min(total)
+
+    assigns =
+      assign(assigns,
+        count: count,
+        total: total,
+        percentage: if(total > 0, do: count * 100 / total, else: 0.0),
+        complete?: total > 0 and count == total
+      )
+
+    ~H"""
+    <div
+      id={@id}
+      role="img"
+      aria-label={"#{@count} de #{@total} itens concluídos: #{@label}"}
+      class={[
+        "relative shrink-0 text-brand",
+        if(@size == "compact", do: "h-9 w-9", else: "h-16 w-16")
+      ]}
+    >
+      <svg viewBox="0 0 40 40" class="h-full w-full -rotate-90" aria-hidden="true">
+        <circle
+          cx="20"
+          cy="20"
+          r="17"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          class="text-line"
+        />
+        <circle
+          id={@ring_id || "#{@id}-ring"}
+          cx="20"
+          cy="20"
+          r="17"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          pathLength="100"
+          stroke-dasharray={"#{@percentage} 100"}
+          stroke-linecap="round"
+        />
+      </svg>
+      <span
+        aria-hidden="true"
+        class={[
+          "absolute inset-0 flex items-center justify-center font-semibold",
+          if(@size == "compact", do: "text-[10px]", else: "text-sm")
+        ]}
+      >
+        <.icon
+          :if={@complete?}
+          name="hero-check"
+          class={if @size == "compact", do: "h-4 w-4", else: "h-6 w-6"}
+        />
+        <span :if={not @complete?}>{@count}/{@total}</span>
+      </span>
+    </div>
+    """
+  end
 
   @doc ~S"""
   Renders a table with generic styling.
