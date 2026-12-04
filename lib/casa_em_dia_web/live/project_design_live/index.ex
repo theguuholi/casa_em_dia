@@ -1,6 +1,7 @@
 defmodule CasaEmDiaWeb.ProjectDesignLive.Index do
   use CasaEmDiaWeb, :live_view
   alias CasaEmDia.DesignCosts
+  alias CasaEmDiaWeb.ProjectDesignLive.{Contract, Delivery, Payments}
 
   @impl true
   def mount(_params, _session, socket), do: {:ok, socket}
@@ -40,7 +41,7 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.Index do
   end
 
   @impl true
-  def handle_info({CasaEmDiaWeb.ProjectDesignLive.Payments, :updated}, socket) do
+  def handle_info({Payments, :updated}, socket) do
     {:noreply,
      socket
      |> put_flash(:info, "Gasto atualizado.")
@@ -52,11 +53,7 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.Index do
 
   @impl true
   def handle_info({component, event}, socket)
-      when component in [
-             CasaEmDiaWeb.ProjectDesignLive.Contract,
-             CasaEmDiaWeb.ProjectDesignLive.Delivery,
-             CasaEmDiaWeb.ProjectDesignLive.Payments
-           ] and event in [:reviewed, :saved, :created] do
+      when component in [Contract, Delivery, Payments] and event in [:reviewed, :saved, :created] do
     summary = DesignCosts.summary(socket.assigns.current_scope, socket.assigns.summary.project.id)
     socket = assign(socket, summary: summary)
 
