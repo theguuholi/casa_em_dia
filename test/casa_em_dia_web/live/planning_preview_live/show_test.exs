@@ -9,7 +9,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ShowTest do
     test "todas as etapas oferecem registro no item sem navegação para outro formulário", %{
       conn: conn
     } do
-      for stage <- 1..7 do
+      for stage <- 2..7 do
         {:ok, view, _} = live(conn, ~p"/planning-preview/stage?#{%{stage: stage}}")
         assert has_element?(view, "#cost-item-#{stage}-1 details summary", "Registrar gasto")
         assert has_element?(view, "#cost-item-#{stage}-1 input[inputmode='decimal']")

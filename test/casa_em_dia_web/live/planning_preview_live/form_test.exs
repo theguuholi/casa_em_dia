@@ -8,7 +8,6 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.FormTest do
       conn = log_in_user(conn, user_fixture())
 
       for {path, title} <- [
-            {~p"/planning-preview/expenses/new", "Registrar gasto"},
             {~p"/planning-preview/expenses/example/edit", "Editar lançamento"}
           ] do
         {:ok, expense, _html} = live(conn, path)

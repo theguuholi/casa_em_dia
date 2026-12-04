@@ -11,10 +11,33 @@
     {if @editing?, do: "Editar lançamento", else: "Registrar gasto"}
     <:subtitle>Projetos e aprovações · prévia visual</:subtitle>
   </.header>
-  <p id="preview-notice" class="mb-6 rounded-lg border border-line bg-accent p-4 text-sm">
+  <p
+    :if={@editing?}
+    id="preview-notice"
+    class="mb-6 rounded-lg border border-line bg-accent p-4 text-sm"
+  >
     Demonstração do formulário. Os campos podem ser explorados, mas nenhum valor será salvo.
   </p>
-  <section class="ui-panel ui-panel-body" aria-label="Campos de exemplo, sem envio">
+  <section :if={not @editing?} id="expense-projects" class="ui-panel ui-panel-body">
+    <p class="ui-help">
+      Selecione o projeto para registrar o pagamento dentro do item de Projetos e aprovações.
+    </p>
+    <.link
+      :for={project <- @registration_projects}
+      navigate={~p"/projects/#{project}/design-costs"}
+      class="ui-action-link mt-2"
+    >Registrar gasto em {project.name} <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
+    <.link
+      :if={@registration_projects == []}
+      navigate={~p"/projects/new"}
+      class="ui-action-link mt-2"
+    >Criar projeto para registrar gastos</.link>
+  </section>
+  <section
+    :if={@editing?}
+    class="ui-panel ui-panel-body"
+    aria-label="Campos de exemplo, sem envio"
+  >
     <div class="ui-fields">
       <div class="sm:col-span-2">
         <.input

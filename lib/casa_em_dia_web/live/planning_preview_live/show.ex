@@ -18,8 +18,15 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Show do
         do: Samples.scenario(params["state"]),
         else: %{Samples.scenario("empty") | balance: stage.amount}
 
+    registration_projects =
+      case params["project_id"] do
+        nil -> CasaEmDia.Projects.list_projects(socket.assigns.current_scope)
+        id -> [CasaEmDia.Projects.get_project!(socket.assigns.current_scope, id)]
+      end
+
     {:noreply,
      assign(socket,
+       registration_projects: registration_projects,
        page_title: "#{stage.name} — prévia",
        stage: stage,
        cost_items: Samples.cost_items(stage, scenario),

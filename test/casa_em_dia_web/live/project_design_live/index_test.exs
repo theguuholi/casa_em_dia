@@ -6,6 +6,58 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.IndexTest do
   describe "Registro dos pagamentos de projetos e aprovações" do
     setup :register_and_log_in_user
 
+    test "prévia antiga oferece acesso ao cadastro sem botão desabilitado", %{
+      conn: conn,
+      user: user
+    } do
+      project = project_fixture(user)
+      {:ok, preview, _} = live(conn, ~p"/planning-preview/stage")
+      refute has_element?(preview, "#new-payment-1-1 button[disabled]")
+      refute has_element?(preview, "#new-payment-1-1 input")
+      result = preview |> element("#new-payment-1-1 a", project.name) |> render_click()
+      assert_redirect(preview, ~p"/projects/#{project}/design-costs")
+      {:ok, view, _} = follow_redirect(result, conn)
+
+      assert has_element?(
+               view,
+               "#payment-form-architecture button[type='submit']:not([disabled])"
+             )
+    end
+
+    test "formulário antigo de novo gasto leva ao cadastro do projeto", %{conn: conn, user: user} do
+      project = project_fixture(user)
+      {:ok, legacy, _} = live(conn, ~p"/planning-preview/expenses/new")
+      refute has_element?(legacy, "button[disabled], input, textarea")
+      result = legacy |> element("#expense-projects a", project.name) |> render_click()
+      assert_redirect(legacy, ~p"/projects/#{project}/design-costs")
+      {:ok, view, _} = follow_redirect(result, conn)
+      assert has_element?(view, "#save-architecture:not([disabled])")
+
+      {:ok, scoped, _} =
+        live(conn, ~p"/planning-preview/expenses/new?#{%{project_id: project.id}}")
+
+      assert has_element?(
+               scoped,
+               "#expense-projects a[href='/projects/#{project.id}/design-costs']"
+             )
+    end
+
+    test "prévia com projeto oferece somente o cadastro desse projeto", %{conn: conn, user: user} do
+      project = project_fixture(user)
+      other = project_fixture(user, %{name: "Outro projeto"})
+      {:ok, preview, _} = live(conn, ~p"/planning-preview/stage?#{%{project_id: project.id}}")
+
+      assert has_element?(
+               preview,
+               "#new-payment-1-1 a[href='/projects/#{project.id}/design-costs']"
+             )
+
+      refute has_element?(
+               preview,
+               "#new-payment-1-1 a[href='/projects/#{other.id}/design-costs']"
+             )
+    end
+
     test "registrar pagamento vincula ao item e preserva histórico ao recarregar", %{
       conn: conn,
       user: user

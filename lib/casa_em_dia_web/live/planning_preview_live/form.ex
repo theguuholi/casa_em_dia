@@ -8,8 +8,15 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Form do
     editing? = socket.assigns.live_action == :edit
     expense = if editing?, do: hd(Samples.scenario("filled").expenses)
 
+    registration_projects =
+      case params["project_id"] do
+        nil -> CasaEmDia.Projects.list_projects(socket.assigns.current_scope)
+        id -> [CasaEmDia.Projects.get_project!(socket.assigns.current_scope, id)]
+      end
+
     {:noreply,
      assign(socket,
+       registration_projects: registration_projects,
        page_title: "Gasto da etapa — prévia",
        editing?: editing?,
        expense: expense,
