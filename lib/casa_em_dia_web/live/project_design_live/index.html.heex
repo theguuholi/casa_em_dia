@@ -121,7 +121,12 @@
           >Registrar gasto</.button>
         </.form>
       </details>
-      <details :if={item.expenses != []} id={"history-#{item.key}"} class="mt-2">
+      <details
+        :if={item.expenses != []}
+        id={"history-#{item.key}"}
+        class="mt-2"
+        open={@open_history == item.key}
+      >
         <summary class="ui-summary text-brand">Ver {length(item.expenses)} lançamento(s)</summary>
         <ol class="divide-y divide-line">
           <li :for={expense <- item.expenses} id={"expense-#{expense.id}"} class="py-4">
@@ -132,6 +137,71 @@
               Pagamento em
               <time datetime={expense.paid_on}>{Calendar.strftime(expense.paid_on, "%d/%m/%Y")}</time>
             </p>
+            <button
+              :if={is_nil(@editing) || @editing.id != expense.id}
+              id={"edit-payment-#{expense.id}"}
+              type="button"
+              phx-click="edit"
+              phx-value-id={expense.id}
+              class="ui-action-link mt-2 px-0"
+            ><.icon name="hero-pencil-square" class="h-4 w-4" />Editar lançamento</button>
+            <.form
+              :if={@editing && @editing.id == expense.id}
+              for={@edit_form}
+              id="edit-expense-form"
+              phx-submit="save_edit"
+              class="mt-4 rounded-lg bg-paper p-4"
+            >
+              <h4 class="text-sm font-semibold">Editar pagamento · {item.name}</h4>
+              <p class="ui-caption mt-1">
+                Use ponto para os centavos, sem separador de milhares: 1050.50.
+              </p>
+              <p
+                :if={@edit_form.source.action == :update}
+                role="alert"
+                class="mt-3 text-sm text-red-700"
+              >
+                Alterações não salvas. Revise os campos abaixo.
+              </p>
+              <p
+                :for={{message, _} <- Keyword.get_values(@edit_form.source.errors, :lock_version)}
+                role="alert"
+                class="mt-3 text-sm text-red-700"
+              >
+                {message}
+              </p>
+              <div class="ui-fields mt-4">
+                <.input
+                  id="edit-expense-amount"
+                  field={@edit_form[:amount]}
+                  label="Valor pago (R$)"
+                  inputmode="decimal"
+                />
+                <.input
+                  id="edit-expense-paid-on"
+                  field={@edit_form[:paid_on]}
+                  label="Data do pagamento"
+                  type="date"
+                />
+                <div class="sm:col-span-2">
+                  <.input
+                    id="edit-expense-description"
+                    field={@edit_form[:description]}
+                    label="Descrição / justificativa"
+                    type="textarea"
+                  />
+                </div>
+              </div>
+              <div class="mt-4 flex flex-wrap gap-3">
+                <.button id="save-edit-expense" type="submit" phx-disable-with="Salvando…">Salvar alteração</.button>
+                <button
+                  id="cancel-edit-expense"
+                  type="button"
+                  phx-click="cancel_edit"
+                  class="ui-action-link"
+                >Cancelar</button>
+              </div>
+            </.form>
           </li>
         </ol>
       </details>

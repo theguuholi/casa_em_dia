@@ -32,6 +32,36 @@ defmodule CasaEmDia.DesignCosts do
     |> Repo.insert()
   end
 
+  @doc "Loads a payment only within an owned project. Missing or foreign identifiers raise not found."
+  @spec get_expense!(Scope.t(), Ecto.UUID.t(), Ecto.UUID.t()) :: Expense.t()
+  def get_expense!(scope, project_id, id) do
+    Projects.get_project!(scope, project_id)
+    Repo.one!(from e in Expense, where: e.project_id == ^project_id and e.id == ^id)
+  end
+
+  @doc "Builds an owned payment edit without allowing item or project reassignment."
+  @spec change_payment(Scope.t(), Expense.t(), map()) :: Ecto.Changeset.t()
+  def change_payment(scope, expense, attrs) do
+    stored = get_expense!(scope, expense.project_id, expense.id)
+
+    %{stored | lock_version: expense.lock_version}
+    |> Expense.changeset(Map.take(attrs, ["amount", "paid_on", "description"]))
+  end
+
+  @doc "Saves editable payment fields, rejecting stale forms and preserving ownership and item."
+  @spec update_expense(Scope.t(), Expense.t(), map()) ::
+          {:ok, Expense.t()} | {:error, Ecto.Changeset.t()}
+  def update_expense(scope, expense, attrs) do
+    scope
+    |> change_payment(expense, attrs)
+    |> Ecto.Changeset.optimistic_lock(:lock_version)
+    |> Repo.update(
+      stale_error_field: :lock_version,
+      stale_error_message:
+        "este gasto foi alterado em outra aba; cancele e abra a edição novamente"
+    )
+  end
+
   @doc "Lists only payments from the owned project, newest payment first."
   @spec list_expenses(Scope.t(), Ecto.UUID.t()) :: [Expense.t()]
   def list_expenses(scope, project_id) do

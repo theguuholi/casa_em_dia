@@ -16,6 +16,9 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.Index do
      assign(socket,
        summary: summary,
        forms: forms,
+       editing: nil,
+       edit_form: nil,
+       open_history: nil,
        page_title: "Projetos e aprovações — #{summary.project.name}"
      )}
   end
@@ -34,13 +37,49 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.Index do
 
         {:noreply,
          socket
-         |> assign(summary: summary)
+         |> assign(summary: summary, open_history: item)
          |> assign_form(item, DesignCosts.change_expense(item, %{}))
          |> put_flash(:info, "Gasto registrado.")}
 
       {:error, changeset} ->
         {:noreply, assign_form(socket, item, changeset)}
     end
+  end
+
+  @impl true
+  def handle_event("edit", %{"id" => id}, socket) do
+    scope = socket.assigns.current_scope
+    expense = DesignCosts.get_expense!(scope, socket.assigns.summary.project.id, id)
+
+    {:noreply,
+     assign(socket,
+       summary: DesignCosts.summary(scope, socket.assigns.summary.project.id),
+       editing: expense,
+       edit_form: to_form(DesignCosts.change_payment(scope, expense, %{}), as: :expense),
+       open_history: Atom.to_string(expense.item)
+     )}
+  end
+
+  @impl true
+  def handle_event("save_edit", %{"expense" => attrs}, socket) do
+    case DesignCosts.update_expense(socket.assigns.current_scope, socket.assigns.editing, attrs) do
+      {:ok, _expense} ->
+        summary =
+          DesignCosts.summary(socket.assigns.current_scope, socket.assigns.summary.project.id)
+
+        {:noreply,
+         socket
+         |> assign(summary: summary, editing: nil, edit_form: nil)
+         |> put_flash(:info, "Gasto atualizado.")}
+
+      {:error, changeset} ->
+        {:noreply, assign(socket, edit_form: to_form(changeset, as: :expense))}
+    end
+  end
+
+  @impl true
+  def handle_event("cancel_edit", _params, socket) do
+    {:noreply, assign(socket, editing: nil, edit_form: nil)}
   end
 
   defp assign_form(socket, item, changeset) do

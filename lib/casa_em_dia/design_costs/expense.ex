@@ -13,6 +13,7 @@ defmodule CasaEmDia.DesignCosts.Expense do
     field :amount, Money.Ecto.Amount.Type
     field :paid_on, :date
     field :description, :string
+    field :lock_version, :integer, default: 1
     timestamps(type: :utc_datetime)
   end
 
@@ -31,6 +32,8 @@ defmodule CasaEmDia.DesignCosts.Expense do
   @type paid_on :: Date.t() | nil
   @typedoc "Payment description or justification."
   @type description :: String.t() | nil
+  @typedoc "Revision used to reject edits made from an outdated form."
+  @type lock_version :: pos_integer()
   @typedoc "Database creation time."
   @type inserted_at :: DateTime.t() | nil
   @typedoc "Database update time."
@@ -44,6 +47,7 @@ defmodule CasaEmDia.DesignCosts.Expense do
           amount: amount(),
           paid_on: paid_on(),
           description: description(),
+          lock_version: lock_version(),
           inserted_at: inserted_at(),
           updated_at: updated_at()
         }
@@ -53,11 +57,11 @@ defmodule CasaEmDia.DesignCosts.Expense do
   def changeset(expense, attrs) do
     expense
     |> cast(attrs, [:item, :amount, :paid_on, :description])
-    |> update_change(:description, &String.trim/1)
+    |> update_change(:description, &String.trim(&1 || ""))
     |> validate_required([:item, :amount, :paid_on, :description])
     |> validate_length(:description, max: 1000)
     |> validate_change(:amount, fn :amount, money ->
-      if money.amount > 0 and money.amount <= 2_147_483_647,
+      if (money && money.amount > 0) and money.amount <= 2_147_483_647,
         do: [],
         else: [amount: "informe um valor entre 0.01 e 21474836.47"]
     end)

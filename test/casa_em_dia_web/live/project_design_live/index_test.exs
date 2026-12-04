@@ -6,6 +6,101 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.IndexTest do
   describe "Registro dos pagamentos de projetos e aprovações" do
     setup :register_and_log_in_user
 
+    test "duas abas não sobrescrevem silenciosamente o mesmo pagamento", %{conn: conn, user: user} do
+      project = project_fixture(user)
+      {:ok, first, _} = live(conn, ~p"/projects/#{project}/design-costs")
+
+      first
+      |> form("#payment-form-architecture",
+        expense: %{amount: "100", paid_on: "2026-12-04", description: "Entrada"}
+      )
+      |> render_submit()
+
+      {:ok, second, _} = live(conn, ~p"/projects/#{project}/design-costs")
+      first |> element("#history-architecture button", "Editar lançamento") |> render_click()
+      second |> element("#history-architecture button", "Editar lançamento") |> render_click()
+
+      first
+      |> form("#edit-expense-form",
+        expense: %{amount: "250", paid_on: "2026-12-04", description: "Corrigido"}
+      )
+      |> render_submit()
+
+      second
+      |> form("#edit-expense-form",
+        expense: %{amount: "500", paid_on: "2026-12-04", description: "Antigo"}
+      )
+      |> render_submit()
+
+      assert has_element?(second, "#edit-expense-form [role='alert']", "outra aba")
+      second |> element("#cancel-edit-expense") |> render_click()
+      second |> element("#history-architecture button", "Editar lançamento") |> render_click()
+      assert has_element?(second, "#edit-expense-amount[value='R$250.00']")
+      {:ok, reloaded, _} = live(conn, ~p"/projects/#{project}/design-costs")
+      assert has_element?(reloaded, "#design-actual", "R$250.00")
+      assert has_element?(reloaded, "#history-architecture", "Corrigido")
+    end
+
+    test "edita pagamento no histórico e mantém os totais após recarregar", %{
+      conn: conn,
+      user: user
+    } do
+      project = project_fixture(user)
+      {:ok, view, _} = live(conn, ~p"/projects/#{project}/design-costs")
+
+      view
+      |> form("#payment-form-architecture",
+        expense: %{amount: "20000.00", paid_on: "2026-12-04", description: "Entrada"}
+      )
+      |> render_submit()
+
+      assert has_element?(view, "#excess-architecture")
+      view |> element("#history-architecture button", "Editar lançamento") |> render_click()
+      assert has_element?(view, "#edit-expense-amount[value='R$20,000.00']")
+
+      view
+      |> form("#edit-expense-form",
+        expense: %{amount: "1500.50", paid_on: "2026-12-03", description: "Entrada corrigida"}
+      )
+      |> render_submit()
+
+      assert has_element?(view, "#design-actual", "R$1,500.50")
+      assert has_element?(view, "#design-count", "1")
+      assert has_element?(view, "#history-architecture", "Entrada corrigida")
+      assert has_element?(view, "#history-architecture time[datetime='2026-12-03']")
+      refute has_element?(view, "#edit-expense-form, #excess-architecture")
+      {:ok, reloaded, _} = live(conn, ~p"/projects/#{project}/design-costs")
+      assert has_element?(reloaded, "#actual-architecture", "R$1,500.50")
+      assert has_element?(reloaded, "#history-architecture", "Entrada corrigida")
+    end
+
+    test "edição inválida preserva valor salvo e cancelar descarta alterações", %{
+      conn: conn,
+      user: user
+    } do
+      project = project_fixture(user)
+      {:ok, view, _} = live(conn, ~p"/projects/#{project}/design-costs")
+
+      view
+      |> form("#payment-form-structural",
+        expense: %{amount: "100", paid_on: "2026-12-04", description: "Entrada"}
+      )
+      |> render_submit()
+
+      view |> element("#history-structural button", "Editar lançamento") |> render_click()
+
+      view
+      |> form("#edit-expense-form", expense: %{amount: "10,50", paid_on: "", description: ""})
+      |> render_submit()
+
+      assert has_element?(view, "#edit-expense-form [role='alert']")
+      assert has_element?(view, "#edit-expense-amount[value='10,50']")
+      assert has_element?(view, "#design-actual", "R$100.00")
+      view |> element("#cancel-edit-expense", "Cancelar") |> render_click()
+      refute has_element?(view, "#edit-expense-form")
+      assert has_element?(view, "#history-structural", "Entrada")
+    end
+
     test "prévia antiga oferece acesso ao cadastro sem botão desabilitado", %{
       conn: conn,
       user: user

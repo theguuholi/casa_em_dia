@@ -13,6 +13,65 @@ defmodule CasaEmDia.DesignCostsTest do
 
   defp attrs, do: %{"amount" => "2000.01", "paid_on" => "2026-12-04", "description" => "Entrada"}
 
+  test "edição mantém item e projeto, valida valores e rejeita revisões antigas", %{
+    scope: scope,
+    project: project
+  } do
+    {:ok, expense} = DesignCosts.create_expense(scope, project.id, "architecture", attrs())
+    assert expense.lock_version == 1
+    assert DesignCosts.change_payment(scope, expense, %{}).valid?
+
+    {:ok, updated} =
+      DesignCosts.update_expense(scope, expense, %{
+        "amount" => "1250.50",
+        "description" => "Corrigido",
+        "paid_on" => "2026-12-03",
+        "item" => "structural",
+        "project_id" => Ecto.UUID.generate(),
+        "lock_version" => 999
+      })
+
+    assert updated.item == :architecture
+    assert updated.project_id == project.id
+    assert updated.lock_version == 2
+    assert updated.amount == Money.new(125_050)
+    assert updated.paid_on == ~D[2026-12-03]
+    {:error, invalid} = DesignCosts.update_expense(scope, updated, %{"amount" => "10,50"})
+    assert invalid.errors[:amount]
+    assert DesignCosts.get_expense!(scope, project.id, expense.id).amount == Money.new(125_050)
+    {:error, stale} = DesignCosts.update_expense(scope, expense, %{"amount" => "9000"})
+    assert stale.errors[:lock_version]
+    assert DesignCosts.get_expense!(scope, project.id, expense.id).amount == Money.new(125_050)
+  end
+
+  test "não edita pagamento de outra conta ou de outro projeto", %{scope: scope, project: project} do
+    {:ok, expense} = DesignCosts.create_expense(scope, project.id, "architecture", attrs())
+    other_scope = Scope.for_user(user_fixture())
+    other = project_fixture(scope.user, %{name: "Outro"})
+
+    assert_raise Ecto.NoResultsError, fn ->
+      DesignCosts.get_expense!(scope, other.id, expense.id)
+    end
+
+    assert_raise Ecto.NoResultsError, fn ->
+      DesignCosts.get_expense!(scope, project.id, Ecto.UUID.generate())
+    end
+
+    assert_raise Ecto.NoResultsError, fn ->
+      DesignCosts.update_expense(other_scope, expense, %{"amount" => "1"})
+    end
+
+    assert_raise Ecto.NoResultsError, fn ->
+      DesignCosts.change_payment(other_scope, expense, %{})
+    end
+
+    assert_raise Ecto.NoResultsError, fn ->
+      DesignCosts.update_expense(scope, %{expense | project_id: other.id}, %{"amount" => "1"})
+    end
+
+    assert DesignCosts.get_expense!(scope, project.id, expense.id).amount == Money.new(200_001)
+  end
+
   test "registra todos os itens sem copiar previsões e usa honorários reais", %{
     scope: scope,
     project: project
