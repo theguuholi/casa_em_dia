@@ -9,17 +9,7 @@
   />Voltar ao cronograma</.link>
   <.header title_id="stage-title" class="my-6">
     {@stage.name}
-    <:subtitle>Etapa {@stage.id} de 7 · {@stage.period}</:subtitle><:actions>
-      <.link
-        :if={@stage.id == 1}
-        id="preview-new-expense"
-        navigate={~p"/planning-preview/expenses/new?#{@calendar_params}"}
-        class="ui-button"
-      ><.icon
-        name="hero-banknotes"
-        class="h-5 w-5"
-      />Visualizar registro de gasto</.link>
-    </:actions>
+    <:subtitle>Etapa {@stage.id} de 7 · {@stage.period}</:subtitle>
   </.header>
   <p id="preview-notice" class="rounded-lg border border-line bg-accent p-4 text-sm">
     Prévia visual. Todos os valores e lançamentos abaixo são exemplos, sem persistência.
@@ -49,25 +39,6 @@
       </div>
     </.form>
   </section>
-  <nav
-    :if={@stage.id == 1}
-    class="my-5 flex flex-wrap gap-3"
-    aria-label="Estados de demonstração"
-  >
-    <.link
-      :for={
-        {state, label} <- [
-          {"filled", "Com gastos"},
-          {"empty", "Sem gastos"},
-          {"over-budget", "Acima do previsto"}
-        ]
-      }
-      id={"preview-state-#{state}"}
-      patch={~p"/planning-preview/stage?#{Map.put(@calendar_params, "state", state)}"}
-      aria-current={if @scenario.key == state, do: "page"}
-      class={if @scenario.key == state, do: "ui-button", else: "ui-action-link"}
-    >{label}</.link>
-  </nav>
   <dl class="ui-panel mb-6 grid overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
     <div class="min-w-0 p-5">
       <dt class="ui-caption">Referência do orçamento</dt><dd
@@ -81,62 +52,240 @@
         {@stage.amount}
       </dd><dd class="mt-2 text-xs">Composição detalhada abaixo.</dd>
     </div><div class="min-w-0 p-5">
-      <dt class="ui-caption">Gasto registrado</dt><dd id="stage-actual" class="ui-stat mt-2">
+      <dt class="ui-caption">Gasto registrado</dt><dd
+        id="stage-actual"
+        class={["ui-stat mt-2", @scenario.actual.amount > @stage.amount.amount && "text-red-700"]}
+      >
         {@scenario.actual}
       </dd><dd class="ui-caption mt-2">Soma dos lançamentos de exemplo.</dd>
     </div><div class="min-w-0 p-5">
       <dt class="ui-caption">{@scenario.balance_label}</dt><dd
         id="stage-balance"
-        class="ui-stat mt-2"
+        class={["ui-stat mt-2", @scenario.actual.amount > @stage.amount.amount && "text-red-700"]}
       >
         {@scenario.balance}
       </dd><dd class="ui-caption mt-2">Saldo não é uma previsão de custo para concluir.</dd>
     </div>
   </dl>
   <p
-    :if={@scenario.key == "over-budget"}
+    :if={@scenario.actual.amount > @stage.amount.amount}
     id="stage-over-budget"
-    class="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+    role="alert"
+    class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
   >
+    <.icon name="hero-exclamation-triangle" class="mr-1 h-5 w-5" />
+    <strong>Orçamento da etapa ultrapassado em {Money.subtract(@scenario.actual, @stage.amount)}.</strong>
     Os gastos registrados ultrapassam o previsto. Revise o escopo e o planejamento antes de assumir novos custos.
   </p>
-  <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-    <article class="ui-panel ui-panel-body min-w-0">
-      <h2 class="ui-heading">Composição do custo previsto</h2><p
-        :if={@stage.id == 1}
-        class="ui-help mt-2"
-      >
-        Projeto arquitetônico executivo separado dos complementares. Confira o escopo de cada proposta.
-      </p><dl id="stage-items" class="mt-5 divide-y divide-line">
-        <div :for={item <- @stage.items} class="flex flex-wrap justify-between gap-3 py-4 text-sm">
-          <dt class="min-w-0">
-            <strong>{item.name}</strong><small class="mt-1 block ui-caption">{item.scope}</small>
-          </dt><dd class="font-semibold tabular-nums">{item.amount}</dd>
-        </div>
-      </dl><p class="ui-caption mt-3">
-        Os itens compõem o previsto. Não são somados novamente ao orçamento. Reserva técnica permanece separada.
+  <div class={[
+    "grid items-start gap-6",
+    @stage.id == 1 && "lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"
+  ]}>
+    <section class="min-w-0" aria-labelledby="stage-items-title">
+      <h2 id="stage-items-title" class="ui-heading">Custos por item</h2>
+      <p class="ui-help mt-2">
+        Registre cada pagamento no item correspondente. O total gasto é a soma dos lançamentos, não a previsão.
       </p>
-      <section class="mt-6 border-t border-line pt-6" aria-labelledby="expenses-title">
-        <h2 id="expenses-title" class="ui-heading">Gastos registrados</h2><p
-          :if={@scenario.expenses == []}
-          id="expenses-empty"
-          class="ui-help mt-4"
+      <p :if={@scenario.expenses == []} id="expenses-empty" class="ui-caption mt-3">
+        Nenhum gasto registrado nesta etapa.
+      </p>
+      <div id="stage-items" class="mt-5 space-y-4">
+        <article
+          :for={item <- @cost_items}
+          id={"cost-item-#{item.id}"}
+          class="ui-panel ui-panel-body"
         >
-          Nenhum gasto registrado neste exemplo. O custo previsto não é um pagamento realizado.
-        </p><article :for={expense <- @scenario.expenses} id="expense-example" class="mt-4">
-          <div class="flex flex-wrap justify-between gap-3 text-sm">
-            <h3 class="font-semibold">{expense.description}</h3><strong>{expense.amount}</strong>
-          </div><p class="ui-caption mt-2">Data do pagamento: {expense.date}</p><p class="ui-help mt-3">
-            <strong>Justificativa:</strong> {expense.reason}
-          </p><.link
-            :if={@scenario.key == "filled"}
-            id="preview-edit-expense"
-            navigate={~p"/planning-preview/expenses/example/edit?#{@calendar_params}"}
-            class="ui-action-link mt-3 px-0"
-          >Visualizar edição do lançamento</.link>
+          <h3 class="text-base font-semibold">{item.name}</h3>
+          <p class="ui-caption mt-1">{item.scope}</p>
+          <dl class="mt-4 grid gap-3 sm:grid-cols-3">
+            <div>
+              <dt class="ui-caption">Previsto</dt><dd class="mt-1 font-semibold tabular-nums">
+                {item.amount}
+              </dd>
+            </div>
+            <div>
+              <dt class="ui-caption">Gasto registrado</dt><dd class={[
+                "mt-1 font-semibold tabular-nums",
+                item.balance.amount < 0 && "text-red-700"
+              ]}>
+                {item.actual}
+              </dd>
+            </div>
+            <div>
+              <dt class="ui-caption">
+                {if item.balance.amount < 0, do: "Acima do previsto", else: "Disponível"}
+              </dt><dd class={[
+                "mt-1 font-semibold tabular-nums",
+                item.balance.amount < 0 && "text-red-700"
+              ]}>
+                {Money.new(abs(item.balance.amount))}
+              </dd>
+            </div>
+          </dl>
+          <p
+            :if={item.balance.amount < 0}
+            id={"item-over-budget-#{item.id}"}
+            role="alert"
+            class="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+          >
+            <.icon name="hero-exclamation-triangle" class="mr-1 h-4 w-4" />Este item ultrapassou o previsto em {Money.new(
+              abs(item.balance.amount)
+            )}. Confira a justificativa dos lançamentos.
+          </p>
+          <details id={"new-payment-#{item.id}"} class="mt-4 border-t border-line pt-2">
+            <summary class="ui-summary text-brand">
+              <.icon name="hero-plus" class="mr-1 h-4 w-4" />Registrar gasto
+            </summary>
+            <section
+              class="mt-3 rounded-lg bg-paper p-4"
+              aria-label={"Registrar gasto em #{item.name}"}
+            >
+              <p class="text-sm font-semibold">{item.name} · {@stage.name}</p>
+              <p class="ui-caption mt-1">
+                Informe somente o valor deste pagamento, não o total acumulado.
+              </p>
+              <div class="ui-fields mt-4">
+                <.input
+                  id={"payment-amount-#{item.id}"}
+                  name={"payment[#{item.id}][amount]"}
+                  label="Valor pago (R$)"
+                  inputmode="decimal"
+                  placeholder="0.00"
+                  value={nil}
+                />
+                <.input
+                  id={"payment-date-#{item.id}"}
+                  name={"payment[#{item.id}][date]"}
+                  label="Data do pagamento"
+                  type="date"
+                  value={nil}
+                />
+                <div class="sm:col-span-2">
+                  <.input
+                    id={"payment-description-#{item.id}"}
+                    name={"payment[#{item.id}][description]"}
+                    label="Descrição / justificativa"
+                    type="textarea"
+                    placeholder="Ex.: entrada, parcela ou serviço adicional."
+                    value={nil}
+                  />
+                </div>
+              </div>
+              <p id={"payment-help-#{item.id}"} class="ui-caption mt-3">
+                Prévia de layout: os campos não gravam lançamentos nem recalculam os exemplos. O registro ficará disponível na integração com o projeto.
+              </p>
+              <.button
+                id={"payment-save-#{item.id}"}
+                type="button"
+                disabled
+                aria-describedby={"payment-help-#{item.id}"}
+                class="mt-4"
+              >Registrar gasto</.button>
+            </section>
+          </details>
+          <details :if={item.expenses != []} id={"payment-history-#{item.id}"} class="mt-2">
+            <summary class="ui-summary text-brand">
+              Ver {length(item.expenses)} lançamento(s)
+            </summary>
+            <ol class="mt-2 divide-y divide-line">
+              <li
+                :for={{expense, index} <- Enum.with_index(item.expenses, 1)}
+                id={"payment-#{item.id}-#{index}"}
+                class="py-4"
+              >
+                <div class="flex flex-wrap justify-between gap-2 text-sm">
+                  <h4 class="font-semibold">{expense.description}</h4><strong>{expense.amount}</strong>
+                </div>
+                <p class="ui-caption mt-2">Data do pagamento: {expense.date}</p>
+                <p class="ui-help mt-2">{expense.reason}</p>
+                <details id={"edit-payment-#{item.id}-#{index}"} class="mt-2">
+                  <summary class="ui-summary text-brand">Editar lançamento</summary>
+                  <div class="ui-fields mt-3">
+                    <.input
+                      id={"edit-amount-#{item.id}-#{index}"}
+                      name="amount"
+                      label="Valor pago (R$)"
+                      inputmode="decimal"
+                      value={expense.amount}
+                    />
+                    <.input
+                      id={"edit-date-#{item.id}-#{index}"}
+                      name="date"
+                      label="Data do pagamento"
+                      type="date"
+                      value={expense.date}
+                    />
+                    <div class="sm:col-span-2">
+                      <.input
+                        id={"edit-description-#{item.id}-#{index}"}
+                        name="description"
+                        label="Descrição"
+                        value={expense.description}
+                      />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <.input
+                        id={"edit-reason-#{item.id}-#{index}"}
+                        name="reason"
+                        label="Justificativa"
+                        type="textarea"
+                        value={expense.reason}
+                      />
+                    </div>
+                  </div>
+                  <p class="ui-caption mt-3">Edição demonstrativa, sem gravação.</p>
+                  <.button
+                    id={"edit-save-#{item.id}-#{index}"}
+                    type="button"
+                    disabled
+                    class="mt-3"
+                  >Salvar alteração</.button>
+                </details>
+              </li>
+            </ol>
+          </details>
+          <p :if={item.expenses == []} class="ui-caption mt-2">Nenhum pagamento neste item.</p>
         </article>
-      </section>
-    </article>
+      </div>
+      <details id="add-stage-item" class="ui-panel ui-panel-body mt-4">
+        <summary class="ui-summary text-brand">
+          <.icon name="hero-plus" class="mr-1 h-4 w-4" />Adicionar item à etapa
+        </summary>
+        <p class="ui-caption mt-2">
+          Novo item de {@stage.name}. A previsão não será registrada como pagamento.
+        </p>
+        <div class="ui-fields mt-3">
+          <.input
+            id="new-item-name"
+            name="item_name"
+            label="Nome do item"
+            placeholder="Ex.: serviço adicional"
+            value={nil}
+          />
+          <.input
+            id="new-item-planned"
+            name="item_planned"
+            label="Valor previsto (R$)"
+            inputmode="decimal"
+            placeholder="0.00"
+            value={nil}
+          />
+        </div>
+        <p id="new-item-help" class="ui-caption mt-3">
+          Prévia de layout. A inclusão estará disponível na integração com o projeto.
+        </p>
+        <.button
+          id="new-item-save"
+          type="button"
+          disabled
+          aria-describedby="new-item-help"
+          class="mt-3"
+        >Adicionar item</.button>
+      </details>
+      <p class="ui-caption mt-4">
+        Os itens compõem o previsto e não são somados novamente ao orçamento. Reserva técnica permanece separada. Valores dos itens são exemplos; a integração com o Orçamento real ainda não está ativa.
+      </p>
+    </section>
     <aside :if={@stage.id == 1} class="ui-panel ui-panel-body min-w-0 space-y-6">
       <section>
         <h2 class="ui-heading">Como ler os valores</h2><p class="ui-help mt-3">

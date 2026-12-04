@@ -1,4 +1,5 @@
 <.timeline
+  selected_stage={Enum.find(@stages, hd(@stages), &(to_string(&1.id) == @selected_id))}
   stage_progress={@stage_progress}
   completed_ids={@completed_ids}
   duration_months={@duration_months}

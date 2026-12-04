@@ -5,22 +5,29 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ShowTest do
 
   setup %{conn: conn}, do: %{conn: log_in_user(conn, user_fixture())}
 
-  describe "Revisão dos estados financeiros" do
-    test "links alternam exemplos por URL sem sair da LiveView", %{conn: conn} do
-      {:ok, view, _html} = live(conn, ~p"/planning-preview/stage")
-
-      for {state, label, amount, content} <- [
-            {"empty", "Sem gastos", "R$0.00", "#expenses-empty"},
-            {"over-budget", "Acima do previsto", "R$36,000.00", "#stage-over-budget"},
-            {"filled", "Com gastos", "R$12,000.00", "#expense-example"}
-          ] do
-        view |> element("#preview-state-#{state}", label) |> render_click()
-        assert_patch(view, ~p"/planning-preview/stage?#{%{state: state}}")
-        assert has_element?(view, "#preview-state-#{state}[aria-current='page']")
-        assert has_element?(view, "#stage-actual", amount)
-        assert has_element?(view, content)
-        assert has_element?(view, "#stage-planned", "R$34,490.34")
+  describe "Custos dentro dos itens de cada etapa" do
+    test "todas as etapas oferecem registro no item sem navegação para outro formulário", %{
+      conn: conn
+    } do
+      for stage <- 1..7 do
+        {:ok, view, _} = live(conn, ~p"/planning-preview/stage?#{%{stage: stage}}")
+        assert has_element?(view, "#cost-item-#{stage}-1 details summary", "Registrar gasto")
+        assert has_element?(view, "#cost-item-#{stage}-1 input[inputmode='decimal']")
+        assert has_element?(view, "#cost-item-#{stage}-1 input[type='date']")
+        assert has_element?(view, "#cost-item-#{stage}-1 button[disabled]", "Registrar gasto")
+        assert has_element?(view, "#add-stage-item summary", "Adicionar item à etapa")
+        refute has_element?(view, "#preview-new-expense, #preview-edit-expense")
       end
+    end
+  end
+
+  describe "Revisão dos estados financeiros" do
+    test "mostra excesso automaticamente sem menu de estados", %{conn: conn} do
+      {:ok, view, _} = live(conn, ~p"/planning-preview/stage?state=over-budget")
+      refute has_element?(view, "nav[aria-label='Estados de demonstração']")
+      assert has_element?(view, "#stage-over-budget[role='alert']", "R$1,509.66")
+      assert has_element?(view, "#stage-over-budget", "Orçamento da etapa ultrapassado")
+      assert has_element?(view, "#stage-actual", "R$36,000.00")
     end
 
     test "URL direta restaura estado e valor desconhecido usa o exemplo preenchido", %{conn: conn} do

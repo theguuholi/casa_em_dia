@@ -7,7 +7,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
   def handle_params(params, _url, socket) do
     checklist = Samples.checklist(params["checked"])
 
-    socket = assign(socket, checklist)
+    socket = socket |> assign(checklist) |> assign(selected_id: params["selected"] || "1")
 
     case Samples.parse_start(params["start_date"]) do
       {:ok, date} ->
@@ -17,7 +17,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
          |> assign(
            calendar_params: Map.take(params, ["start_date", "checked"]),
            date_error: nil,
-           date_form: to_form(%{"start_date" => Date.to_iso8601(date)}, as: :calendar)
+           date_form: to_form(%{"start_date" => Calendar.strftime(date, "%Y-%m")}, as: :calendar)
          )}
 
       {:error, _} ->
@@ -34,12 +34,14 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
 
   @impl true
   def handle_event("change_start", %{"calendar" => %{"start_date" => date}}, socket) do
+    date = date <> "-01"
+
     case Samples.parse_start(date) do
       {:ok, _date} ->
         {:noreply,
          push_patch(socket,
            to:
-             ~p"/planning-preview?#{Map.put(socket.assigns.calendar_params, "start_date", date)}"
+             ~p"/planning-preview?#{socket.assigns.calendar_params |> Map.put("start_date", date) |> Map.put("selected", socket.assigns.selected_id)}"
          )}
 
       {:error, _} ->

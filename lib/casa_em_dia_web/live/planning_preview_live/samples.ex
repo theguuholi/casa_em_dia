@@ -16,7 +16,8 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
           %{
             name: "Projeto arquitetônico executivo",
             amount: Money.new(1_304_800),
-            scope: "163,1 m² × R$ 80,00/m². Detalhamento arquitetônico incluído."
+            scope:
+              "Referência prevista: Orçamento real → honorários de projeto × área construída. Confirmar se os complementares estão incluídos; valor ilustrativo nesta prévia."
           },
           %{
             name: "Projeto estrutural",
@@ -55,9 +56,19 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
         icon: "hero-square-3-stack-3d",
         items: [
           %{
-            name: "Materiais e serviços",
-            amount: Money.new(5_748_389),
-            scope: "Composição de demonstração; ainda sem cotações vinculadas."
+            name: "Escavação e preparação",
+            amount: Money.new(1_149_678),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
+          },
+          %{
+            name: "Armação, formas e concretagem",
+            amount: Money.new(3_449_033),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
+          },
+          %{
+            name: "Infraestrutura enterrada",
+            amount: Money.new(1_149_678),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
           }
         ]
       },
@@ -71,9 +82,19 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
         icon: "hero-home-modern",
         items: [
           %{
-            name: "Materiais e serviços",
-            amount: Money.new(15_520_651),
-            scope: "Composição de demonstração; ainda sem cotações vinculadas."
+            name: "Estrutura",
+            amount: Money.new(7_760_326),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
+          },
+          %{
+            name: "Alvenaria",
+            amount: Money.new(3_104_130),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
+          },
+          %{
+            name: "Cobertura",
+            amount: Money.new(4_656_195),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
           }
         ]
       },
@@ -87,9 +108,14 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
         icon: "hero-bolt",
         items: [
           %{
-            name: "Materiais e serviços",
-            amount: Money.new(8_047_745),
-            scope: "Composição de demonstração; ainda sem cotações vinculadas."
+            name: "Instalações elétricas",
+            amount: Money.new(4_023_873),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
+          },
+          %{
+            name: "Instalações hidráulicas",
+            amount: Money.new(4_023_872),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
           }
         ]
       },
@@ -103,9 +129,19 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
         icon: "hero-wrench-screwdriver",
         items: [
           %{
-            name: "Materiais e serviços",
-            amount: Money.new(6_323_228),
-            scope: "Composição de demonstração; ainda sem cotações vinculadas."
+            name: "Reboco",
+            amount: Money.new(2_529_291),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
+          },
+          %{
+            name: "Contrapiso",
+            amount: Money.new(1_896_969),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
+          },
+          %{
+            name: "Impermeabilização",
+            amount: Money.new(1_896_968),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
           }
         ]
       },
@@ -119,9 +155,19 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
         icon: "hero-paint-brush",
         items: [
           %{
-            name: "Materiais e serviços",
-            amount: Money.new(16_095_490),
-            scope: "Composição de demonstração; ainda sem cotações vinculadas."
+            name: "Revestimentos e acabamentos",
+            amount: Money.new(8_047_745),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
+          },
+          %{
+            name: "Esquadrias",
+            amount: Money.new(4_828_647),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
+          },
+          %{
+            name: "Pintura",
+            amount: Money.new(3_219_098),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
           }
         ]
       },
@@ -135,9 +181,14 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
         icon: "hero-clipboard-document-check",
         items: [
           %{
-            name: "Materiais e serviços",
-            amount: Money.new(2_299_356),
-            scope: "Composição de demonstração; ainda sem cotações vinculadas."
+            name: "Vistorias e correções finais",
+            amount: Money.new(1_149_678),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
+          },
+          %{
+            name: "Documentação e regularização",
+            amount: Money.new(1_149_678),
+            scope: "Distribuição ilustrativa da previsão da etapa; não representa cotação."
           }
         ]
       }
@@ -320,6 +371,24 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
     %{checked_ids: checked, completed_ids: completed, stage_progress: progress}
   end
 
+  @doc "Groups demonstration payments under their stage item and derives each item's spent and remaining amounts."
+  @spec cost_items(map(), map()) :: [map()]
+  def cost_items(stage, scenario) do
+    stage.items
+    |> Enum.with_index(1)
+    |> Enum.map(fn {item, position} ->
+      expenses = Enum.filter(scenario.expenses, &(&1.item_position == position))
+      actual = Money.new(Enum.sum(Enum.map(expenses, & &1.amount.amount)))
+
+      Map.merge(item, %{
+        id: "#{stage.id}-#{position}",
+        expenses: expenses,
+        actual: actual,
+        balance: Money.subtract(item.amount, actual)
+      })
+    end)
+  end
+
   @doc "Returns one of the three visual expense scenarios; unknown values show the filled example."
   @spec scenario(String.t() | nil) :: map()
   def scenario("empty"),
@@ -339,7 +408,8 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
       balance_label: "Acima do previsto",
       expenses: [
         %{
-          description: "Projetos executivos e complementares",
+          item_position: 1,
+          description: "Projeto arquitetônico executivo e revisões",
           amount: Money.new(3_600_000),
           date: "2027-02-03",
           reason: "Revisões adicionais contratadas após alteração do escopo."
@@ -355,6 +425,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Samples do
       balance_label: "Saldo previsto",
       expenses: [
         %{
+          item_position: 1,
           description: "Entrada do projeto arquitetônico executivo",
           amount: Money.new(1_200_000),
           date: "2027-01-12",
