@@ -3,7 +3,7 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.PaymentsTest do
   import Phoenix.LiveViewTest
   import CasaEmDia.ProjectsFixtures
 
-  describe "Payments: interação pela página" do
+  describe "handle_event/3 - registro e edição de pagamentos" do
     setup :register_and_log_in_user
 
     test "previsões iniciais permanecem separadas dos pagamentos", %{conn: conn, user: user} do

@@ -4,7 +4,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
   alias CasaEmDiaWeb.ComponentHost
   alias CasaEmDiaWeb.PlanningPreviewLive.{Components, Samples}
 
-  describe "Timeline com dados estáticos" do
+  describe "timeline/1 - calendário e etapas" do
     test "explica o calendário ilustrativo e as frentes simultâneas", %{conn: conn} do
       view = component(conn, :timeline, Samples.timeline())
 
@@ -88,7 +88,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
     end
   end
 
-  describe "Detalhe financeiro da etapa" do
+  describe "stage/1 - detalhe financeiro da etapa" do
     test "separa o executivo e cada item do previsto dos gastos", %{conn: conn} do
       stage = hd(Samples.stages())
 
@@ -212,7 +212,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
     end
   end
 
-  describe "Formulários apenas visuais" do
+  describe "expense/1 - formulários apenas visuais" do
     test "registro antigo orienta criar projeto sem formulário desabilitado", %{conn: conn} do
       view = component(conn, :expense, %{editing?: false, expense: nil})
       assert has_element?(view, "#expense-projects a[href='/projects/new']", "Criar projeto")

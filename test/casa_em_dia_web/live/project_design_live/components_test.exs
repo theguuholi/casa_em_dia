@@ -3,7 +3,7 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.ComponentsTest do
   import Phoenix.LiveViewTest
   alias CasaEmDiaWeb.ProjectDesignLive.Components
 
-  describe "Resumo e progresso renderizados isoladamente" do
+  describe "financial_summary/1 - totais" do
     test "totais mantêm os significados e usam a quantidade real de itens", %{conn: conn} do
       view =
         component(conn, :financial_summary, %{
@@ -22,7 +22,9 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.ComponentsTest do
       assert has_element?(view, "#design-contracted", "R$80")
       assert has_element?(view, "dl dd", "1 de 2 itens com valor informado.")
     end
+  end
 
+  describe "stage_progress/1 - progresso e próxima conferência" do
     test "progresso mostra próxima conferência e conclusão sem total fixo", %{conn: conn} do
       summary = %{
         completed_count: 1,
@@ -43,7 +45,9 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.ComponentsTest do
       assert has_element?(done, "#design-progress", "Etapa concluída · 2/2")
       refute has_element?(done, "#design-next")
     end
+  end
 
+  describe "legacy_checklist/1 - histórico" do
     test "histórico mostra apenas conferências marcadas", %{conn: conn} do
       props = %{
         checks: [%{key: "one", label: "Marcada"}, %{key: "two", label: "Pendente"}],
@@ -58,7 +62,7 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.ComponentsTest do
     end
   end
 
-  describe "Cabeçalho e navegação renderizados isoladamente" do
+  describe "item_header/1 - status e expansão" do
     test "status, valores, alerta e expansão preservam o calendário", %{conn: conn} do
       for {count, complete?, contracted, label} <- [
             {0, false, nil, "A contratar"},
@@ -107,7 +111,9 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.ComponentsTest do
         refute has_element?(expanded, "#excess-architecture")
       end
     end
+  end
 
+  describe "item_tabs/1 - navegação" do
     test "abas exibem seleção e links com o item e calendário", %{conn: conn} do
       view =
         component(conn, :item_tabs, %{

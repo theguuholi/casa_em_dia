@@ -5,7 +5,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ShowTest do
 
   setup %{conn: conn}, do: %{conn: log_in_user(conn, user_fixture())}
 
-  describe "Custos dentro dos itens de cada etapa" do
+  describe "handle_params/3 - custos dos itens" do
     test "todas as etapas oferecem registro no item sem navegação para outro formulário", %{
       conn: conn
     } do
@@ -21,7 +21,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ShowTest do
     end
   end
 
-  describe "Revisão dos estados financeiros" do
+  describe "handle_params/3 - estados financeiros" do
     test "mostra excesso automaticamente sem menu de estados", %{conn: conn} do
       {:ok, view, _} = live(conn, ~p"/planning-preview/stage?state=over-budget")
       refute has_element?(view, "nav[aria-label='Estados de demonstração']")

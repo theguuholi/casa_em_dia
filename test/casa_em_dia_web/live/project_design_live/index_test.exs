@@ -3,7 +3,7 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.IndexTest do
   import Phoenix.LiveViewTest
   import CasaEmDia.ProjectsFixtures
 
-  describe "Registro dos pagamentos de projetos e aprovações" do
+  describe "handle_params/3 - navegação entre projeto e cronograma" do
     setup :register_and_log_in_user
 
     test "volta da etapa ao cronograma mantendo o mês selecionado", %{conn: conn, user: user} do
@@ -76,7 +76,7 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.IndexTest do
     end
   end
 
-  describe "Navegação por URL e contratação" do
+  describe "handle_params/3 - abas, expansão e conferências anteriores" do
     setup :register_and_log_in_user
 
     test "abas, expansão e recolhimento são reconstruídos pela URL", %{conn: conn, user: user} do
@@ -129,7 +129,7 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.IndexTest do
     end
   end
 
-  describe "Acesso protegido" do
+  describe "handle_params/3 - acesso protegido" do
     test "visitante entra e outra conta não encontra o projeto", %{conn: conn} do
       user = CasaEmDia.AccountsFixtures.user_fixture()
       project = project_fixture(user)

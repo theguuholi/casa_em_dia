@@ -3,7 +3,7 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.DeliveryTest do
   import Phoenix.LiveViewTest
   import CasaEmDia.ProjectsFixtures
 
-  describe "Delivery: interação pela página" do
+  describe "handle_event/3 - conclusão e reabertura de entregas" do
     setup :register_and_log_in_user
 
     test "conferência inválida exibe erro local e permite corrigir", %{conn: conn, user: user} do

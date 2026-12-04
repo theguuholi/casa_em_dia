@@ -4,7 +4,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.FormTest do
   import CasaEmDia.AccountsFixtures
   import CasaEmDia.ProjectsFixtures
 
-  describe "Registro e edição somente visuais" do
+  describe "handle_params/3 - acesso aos formulários antigos" do
     test "endereços antigos continuam acessíveis e retornam à etapa sem salvar", %{conn: conn} do
       conn = log_in_user(conn, user_fixture())
 

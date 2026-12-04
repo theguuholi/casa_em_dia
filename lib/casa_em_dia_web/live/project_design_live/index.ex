@@ -10,17 +10,7 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.Index do
   @impl true
   def handle_params(%{"project_id" => id} = params, _url, socket) do
     summary = DesignCosts.summary(socket.assigns.current_scope, id)
-    keys = Enum.map(summary.items, & &1.key)
-    requested = Map.get(params, "item", "architecture")
-    item = if requested in ["none" | keys], do: requested, else: "architecture"
-    tab = if params["tab"] in ~w(before delivery payments), do: params["tab"], else: "delivery"
-
-    editing =
-      if params["edit"],
-        do: DesignCosts.get_expense!(socket.assigns.current_scope, id, params["edit"])
-
-    item = if editing, do: Atom.to_string(editing.item), else: item
-    tab = if editing, do: "payments", else: tab
+    {item, tab, editing} = resolve_selection(params, summary, socket.assigns.current_scope)
 
     query =
       params |> Map.take(["start_date", "checked"]) |> Map.merge(%{"item" => item, "tab" => tab})
@@ -66,5 +56,21 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.Index do
       end
 
     {:noreply, socket}
+  end
+
+  defp resolve_selection(params, summary, scope) do
+    keys = Enum.map(summary.items, & &1.key)
+    requested = Map.get(params, "item", "architecture")
+    item = if requested in ["none" | keys], do: requested, else: "architecture"
+    tab = if params["tab"] in ~w(before delivery payments), do: params["tab"], else: "delivery"
+
+    editing =
+      if params["edit"],
+        do: DesignCosts.get_expense!(scope, summary.project.id, params["edit"])
+
+    item = if editing, do: Atom.to_string(editing.item), else: item
+    tab = if editing, do: "payments", else: tab
+
+    {item, tab, editing}
   end
 end

@@ -3,7 +3,7 @@ defmodule CasaEmDiaWeb.ProjectDesignLive.ContractTest do
   import Phoenix.LiveViewTest
   import CasaEmDia.ProjectsFixtures
 
-  describe "Contract: interação pela página" do
+  describe "handle_event/3 - contratação e conferências" do
     setup :register_and_log_in_user
 
     test "contratação, verificações e entrega ficam separados dos pagamentos", %{
