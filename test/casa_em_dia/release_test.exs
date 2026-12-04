@@ -37,6 +37,7 @@ defmodule CasaEmDia.ReleaseTest do
                  ["land_checks"],
                  ["project_budgets"],
                  ["project_decisions"],
+                 ["project_design_expenses"],
                  ["project_lands"],
                  ["project_programs"],
                  ["projects"],

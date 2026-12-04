@@ -152,7 +152,10 @@
                 if stage.id == 1, do: "preview-stage-link", else: "preview-stage-link-#{stage.id}"
               }
               navigate={
-                ~p"/planning-preview/stage?#{if stage.id == 1, do: @calendar_params, else: Map.put(@calendar_params, "stage", stage.id)}"
+                if @project && stage.id == 1,
+                  do: ~p"/projects/#{@project}/design-costs",
+                  else:
+                    ~p"/planning-preview/stage?#{if stage.id == 1, do: @calendar_params, else: Map.put(@calendar_params, "stage", stage.id)}"
               }
               class="ui-action-link min-h-11 min-w-11 justify-center px-2"
               title={"Consultar etapa: #{stage.name}"}
@@ -236,10 +239,16 @@
       <.link
         id="preview-selected-link"
         navigate={
-          ~p"/planning-preview/stage?#{if @selected_stage.id == 1, do: @calendar_params, else: Map.put(@calendar_params, "stage", @selected_stage.id)}"
+          if @project && @selected_stage.id == 1,
+            do: ~p"/projects/#{@project}/design-costs",
+            else:
+              ~p"/planning-preview/stage?#{if @selected_stage.id == 1, do: @calendar_params, else: Map.put(@calendar_params, "stage", @selected_stage.id)}"
         }
         class="ui-action-link mt-3 px-0"
-      >Consultar etapa e checklist <.icon name="hero-arrow-up-right" class="h-4 w-4" /></.link>
+      >{if @project && @selected_stage.id == 1,
+        do: "Registrar gastos de projetos e aprovações",
+        else: "Consultar etapa e checklist"}
+      <.icon name="hero-arrow-up-right" class="h-4 w-4" /></.link>
     </div>
   </section>
   <details class="mt-5">

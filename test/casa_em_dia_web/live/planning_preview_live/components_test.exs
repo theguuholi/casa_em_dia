@@ -278,6 +278,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
       Map.merge(
         %{
           calendar_params: %{},
+          project: nil,
           selected_stage: hd(Samples.timeline().stages),
           completed_ids: [],
           progress: Samples.checklist(nil).stage_progress[1],

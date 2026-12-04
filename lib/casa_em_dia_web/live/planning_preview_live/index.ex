@@ -5,9 +5,16 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
 
   @impl true
   def handle_params(params, _url, socket) do
+    project =
+      if params["project_id"],
+        do: CasaEmDia.Projects.get_project!(socket.assigns.current_scope, params["project_id"])
+
     checklist = Samples.checklist(params["checked"])
 
-    socket = socket |> assign(checklist) |> assign(selected_id: params["selected"] || "1")
+    socket =
+      socket
+      |> assign(checklist)
+      |> assign(selected_id: params["selected"] || "1", project: project)
 
     case Samples.parse_start(params["start_date"]) do
       {:ok, date} ->
@@ -15,7 +22,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
          socket
          |> assign(Samples.timeline(date))
          |> assign(
-           calendar_params: Map.take(params, ["start_date", "checked"]),
+           calendar_params: Map.take(params, ["start_date", "checked", "project_id"]),
            date_error: nil,
            date_form: to_form(%{"start_date" => Calendar.strftime(date, "%Y-%m")}, as: :calendar)
          )}
@@ -25,7 +32,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
          socket
          |> assign(Samples.timeline(Date.utc_today()))
          |> assign(
-           calendar_params: Map.take(params, ["checked"]),
+           calendar_params: Map.take(params, ["checked", "project_id"]),
            date_error: "Informe uma data válida.",
            date_form: to_form(%{"start_date" => ""}, as: :calendar)
          )}
