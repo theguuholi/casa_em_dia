@@ -13,6 +13,61 @@ defmodule CasaEmDia.DesignCostsTest do
 
   defp attrs, do: %{"amount" => "2000.01", "paid_on" => "2026-12-04", "description" => "Entrada"}
 
+  test "identificador inválido de edição é tratado como pagamento não encontrado", %{
+    scope: scope,
+    project: project
+  } do
+    assert_raise Ecto.NoResultsError, fn ->
+      DesignCosts.get_expense!(scope, project.id, "invalid")
+    end
+  end
+
+  test "discipline updates persist separately and reject foreign scope and invalid changes", %{
+    scope: scope,
+    project: project
+  } do
+    assert {:ok, _} =
+             DesignCosts.save_item(scope, project.id, "structural", %{
+               "responsible" => "Engenheiro",
+               "contracted" => "5000.00"
+             })
+
+    assert {:ok, _} =
+             DesignCosts.save_item(scope, project.id, "architecture", %{
+               "contracted" => "10000.00"
+             })
+
+    assert {:ok, _} =
+             DesignCosts.save_item(scope, project.id, "structural", %{
+               "delivery" => ["1", "2"],
+               "before" => ["scope"]
+             })
+
+    summary = DesignCosts.summary(scope, project.id)
+    assert summary.contracted_total == Money.new(1_500_000)
+    assert summary.contracted_count == 2
+    structural = Enum.find(summary.items, &(&1.key == "structural"))
+    assert structural.agreement.responsible == "Engenheiro"
+    assert structural.agreement.contracted == Money.new(500_000)
+    assert structural.agreement.before == ["scope"]
+    assert structural.progress.count == 2
+    assert summary.actual == Money.new(0)
+
+    assert {:error, _} =
+             DesignCosts.save_item(scope, project.id, "structural", %{"contracted" => "bad"})
+
+    assert DesignCosts.summary(scope, project.id).contracted_total == summary.contracted_total
+
+    assert_raise Ecto.NoResultsError, fn ->
+      DesignCosts.save_item(Scope.for_user(user_fixture()), project.id, "structural", %{})
+    end
+
+    assert_raise KeyError, fn -> DesignCosts.save_item(scope, project.id, "other", %{}) end
+
+    assert DesignCosts.summary(scope, project_fixture(scope.user).id).contracted_total ==
+             Money.new(0)
+  end
+
   test "checklist persiste só itens conhecidos e verifica o dono", %{
     scope: scope,
     project: project
@@ -26,7 +81,7 @@ defmodule CasaEmDia.DesignCostsTest do
 
     assert saved.design_checked_items == ["survey"]
     summary = DesignCosts.summary(scope, project.id)
-    assert summary.completed_count == 1
+    assert summary.project.design_checked_items == ["survey"]
     refute summary.completed?
     assert summary.count == 0
     foreign = Scope.for_user(user_fixture())
@@ -35,7 +90,7 @@ defmodule CasaEmDia.DesignCostsTest do
       DesignCosts.save_checklist(foreign, project.id, %{})
     end
 
-    assert DesignCosts.summary(scope, project.id).completed_count == 1
+    assert DesignCosts.summary(scope, project.id).project.design_checked_items == ["survey"]
     DesignCosts.save_checklist(scope, project.id, %{})
     assert DesignCosts.summary(scope, project.id).completed_count == 0
   end

@@ -33,7 +33,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.FormTest do
       result = view |> element("#expense-projects a", "Ver pagamentos de") |> render_click()
       assert_redirect(view, ~p"/projects/#{project}/design-costs")
       {:ok, payments, _} = follow_redirect(result, conn, ~p"/projects/#{project}/design-costs")
-      assert has_element?(payments, "#payment-form-architecture")
+      assert has_element?(payments, "#tab-architecture-payments")
     end
 
     test "link superior retorna da edição à etapa", %{conn: conn} do

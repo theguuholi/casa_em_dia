@@ -13,14 +13,22 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
 
     checklist =
       if project do
-        saved =
-          ["survey", "architecture", "complementary", "approvals"]
-          |> Enum.with_index(1)
-          |> Enum.filter(fn {key, _} -> key in project.design_checked_items end)
-          |> Enum.map(fn {_, index} -> "1-#{index}" end)
+        summary = CasaEmDia.DesignCosts.summary(socket.assigns.current_scope, project.id)
 
-        other = Enum.reject(checklist.checked_ids, &String.starts_with?(&1, "1-"))
-        Samples.checklist(Enum.join(saved ++ other, ","))
+        progress = %{
+          items: summary.items,
+          count: summary.completed_count,
+          status: if(summary.completed?, do: "Concluída", else: "Em andamento")
+        }
+
+        completed = Enum.reject(checklist.completed_ids, &(&1 == "1"))
+        completed = if summary.completed?, do: ["1" | completed], else: completed
+
+        %{
+          checklist
+          | stage_progress: Map.put(checklist.stage_progress, 1, progress),
+            completed_ids: completed
+        }
       else
         checklist
       end

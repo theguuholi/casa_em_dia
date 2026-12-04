@@ -3,251 +3,441 @@
     id="design-back"
     navigate={~p"/planning-preview?#{@calendar_params}"}
     class="ui-action-link"
-  ><.icon
-    name="hero-arrow-left"
-    class="h-4 w-4"
-  />Voltar ao cronograma</.link>
+  ><.icon name="hero-arrow-left" class="h-4 w-4" />Voltar ao cronograma</.link>
   <.header title_id="design-title" class="my-6">
-    Projetos e aprovações<:subtitle>Pagamentos por item · {@summary.project.name}</:subtitle>
+    Projetos e aprovações<:subtitle>
+      {@summary.project.name} · Entregas, contratação e pagamentos
+    </:subtitle>
   </.header>
-  <section class="ui-panel ui-panel-body mb-6" aria-labelledby="design-checklist-title">
-    <h2 id="design-checklist-title" class="ui-heading">Checklist da etapa</h2>
-    <p class="ui-help mt-2">
-      Marque os itens realizados. A etapa será concluída quando todos estiverem marcados.
-    </p>
-    <p id="design-progress" class="mt-3 font-semibold" role="status">
-      <.icon
-        :if={@summary.completed?}
-        name="hero-check-circle"
-        class="mr-1 h-5 w-5 text-green-700"
-      />
-      {if @summary.completed?, do: "Concluída", else: "Pendente"} · {@summary.completed_count}/4 itens
-    </p>
-    <.form
-      for={%{}}
-      as={:checklist}
-      id="design-checklist-form"
-      phx-change="change_checklist"
-      phx-submit="change_checklist"
-      class="mt-3 space-y-2"
-    >
-      <div :for={item <- @summary.checklist} class="flex min-h-11 items-center">
-        <.input
-          id={"design-check-#{item.key}"}
-          name={"checklist[#{item.key}]"}
-          type="checkbox"
-          label={item.label}
-          checked={item.key in @summary.project.design_checked_items}
-        />
-      </div>
-    </.form>
-  </section>
-  <dl class="ui-panel mb-6 grid divide-y divide-line sm:grid-cols-3 sm:divide-y-0">
-    <div class="p-5">
-      <dt class="ui-caption">Referência de honorários</dt><dd
-        id="design-reference"
-        class="ui-stat mt-2"
-      >
-        {@summary.reference}
-      </dd><dd class="ui-caption mt-2">Orçamento real × área construída</dd>
-    </div>
-    <div class="bg-brand p-5 text-white">
-      <dt class="text-sm">Gasto da etapa</dt><dd id="design-actual" class="ui-stat mt-2">
-        {@summary.actual}
-      </dd><dd class="mt-2 text-xs">Soma dos pagamentos registrados.</dd>
-    </div>
+  <dl class="ui-panel mb-6 grid overflow-hidden divide-y divide-line sm:grid-cols-3 sm:divide-y-0">
     <div class="p-5">
       <dt class="ui-caption">Total previsto da etapa</dt><dd
         id="design-planned"
         class="ui-stat mt-2"
       >
         {@summary.planned_total}
-      </dd><dd class="ui-caption mt-2">Honorários + estimativas dos demais itens.</dd>
+      </dd><dd class="ui-caption mt-2">Honorários + estimativas dos complementares</dd>
+    </div>
+    <div class="bg-brand p-5 text-white">
+      <dt>Gasto da etapa</dt><dd id="design-actual" class="ui-stat mt-2">{@summary.actual}</dd><dd class="mt-2 text-xs">
+        Pagamentos registrados, separados das entregas.
+      </dd>
+    </div>
+    <div class="p-5">
+      <dt class="ui-caption">Total contratado</dt><dd id="design-contracted" class="ui-stat mt-2">
+        {@summary.contracted_total}
+      </dd><dd class="ui-caption mt-2">
+        {@summary.contracted_count} de 6 itens com valor informado.
+      </dd>
     </div>
   </dl>
-  <p class="ui-help mb-6">
-    Informe cada pagamento no item correspondente. O valor previsto não é um pagamento. Confira se os honorários do Orçamento real já incluem projetos complementares antes de comparar os custos.
+  <div class="my-6 flex items-center gap-4">
+    <div class="relative h-16 w-16 shrink-0" aria-hidden="true">
+      <svg viewBox="0 0 40 40" class="h-16 w-16 shrink-0 -rotate-90" aria-hidden="true"><circle
+        cx="20"
+        cy="20"
+        r="17"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+        class="text-line"
+      /><circle
+        cx="20"
+        cy="20"
+        r="17"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+        pathLength="100"
+        stroke-dasharray={"#{@summary.completed_count * 100 / 6} 100"}
+        class="text-brand"
+      /></svg>
+      <span class="absolute inset-0 flex items-center justify-center text-sm font-semibold text-brand">{@summary.completed_count}/6</span>
+    </div>
+    <div>
+      <h2 id="design-progress" class="ui-heading" role="status">
+        {if @summary.completed?, do: "Etapa concluída", else: "Projetos em andamento"} · {@summary.completed_count}/6
+      </h2><p class="ui-help">Confira as entregas dentro de cada item para concluir a etapa.</p>
+    </div>
+  </div>
+  <p
+    :if={@summary.next_item}
+    id="design-next"
+    class="mb-5 border-l-4 border-amber-600 bg-amber-50 p-4 text-sm text-amber-950"
+  >
+    <strong>Próxima conferência:</strong> {@summary.next_item.name} · {@summary.next_item.progress.next.label}
   </p>
-  <div id="design-items" class="space-y-4">
-    <article :for={item <- @summary.items} id={"item-#{item.key}"} class="ui-panel ui-panel-body">
-      <h2 class="ui-heading">{item.name}</h2>
-      <div class="mt-3 flex flex-wrap gap-x-12 gap-y-4">
-        <div>
-          <p class="ui-caption">
-            {if item.key == "architecture", do: "Referência do Orçamento real", else: "Previsto"}
-          </p><p id={"planned-#{item.key}"} class="mt-1 font-semibold">{item.planned}</p>
-        </div>
-        <div>
-          <p class="ui-caption">Gasto registrado</p><p
-            id={"actual-#{item.key}"}
-            class={["mt-1 font-semibold", item.excess && "text-red-700"]}
+  <section
+    :if={@summary.project.design_checked_items != []}
+    id="legacy-checklist"
+    class="ui-panel ui-panel-body mb-6"
+    aria-label="Conferências anteriores"
+  >
+    <h2 class="ui-heading">Conferências anteriores</h2><p class="ui-help mt-2">
+      Suas marcações anteriores foram preservadas. Confira agora as entregas detalhadas de cada disciplina.
+    </p>
+    <ul class="mt-2 text-sm">
+      <li
+        :for={check <- @summary.checklist}
+        :if={check.key in @summary.project.design_checked_items}
+      >
+        <.icon name="hero-check" class="h-4 w-4" />{check.label}
+      </li>
+    </ul>
+  </section>
+  <p class="ui-help mb-6">
+    Confira se os honorários já incluem complementares. Informe apenas a parcela atribuída a cada item para não contar o mesmo contrato duas vezes.
+  </p>
+  <div id="design-items" class="space-y-3">
+    <article
+      :for={item <- @summary.items}
+      id={"item-#{item.key}"}
+      class="ui-panel overflow-hidden"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-4 p-5">
+        <div class="min-w-0">
+          <h2 class="ui-heading">{item.name}</h2><p
+            id={"status-#{item.key}"}
+            class="ui-caption mt-1"
           >
-            {item.actual}
+            {cond do
+              item.progress.complete? -> "Concluído"
+              item.progress.count > 0 -> "Em conferência"
+              item.agreement.contracted -> "Em desenvolvimento"
+              true -> "A contratar"
+            end} · {item.progress.count}/{length(item.progress.tasks)} entregas conferidas
           </p>
         </div>
+        <div class="flex flex-wrap items-center gap-6">
+          <div>
+            <p class="ui-caption">Previsto</p><p id={"planned-#{item.key}"} class="font-semibold">
+              {item.planned}
+            </p>
+          </div>
+          <div>
+            <p class="ui-caption">Pago</p><p
+              id={"actual-#{item.key}"}
+              class={["font-semibold", item.excess && "text-red-700"]}
+            >
+              {item.actual}
+            </p>
+          </div>
+          <.link
+            id={"toggle-#{item.key}"}
+            patch={
+              ~p"/projects/#{@summary.project}/design-costs?#{Map.merge(@query, %{"item" => if(@active_item == item.key, do: "none", else: item.key), "tab" => @active_tab})}"
+            }
+            aria-expanded={to_string(@active_item == item.key)}
+            aria-controls={"panel-#{item.key}"}
+            class="ui-action-link"
+          >{if @active_item == item.key, do: "Recolher", else: "Abrir"}<.icon
+            name={if @active_item == item.key, do: "hero-chevron-up", else: "hero-chevron-down"}
+            class="h-4 w-4"
+          /></.link>
+        </div>
       </div>
-      <p :if={item.key != "architecture"} class="ui-caption mt-3">
-        Estimativa inicial. Confirme o valor na proposta do profissional.
-      </p>
-      <p :if={item.key == "architecture"} class="ui-caption mt-3">
-        {@summary.area} m² × {@summary.fee_per_m2}/m².
-        <.link
-          id="design-budget-link"
-          navigate={~p"/projects/#{@summary.project}/budget"}
-          class="text-link"
-        >Editar no Orçamento real</.link>
-      </p>
       <p
         :if={item.excess}
         id={"excess-#{item.key}"}
         role="alert"
-        class="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        class="mx-5 mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-800"
       >
-        <.icon name="hero-exclamation-triangle" class="mr-1 h-4 w-4" />Este item ultrapassou a referência em {item.excess}. O pagamento permanece registrado.
+        Este item ultrapassou a referência em {item.excess}. O pagamento permanece registrado.
       </p>
-      <details
-        id={"register-#{item.key}"}
-        class="mt-4 border-t border-line pt-2"
-        open={@forms[item.key].source.action == :insert}
+      <section
+        :if={@active_item == item.key}
+        id={"panel-#{item.key}"}
+        class="border-t border-line px-5 pb-5"
+        aria-label={item.name}
       >
-        <summary class="ui-summary text-brand">
-          <.icon name="hero-plus" class="mr-1 h-4 w-4" />Registrar gasto
-        </summary>
-        <.form
-          for={@forms[item.key]}
-          id={"payment-form-#{item.key}"}
-          phx-submit="register"
-          phx-value-item={item.key}
-          class="mt-3 rounded-lg bg-paper p-4"
+        <nav
+          aria-label={"Informações de #{item.name}"}
+          class="mb-5 flex flex-wrap gap-5 border-b border-line"
         >
-          <p class="text-sm font-semibold">{item.name} · Projetos e aprovações</p>
-          <p class="ui-caption mt-1">
-            Informe somente o valor deste pagamento, não o acumulado. Use ponto para os centavos e nenhum separador de milhares: 1050.50.
-          </p>
-          <p
-            :if={@forms[item.key].source.action == :insert}
-            role="alert"
-            class="mt-3 text-sm text-red-700"
+          <.link
+            :for={
+              {tab, label} <- [
+                {"before", "Antes de contratar"},
+                {"delivery", "Conferir entrega"},
+                {"payments", "Pagamentos"}
+              ]
+            }
+            id={"tab-#{item.key}-#{tab}"}
+            patch={~p"/projects/#{@summary.project}/design-costs?#{Map.put(@query, "tab", tab)}"}
+            aria-current={if @active_tab == tab, do: "page", else: nil}
+            class={[
+              "min-h-11 py-3 text-sm font-semibold",
+              if(@active_tab == tab, do: "border-b-2 border-brand text-brand", else: "text-muted")
+            ]}
+          >{label}</.link>
+        </nav>
+        <p :if={item.key != "architecture"} class="ui-caption mb-4">
+          Estimativa inicial. Confirme o valor na proposta do profissional.
+        </p>
+        <p :if={item.key == "architecture"} class="ui-caption mb-4">
+          Referência do Orçamento real: <span id="design-reference">{item.planned}</span>
+          · {@summary.area} m² × {@summary.fee_per_m2}/m².
+          <.link
+            id="design-budget-link"
+            navigate={~p"/projects/#{@summary.project}/budget"}
+            class="text-link"
+          >Editar no Orçamento real</.link>
+        </p>
+        <section :if={@active_tab == "before"} id={"before-#{item.key}"}>
+          <h3 class="font-semibold">Confirme antes de fechar a proposta</h3>
+          <.form
+            for={%{}}
+            as={:review}
+            id={"before-form-#{item.key}"}
+            phx-change="review"
+            phx-submit="review"
+            phx-value-item={item.key}
+            phx-value-group="before"
+            class="my-4 space-y-3"
           >
-            Gasto não registrado. Revise os campos abaixo.
-          </p>
-          <div class="ui-fields mt-4">
             <.input
-              id={"amount-#{item.key}"}
-              field={@forms[item.key][:amount]}
-              label="Valor pago (R$)"
-              inputmode="decimal"
-              placeholder="0.00"
+              :for={task <- @summary.before_checklist}
+              id={"before-#{item.key}-#{task.key}"}
+              name={"review[#{task.key}]"}
+              type="checkbox"
+              label={task.label}
+              checked={task.key in item.agreement.before}
             />
-            <.input
-              id={"paid-on-#{item.key}"}
-              field={@forms[item.key][:paid_on]}
-              label="Data do pagamento"
-              type="date"
-            />
-            <div class="sm:col-span-2">
+          </.form>
+          <.form
+            for={@agreement_forms[item.key]}
+            id={"agreement-form-#{item.key}"}
+            phx-submit="save_agreement"
+            phx-value-item={item.key}
+            class="rounded-lg bg-paper p-4"
+          >
+            <h3 class="mb-4 font-semibold">Combinado com o profissional</h3>
+            <div class="ui-fields">
+              <.input field={@agreement_forms[item.key][:responsible]} label="Responsável" />
               <.input
-                id={"description-#{item.key}"}
-                field={@forms[item.key][:description]}
-                label="Descrição / justificativa"
+                field={@agreement_forms[item.key][:due_on]}
+                type="date"
+                label="Entrega prevista"
+              />
+              <.input
+                field={@agreement_forms[item.key][:contracted]}
+                label="Valor contratado deste item (R$)"
+                inputmode="decimal"
+                placeholder="0.00"
+              />
+              <.input
+                field={@agreement_forms[item.key][:notes]}
                 type="textarea"
-                placeholder="Ex.: entrada do projeto executivo"
+                label="Escopo, exclusões e referência do contrato"
               />
             </div>
-          </div>
-          <.button
-            id={"save-#{item.key}"}
-            type="submit"
-            phx-disable-with="Registrando…"
-            class="mt-4"
-          >Registrar gasto</.button>
-        </.form>
-      </details>
-      <details
-        :if={item.expenses != []}
-        id={"history-#{item.key}"}
-        class="mt-2"
-        open={@open_history == item.key}
-      >
-        <summary class="ui-summary text-brand">Ver {length(item.expenses)} lançamento(s)</summary>
-        <ol class="divide-y divide-line">
-          <li :for={expense <- item.expenses} id={"expense-#{expense.id}"} class="py-4">
-            <div class="flex flex-wrap justify-between gap-2">
-              <h3 class="text-sm font-semibold">{expense.description}</h3><strong>{expense.amount}</strong>
-            </div>
-            <p class="ui-caption mt-2">
-              Pagamento em
-              <time datetime={expense.paid_on}>{Calendar.strftime(expense.paid_on, "%d/%m/%Y")}</time>
+            <p class="ui-caption mt-3">
+              Use ponto para os centavos. Em contratos com várias disciplinas, distribua o valor entre os itens sem duplicar o total.
             </p>
-            <button
-              :if={is_nil(@editing) || @editing.id != expense.id}
-              id={"edit-payment-#{expense.id}"}
-              type="button"
-              phx-click="edit"
-              phx-value-id={expense.id}
-              class="ui-action-link mt-2 px-0"
-            ><.icon name="hero-pencil-square" class="h-4 w-4" />Editar lançamento</button>
+            <.button type="submit" class="mt-4" phx-disable-with="Salvando…">Salvar contratação</.button>
+          </.form>
+        </section>
+        <section
+          :if={@active_tab == "delivery"}
+          id={"delivery-#{item.key}"}
+          class="grid gap-6 lg:grid-cols-[1fr_280px]"
+        >
+          <div>
+            <h3 class="font-semibold">O que falta conferir</h3>
             <.form
-              :if={@editing && @editing.id == expense.id}
-              for={@edit_form}
-              id="edit-expense-form"
-              phx-submit="save_edit"
-              class="mt-4 rounded-lg bg-paper p-4"
+              for={%{}}
+              as={:review}
+              id={"delivery-form-#{item.key}"}
+              phx-change="review"
+              phx-submit="review"
+              phx-value-item={item.key}
+              phx-value-group="delivery"
+              class="mt-3"
             >
-              <h4 class="text-sm font-semibold">Editar pagamento · {item.name}</h4>
+              <div :for={task <- item.progress.tasks} class="border-b border-line py-3">
+                <.input
+                  id={"delivery-#{item.key}-#{task.key}"}
+                  name={"review[#{task.key}]"}
+                  type="checkbox"
+                  label={task.label}
+                  checked={task.checked?}
+                /><p class="ui-caption ml-6 mt-1">{task.help}</p>
+              </div>
+            </.form><p class="ui-caption mt-4">
+              Receber um arquivo não confirma a entrega. As marcações são salvas automaticamente.
+            </p>
+          </div>
+          <aside class="h-fit rounded-lg bg-paper p-4" aria-label="Combinado com o profissional">
+            <h3 class="font-semibold">Combinado com o profissional</h3>
+            <dl class="mt-4 space-y-3 text-sm">
+              <div>
+                <dt class="ui-caption">Responsável</dt><dd>
+                  {item.agreement.responsible || "A definir"}
+                </dd>
+              </div><div>
+                <dt class="ui-caption">Entrega prevista</dt><dd>
+                  {if item.agreement.due_on,
+                    do: Calendar.strftime(item.agreement.due_on, "%d/%m/%Y"),
+                    else: "A combinar"}
+                </dd>
+              </div><div>
+                <dt class="ui-caption">Valor contratado</dt><dd>
+                  {item.agreement.contracted || "Ainda não informado"}
+                </dd>
+              </div><div>
+                <dt class="ui-caption">Escopo e referência</dt><dd class="break-words">
+                  {item.agreement.notes || "Aguardando informação"}
+                </dd>
+              </div>
+            </dl>
+            <.link
+              id={"agreement-link-#{item.key}"}
+              patch={
+                ~p"/projects/#{@summary.project}/design-costs?#{Map.put(@query, "tab", "before")}"
+              }
+              class="ui-action-link mt-3"
+            >Editar contratação</.link>
+          </aside>
+        </section>
+        <section :if={@active_tab == "payments"} id={"payments-#{item.key}"}>
+          <section id={"register-#{item.key}"} aria-label="Registrar gasto">
+            <.form
+              for={@forms[item.key]}
+              id={"payment-form-#{item.key}"}
+              phx-submit="register"
+              phx-value-item={item.key}
+              class="mt-3 rounded-lg bg-paper p-4"
+            >
+              <p class="text-sm font-semibold">{item.name} · Projetos e aprovações</p>
               <p class="ui-caption mt-1">
-                Use ponto para os centavos, sem separador de milhares: 1050.50.
+                Informe somente o valor deste pagamento, não o acumulado. Use ponto para os centavos e nenhum separador de milhares: 1050.50.
               </p>
               <p
-                :if={@edit_form.source.action == :update}
+                :if={@forms[item.key].source.action == :insert}
                 role="alert"
                 class="mt-3 text-sm text-red-700"
               >
-                Alterações não salvas. Revise os campos abaixo.
-              </p>
-              <p
-                :for={{message, _} <- Keyword.get_values(@edit_form.source.errors, :lock_version)}
-                role="alert"
-                class="mt-3 text-sm text-red-700"
-              >
-                {message}
+                Gasto não registrado. Revise os campos abaixo.
               </p>
               <div class="ui-fields mt-4">
                 <.input
-                  id="edit-expense-amount"
-                  field={@edit_form[:amount]}
+                  id={"amount-#{item.key}"}
+                  field={@forms[item.key][:amount]}
                   label="Valor pago (R$)"
                   inputmode="decimal"
+                  placeholder="0.00"
                 />
                 <.input
-                  id="edit-expense-paid-on"
-                  field={@edit_form[:paid_on]}
+                  id={"paid-on-#{item.key}"}
+                  field={@forms[item.key][:paid_on]}
                   label="Data do pagamento"
                   type="date"
                 />
                 <div class="sm:col-span-2">
                   <.input
-                    id="edit-expense-description"
-                    field={@edit_form[:description]}
+                    id={"description-#{item.key}"}
+                    field={@forms[item.key][:description]}
                     label="Descrição / justificativa"
                     type="textarea"
+                    placeholder="Ex.: entrada do projeto executivo"
                   />
                 </div>
               </div>
-              <div class="mt-4 flex flex-wrap gap-3">
-                <.button id="save-edit-expense" type="submit" phx-disable-with="Salvando…">Salvar alteração</.button>
-                <button
-                  id="cancel-edit-expense"
-                  type="button"
-                  phx-click="cancel_edit"
-                  class="ui-action-link"
-                >Cancelar</button>
-              </div>
+              <.button
+                id={"save-#{item.key}"}
+                type="submit"
+                phx-disable-with="Registrando…"
+                class="mt-4"
+              >Registrar gasto</.button>
             </.form>
-          </li>
-        </ol>
-      </details>
-      <p :if={item.expenses == []} class="ui-caption mt-3">Nenhum pagamento neste item.</p>
+          </section>
+          <section
+            :if={item.expenses != []}
+            id={"history-#{item.key}"}
+            class="mt-2"
+          >
+            <h3 class="ui-heading mt-6">Histórico · {length(item.expenses)} lançamento(s)</h3>
+            <ol class="divide-y divide-line">
+              <li :for={expense <- item.expenses} id={"expense-#{expense.id}"} class="py-4">
+                <div class="flex flex-wrap justify-between gap-2">
+                  <h3 class="text-sm font-semibold">{expense.description}</h3><strong>{expense.amount}</strong>
+                </div>
+                <p class="ui-caption mt-2">
+                  Pagamento em
+                  <time datetime={expense.paid_on}>{Calendar.strftime(expense.paid_on, "%d/%m/%Y")}</time>
+                </p>
+                <.link
+                  :if={is_nil(@editing) || @editing.id != expense.id}
+                  id={"edit-payment-#{expense.id}"}
+                  patch={
+                    ~p"/projects/#{@summary.project}/design-costs?#{Map.put(@query, "edit", expense.id)}"
+                  }
+                  class="ui-action-link mt-2 px-0"
+                ><.icon name="hero-pencil-square" class="h-4 w-4" />Editar lançamento</.link>
+                <.form
+                  :if={@editing && @editing.id == expense.id}
+                  for={@edit_form}
+                  id="edit-expense-form"
+                  phx-submit="save_edit"
+                  class="mt-4 rounded-lg bg-paper p-4"
+                >
+                  <h4 class="text-sm font-semibold">Editar pagamento · {item.name}</h4>
+                  <p class="ui-caption mt-1">
+                    Use ponto para os centavos, sem separador de milhares: 1050.50.
+                  </p>
+                  <p
+                    :if={@edit_form.source.action == :update}
+                    role="alert"
+                    class="mt-3 text-sm text-red-700"
+                  >
+                    Alterações não salvas. Revise os campos abaixo.
+                  </p>
+                  <p
+                    :for={
+                      {message, _} <- Keyword.get_values(@edit_form.source.errors, :lock_version)
+                    }
+                    role="alert"
+                    class="mt-3 text-sm text-red-700"
+                  >
+                    {message}
+                  </p>
+                  <div class="ui-fields mt-4">
+                    <.input
+                      id="edit-expense-amount"
+                      field={@edit_form[:amount]}
+                      label="Valor pago (R$)"
+                      inputmode="decimal"
+                    />
+                    <.input
+                      id="edit-expense-paid-on"
+                      field={@edit_form[:paid_on]}
+                      label="Data do pagamento"
+                      type="date"
+                    />
+                    <div class="sm:col-span-2">
+                      <.input
+                        id="edit-expense-description"
+                        field={@edit_form[:description]}
+                        label="Descrição / justificativa"
+                        type="textarea"
+                      />
+                    </div>
+                  </div>
+                  <div class="mt-4 flex flex-wrap gap-3">
+                    <.button id="save-edit-expense" type="submit" phx-disable-with="Salvando…">Salvar alteração</.button>
+                    <.link
+                      id="cancel-edit-expense"
+                      patch={~p"/projects/#{@summary.project}/design-costs?#{@query}"}
+                      class="ui-action-link"
+                    >Cancelar</.link>
+                  </div>
+                </.form>
+              </li>
+            </ol>
+          </section>
+          <p :if={item.expenses == []} class="ui-caption mt-3">Nenhum pagamento neste item.</p>
+        </section>
+      </section>
     </article>
   </div>
 </section>

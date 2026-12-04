@@ -4,7 +4,7 @@ defmodule CasaEmDia.DesignCosts do
   alias CasaEmDia.Accounts.Scope
   alias CasaEmDia.Budgets
   alias CasaEmDia.Budgets.Estimate
-  alias CasaEmDia.DesignCosts.Expense
+  alias CasaEmDia.DesignCosts.{Checklist, Expense, Item}
   alias CasaEmDia.Projects
   alias CasaEmDia.Repo
 
@@ -31,6 +31,35 @@ defmodule CasaEmDia.DesignCosts do
     "coordination" => 250_000,
     "approvals" => 644_234
   }
+
+  @doc "Validates an agreement or checklist change for a known discipline, using previously loaded state."
+  @spec change_item(Item.t(), String.t(), map()) :: Ecto.Changeset.t()
+  def change_item(item, key, attrs), do: Item.changeset(item, attrs, key)
+
+  @doc "Updates one owned discipline atomically. Unsubmitted groups and other disciplines are preserved. Invalid data returns a changeset."
+  @spec save_item(Scope.t(), Ecto.UUID.t(), String.t(), map()) ::
+          {:ok, Item.t()} | {:error, Ecto.Changeset.t()}
+  def save_item(scope, project_id, key, attrs) do
+    Projects.get_project!(scope, project_id)
+    Checklist.delivery(key)
+
+    Repo.transaction(fn ->
+      project =
+        Repo.one!(from p in Projects.Project, where: p.id == ^project_id, lock: "FOR UPDATE")
+
+      changeset = change_item(load_item(project, key), key, attrs)
+
+      case Ecto.Changeset.apply_action(changeset, :update) do
+        {:ok, item} ->
+          data = Map.put(project.design_items, key, Ecto.embedded_dump(item, :json))
+          project |> Ecto.Changeset.change(design_items: data) |> Repo.update!()
+          item
+
+        {:error, invalid} ->
+          Repo.rollback(invalid)
+      end
+    end)
+  end
 
   @doc "Saves completion of the fixed design checklist in an owned project, independently of payments. Unknown submitted keys are ignored."
   @spec save_checklist(Scope.t(), Ecto.UUID.t(), map()) :: Projects.Project.t()
@@ -62,7 +91,14 @@ defmodule CasaEmDia.DesignCosts do
   @spec get_expense!(Scope.t(), Ecto.UUID.t(), Ecto.UUID.t()) :: Expense.t()
   def get_expense!(scope, project_id, id) do
     Projects.get_project!(scope, project_id)
-    Repo.one!(from e in Expense, where: e.project_id == ^project_id and e.id == ^id)
+
+    case Ecto.UUID.cast(id) do
+      {:ok, uuid} ->
+        Repo.one!(from e in Expense, where: e.project_id == ^project_id and e.id == ^uuid)
+
+      :error ->
+        raise Ecto.NoResultsError, queryable: Expense
+    end
   end
 
   @doc "Builds an owned payment edit without allowing item or project reassignment."
@@ -119,7 +155,12 @@ defmodule CasaEmDia.DesignCosts do
             do: reference,
             else: Money.new(Map.fetch!(@initial_estimates, key))
 
+        agreement = load_item(project, key)
+        progress = Checklist.progress(key, agreement)
+
         %{
+          agreement: agreement,
+          progress: progress,
           key: key,
           name: name,
           expenses: payments,
@@ -133,8 +174,17 @@ defmodule CasaEmDia.DesignCosts do
     %{
       project: project,
       checklist: Enum.map(@checklist, fn {key, label} -> %{key: key, label: label} end),
-      completed_count: length(project.design_checked_items),
-      completed?: length(project.design_checked_items) == length(@checklist),
+      completed_count: Enum.count(items, & &1.progress.complete?),
+      completed?: Enum.all?(items, & &1.progress.complete?),
+      before_checklist: Checklist.before(),
+      contracted_total:
+        Money.new(
+          Enum.sum(
+            for item <- items, item.agreement.contracted, do: item.agreement.contracted.amount
+          )
+        ),
+      contracted_count: Enum.count(items, &(not is_nil(&1.agreement.contracted))),
+      next_item: Enum.find(items, &(not &1.progress.complete?)),
       items: items,
       actual: total(expenses),
       count: length(expenses),
@@ -143,6 +193,10 @@ defmodule CasaEmDia.DesignCosts do
       area: estimate.area,
       fee_per_m2: budget.fee_per_m2
     }
+  end
+
+  defp load_item(project, key) do
+    Ecto.embedded_load(Item, Map.get(project.design_items, key, %{}), :json)
   end
 
   defp total(expenses), do: Money.new(Enum.sum(Enum.map(expenses, & &1.amount.amount)))
