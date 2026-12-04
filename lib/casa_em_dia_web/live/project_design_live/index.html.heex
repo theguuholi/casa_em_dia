@@ -9,66 +9,9 @@
       {@summary.project.name} · Entregas, contratação e pagamentos
     </:subtitle>
   </.header>
-  <dl class="ui-panel mb-6 grid overflow-hidden divide-y divide-line sm:grid-cols-3 sm:divide-y-0">
-    <div class="p-5">
-      <dt class="ui-caption">Total previsto da etapa</dt><dd
-        id="design-planned"
-        class="ui-stat mt-2"
-      >
-        {@summary.planned_total}
-      </dd><dd class="ui-caption mt-2">Honorários + estimativas dos complementares</dd>
-    </div>
-    <div class="bg-brand p-5 text-white">
-      <dt>Gasto da etapa</dt><dd id="design-actual" class="ui-stat mt-2">{@summary.actual}</dd><dd class="mt-2 text-xs">
-        Pagamentos registrados, separados das entregas.
-      </dd>
-    </div>
-    <div class="p-5">
-      <dt class="ui-caption">Total contratado</dt><dd id="design-contracted" class="ui-stat mt-2">
-        {@summary.contracted_total}
-      </dd><dd class="ui-caption mt-2">
-        {@summary.contracted_count} de 6 itens com valor informado.
-      </dd>
-    </div>
-  </dl>
-  <div class="my-6 flex items-center gap-4">
-    <.progress_ring
-      id="design-progress-ring"
-      count={@summary.completed_count}
-      total={length(@summary.items)}
-      label="Projetos e aprovações"
-    />
-    <div>
-      <h2 id="design-progress" class="ui-heading" role="status">
-        {if @summary.completed?, do: "Etapa concluída", else: "Projetos em andamento"} · {@summary.completed_count}/6
-      </h2><p class="ui-help">Confira as entregas dentro de cada item para concluir a etapa.</p>
-    </div>
-  </div>
-  <p
-    :if={@summary.next_item}
-    id="design-next"
-    class="mb-5 border-l-4 border-amber-600 bg-amber-50 p-4 text-sm text-amber-950"
-  >
-    <strong>Próxima conferência:</strong> {@summary.next_item.name} · {@summary.next_item.progress.next.label}
-  </p>
-  <section
-    :if={@summary.project.design_checked_items != []}
-    id="legacy-checklist"
-    class="ui-panel ui-panel-body mb-6"
-    aria-label="Conferências anteriores"
-  >
-    <h2 class="ui-heading">Conferências anteriores</h2><p class="ui-help mt-2">
-      Suas marcações anteriores foram preservadas. Confira agora as entregas detalhadas de cada disciplina.
-    </p>
-    <ul class="mt-2 text-sm">
-      <li
-        :for={check <- @summary.checklist}
-        :if={check.key in @summary.project.design_checked_items}
-      >
-        <.icon name="hero-check" class="h-4 w-4" />{check.label}
-      </li>
-    </ul>
-  </section>
+  <.financial_summary summary={@summary} />
+  <.stage_progress summary={@summary} />
+  <.legacy_checklist checks={@summary.checklist} checked={@summary.project.design_checked_items} />
   <p class="ui-help mb-6">
     Confira se os honorários já incluem complementares. Informe apenas a parcela atribuída a cada item para não contar o mesmo contrato duas vezes.
   </p>
@@ -78,83 +21,24 @@
       id={"item-#{item.key}"}
       class="ui-panel overflow-hidden"
     >
-      <div class="flex flex-wrap items-center justify-between gap-4 p-5">
-        <div class="min-w-0">
-          <h2 class="ui-heading">{item.name}</h2><p
-            id={"status-#{item.key}"}
-            class="ui-caption mt-1"
-          >
-            {cond do
-              item.progress.complete? -> "Concluído"
-              item.progress.count > 0 -> "Em conferência"
-              item.agreement.contracted -> "Em desenvolvimento"
-              true -> "A contratar"
-            end} · {item.progress.count}/{length(item.progress.tasks)} entregas conferidas
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-6">
-          <div>
-            <p class="ui-caption">Previsto</p><p id={"planned-#{item.key}"} class="font-semibold">
-              {item.planned}
-            </p>
-          </div>
-          <div>
-            <p class="ui-caption">Pago</p><p
-              id={"actual-#{item.key}"}
-              class={["font-semibold", item.excess && "text-red-700"]}
-            >
-              {item.actual}
-            </p>
-          </div>
-          <.link
-            id={"toggle-#{item.key}"}
-            patch={
-              ~p"/projects/#{@summary.project}/design-costs?#{Map.merge(@query, %{"item" => if(@active_item == item.key, do: "none", else: item.key), "tab" => @active_tab})}"
-            }
-            aria-expanded={to_string(@active_item == item.key)}
-            aria-controls={"panel-#{item.key}"}
-            class="ui-action-link"
-          >{if @active_item == item.key, do: "Recolher", else: "Abrir"}<.icon
-            name={if @active_item == item.key, do: "hero-chevron-up", else: "hero-chevron-down"}
-            class="h-4 w-4"
-          /></.link>
-        </div>
-      </div>
-      <p
-        :if={item.excess}
-        id={"excess-#{item.key}"}
-        role="alert"
-        class="mx-5 mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-800"
-      >
-        Este item ultrapassou a referência em {item.excess}. O pagamento permanece registrado.
-      </p>
+      <.item_header
+        item={item}
+        project={@summary.project}
+        query={@query}
+        expanded={@active_item == item.key}
+      />
       <section
         :if={@active_item == item.key}
         id={"panel-#{item.key}"}
         class="border-t border-line px-5 pb-5"
         aria-label={item.name}
       >
-        <nav
-          aria-label={"Informações de #{item.name}"}
-          class="mb-5 flex flex-wrap gap-5 border-b border-line"
-        >
-          <.link
-            :for={
-              {tab, label} <- [
-                {"before", "Antes de contratar"},
-                {"delivery", "Conferir entrega"},
-                {"payments", "Pagamentos"}
-              ]
-            }
-            id={"tab-#{item.key}-#{tab}"}
-            patch={~p"/projects/#{@summary.project}/design-costs?#{Map.put(@query, "tab", tab)}"}
-            aria-current={if @active_tab == tab, do: "page", else: nil}
-            class={[
-              "min-h-11 py-3 text-sm font-semibold",
-              if(@active_tab == tab, do: "border-b-2 border-brand text-brand", else: "text-muted")
-            ]}
-          >{label}</.link>
-        </nav>
+        <.item_tabs
+          item={item}
+          project={@summary.project}
+          query={@query}
+          active_tab={@active_tab}
+        />
         <p :if={item.key != "architecture"} class="ui-caption mb-4">
           Estimativa inicial. Confirme o valor na proposta do profissional.
         </p>
@@ -169,7 +53,7 @@
         </p>
         <.live_component
           :if={@active_tab == "before"}
-          module={CasaEmDiaWeb.ProjectDesignLive.Contract}
+          module={Contract}
           id={"contract-#{item.key}"}
           current_scope={@current_scope}
           project={@summary.project}
@@ -178,7 +62,7 @@
         />
         <.live_component
           :if={@active_tab == "delivery"}
-          module={CasaEmDiaWeb.ProjectDesignLive.Delivery}
+          module={Delivery}
           id={"delivery-#{item.key}"}
           current_scope={@current_scope}
           project={@summary.project}
@@ -187,7 +71,7 @@
         />
         <.live_component
           :if={@active_tab == "payments"}
-          module={CasaEmDiaWeb.ProjectDesignLive.Payments}
+          module={Payments}
           id={"payments-#{item.key}"}
           current_scope={@current_scope}
           project={@summary.project}

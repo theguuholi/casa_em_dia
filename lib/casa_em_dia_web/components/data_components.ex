@@ -6,6 +6,23 @@ defmodule CasaEmDiaWeb.DataComponents do
   use Gettext, backend: CasaEmDiaWeb.Gettext
   import CasaEmDiaWeb.CoreComponents, only: [icon: 1]
 
+  @doc "Renders one label, value and description inside a definition-list summary. Highlighting changes presentation only."
+  attr :id, :string, default: nil
+  attr :label, :string, required: true
+  attr :value, :any, required: true
+  attr :description, :string, required: true
+  attr :highlighted, :boolean, default: false
+  @spec summary_metric(map()) :: Phoenix.LiveView.Rendered.t()
+  def summary_metric(assigns) do
+    ~H"""
+    <div class={["min-w-0 p-5", @highlighted && "bg-brand text-white"]}>
+      <dt class={if @highlighted, do: "text-sm", else: "ui-caption"}>{@label}</dt>
+      <dd id={@id} class="ui-stat mt-2">{@value}</dd>
+      <dd class={if @highlighted, do: "mt-2 text-xs", else: "ui-caption mt-2"}>{@description}</dd>
+    </div>
+    """
+  end
+
   @doc "Displays bounded completion as an accessible ring with a count or completion check. Empty totals remain neutral."
   attr :id, :string, required: true
   attr :count, :integer, required: true

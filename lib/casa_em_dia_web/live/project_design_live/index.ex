@@ -1,5 +1,6 @@
 defmodule CasaEmDiaWeb.ProjectDesignLive.Index do
   use CasaEmDiaWeb, :live_view
+  import CasaEmDiaWeb.ProjectDesignLive.Components
   alias CasaEmDia.DesignCosts
   alias CasaEmDiaWeb.ProjectDesignLive.{Contract, Delivery, Payments}
 

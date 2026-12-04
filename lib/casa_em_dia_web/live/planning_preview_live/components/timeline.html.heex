@@ -29,31 +29,29 @@
     Prévia visual com dados de demonstração. Os valores não pertencem ao seu projeto e não são salvos.
   </p>
   <dl class="ui-panel mb-8 grid divide-y divide-line overflow-hidden sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
-    <div class="min-w-0 bg-brand p-6 text-white">
-      <dt class="text-sm">Previsto para as etapas</dt><dd id="preview-total" class="ui-stat mt-2">
-        {@total}
-      </dd><dd class="mt-2 text-xs">Distribuído em 7 etapas, sem reserva.</dd>
-    </div>
-    <div class="min-w-0 p-6">
-      <dt class="ui-caption">Reserva técnica separada</dt><dd
-        id="preview-reserve"
-        class="ui-stat mt-2"
-      >
-        {@reserve}
-      </dd><dd class="ui-caption mt-2">Fora dos desembolsos previstos.</dd>
-    </div>
-    <div class="min-w-0 p-6">
-      <dt class="ui-caption">Execução planejada</dt><dd class="ui-stat mt-2">
-        {@duration_months} meses
-      </dd><dd class="ui-caption mt-2">
-        {@calendar_period}
-      </dd>
-    </div>
-    <div class="min-w-0 p-6">
-      <dt class="ui-caption">Maior desembolso previsto</dt><dd class="ui-stat mt-2">
-        {@peak_amount}
-      </dd><dd class="ui-caption mt-2">{@peak_period}</dd>
-    </div>
+    <.summary_metric
+      id="preview-total"
+      label="Previsto para as etapas"
+      value={@total}
+      description="Distribuído em 7 etapas, sem reserva."
+      highlighted
+    />
+    <.summary_metric
+      id="preview-reserve"
+      label="Reserva técnica separada"
+      value={@reserve}
+      description="Fora dos desembolsos previstos."
+    />
+    <.summary_metric
+      label="Execução planejada"
+      value={"#{@duration_months} meses"}
+      description={@calendar_period}
+    />
+    <.summary_metric
+      label="Maior desembolso previsto"
+      value={@peak_amount}
+      description={@peak_period}
+    />
   </dl>
   <p id="preview-completion-summary" class="mb-2 font-semibold" role="status">
     {length(@completed_ids)} de {length(@stages)} etapas concluídas
