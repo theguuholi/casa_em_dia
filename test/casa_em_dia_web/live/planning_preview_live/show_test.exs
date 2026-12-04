@@ -5,6 +5,22 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ShowTest do
 
   setup %{conn: conn}, do: %{conn: log_in_user(conn, user_fixture())}
 
+  describe "Custos dentro dos itens de cada etapa" do
+    test "todas as etapas oferecem registro no item sem navegação para outro formulário", %{
+      conn: conn
+    } do
+      for stage <- 1..7 do
+        {:ok, view, _} = live(conn, ~p"/planning-preview/stage?#{%{stage: stage}}")
+        assert has_element?(view, "#cost-item-#{stage}-1 details summary", "Registrar gasto")
+        assert has_element?(view, "#cost-item-#{stage}-1 input[inputmode='decimal']")
+        assert has_element?(view, "#cost-item-#{stage}-1 input[type='date']")
+        assert has_element?(view, "#cost-item-#{stage}-1 button[disabled]", "Registrar gasto")
+        assert has_element?(view, "#add-stage-item summary", "Adicionar item à etapa")
+        refute has_element?(view, "#preview-new-expense, #preview-edit-expense")
+      end
+    end
+  end
+
   describe "Revisão dos estados financeiros" do
     test "mostra excesso automaticamente sem menu de estados", %{conn: conn} do
       {:ok, view, _} = live(conn, ~p"/planning-preview/stage?state=over-budget")

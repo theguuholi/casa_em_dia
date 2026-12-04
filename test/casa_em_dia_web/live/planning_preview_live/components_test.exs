@@ -104,10 +104,10 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
       assert has_element?(view, "#stage-balance", "R$22,490.34")
 
       for {item, index} <- Enum.with_index(stage.items, 1) do
-        row = "#stage-items > div:nth-child(#{index})"
-        assert has_element?(view, row <> " dt strong", item.name)
+        row = "#cost-item-#{stage.id}-#{index}"
+        assert has_element?(view, row <> " h3", item.name)
         assert has_element?(view, row <> " dd", to_string(item.amount))
-        assert has_element?(view, row <> " small", item.scope)
+        assert has_element?(view, row <> " p", item.scope)
       end
 
       for item <- Samples.checklist(nil).stage_progress[1].items do
@@ -122,16 +122,16 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
       assert has_element?(view, "#stage-title", stage.name)
       assert has_element?(view, "#preview-notice", "sem persistência")
       assert has_element?(view, "#preview-back[data-phx-link='redirect']")
-      assert has_element?(view, "#expenses-title", "Gastos registrados")
+      assert has_element?(view, "#stage-items-title", "Custos por item")
 
       assert has_element?(
                view,
-               "#expense-example h3",
+               "#payment-1-1-1 h4",
                "Entrada do projeto arquitetônico executivo"
              )
 
-      assert has_element?(view, "#expense-example strong", "R$12,000.00")
-      assert has_element?(view, "#expense-example p", "2027-01-12")
+      assert has_element?(view, "#payment-1-1-1 strong", "R$12,000.00")
+      assert has_element?(view, "#payment-1-1-1 p", "2027-01-12")
 
       refute has_element?(view, "nav[aria-label='Estados de demonstração']")
       refute has_element?(view, "#stage-over-budget")
@@ -161,13 +161,15 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
       assert has_element?(view, "aside dl", "Fevereiro / 2027")
       assert has_element?(view, "aside dl dd", "R$8,622.59")
 
-      assert has_element?(view, "#expense-example", "Parcela inicial")
-      assert has_element?(view, "#preview-new-expense[href='/planning-preview/expenses/new']")
-
-      assert has_element?(
-               view,
-               "#preview-edit-expense[href='/planning-preview/expenses/example/edit']"
-             )
+      assert has_element?(view, "#payment-1-1-1", "Parcela inicial")
+      refute has_element?(view, "#preview-new-expense, #preview-edit-expense")
+      assert has_element?(view, "#payment-history-1-1 summary", "Ver 1 lançamento")
+      assert has_element?(view, "#edit-payment-1-1-1 summary", "Editar lançamento")
+      assert has_element?(view, "#edit-amount-1-1-1[value='R$12,000.00']")
+      assert has_element?(view, "#edit-save-1-1-1[disabled]")
+      assert has_element?(view, "#payment-amount-1-1[placeholder='0.00']")
+      refute has_element?(view, "#payment-amount-1-1[value]")
+      refute has_element?(view, "#cost-item-1-2 [id^='payment-history-']")
     end
 
     test "estado vazio não confunde previsão com pagamento", %{conn: conn} do
@@ -179,7 +181,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
 
       assert has_element?(view, "#stage-actual", "R$0.00")
       assert has_element?(view, "#expenses-empty", "Nenhum gasto registrado")
-      refute has_element?(view, "#expense-example, #stage-over-budget")
+      refute has_element?(view, "[id^='payment-history-'], #stage-over-budget")
     end
 
     test "alerta depende dos valores e não do nome do cenário", %{conn: conn} do
@@ -206,7 +208,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
       assert has_element?(view, "#stage-actual", "R$36,000.00")
       assert has_element?(view, "#stage-balance", "R$1,509.66")
       assert has_element?(view, "#stage-over-budget[role='alert']", "R$1,509.66")
-      refute has_element?(view, "#preview-edit-expense")
+      assert has_element?(view, "#item-over-budget-1-1[role='alert']", "R$22,952.00")
     end
   end
 
@@ -287,6 +289,11 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.ComponentsTest do
         },
         props
       )
+
+    props =
+      if name == :stage,
+        do: Map.put(props, :cost_items, Samples.cost_items(props.stage, props.scenario)),
+        else: props
 
     {:ok, view, _html} =
       live_isolated(conn, ComponentHost,

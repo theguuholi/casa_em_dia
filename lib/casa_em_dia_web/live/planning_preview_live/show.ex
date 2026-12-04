@@ -22,6 +22,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Show do
      assign(socket,
        page_title: "#{stage.name} — prévia",
        stage: stage,
+       cost_items: Samples.cost_items(stage, scenario),
        checked_ids: checklist.checked_ids,
        progress: checklist.stage_progress[stage.id],
        checklist_form: to_form(Map.new(checklist.checked_ids, &{&1, true}), as: :checklist),

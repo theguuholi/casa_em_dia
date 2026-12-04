@@ -2,6 +2,23 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.SamplesTest do
   use ExUnit.Case, async: true
   alias CasaEmDiaWeb.PlanningPreviewLive.Samples
 
+  test "itens preservam os totais e os pagamentos pertencem a um único item" do
+    for stage <- Samples.stages() do
+      assert Enum.sum(Enum.map(stage.items, & &1.amount.amount)) == stage.amount.amount
+      assert length(stage.items) >= 2
+
+      assert Enum.all?(
+               Samples.cost_items(stage, Samples.scenario("empty")),
+               &(&1.actual.amount == 0)
+             )
+    end
+
+    [first | rest] = Samples.cost_items(hd(Samples.stages()), Samples.scenario("filled"))
+    assert first.actual.amount == 1_200_000
+    assert first.balance.amount == 104_800
+    assert Enum.all?(rest, &(&1.expenses == []))
+  end
+
   test "overlapping phases preserve every cent without duplicating costs in stage details" do
     timeline = Samples.timeline(~D[2028-02-29])
     assert length(timeline.months) == 12
