@@ -76,6 +76,12 @@
   <details id="diagnosis-details" class="px-5 py-3">
     <summary class="ui-summary">Ver composição do custo e regras do diagnóstico</summary>
     <.list>
+      <:item :if={@dashboard.valid?} title="Situação da aquisição">
+        {@dashboard.acquisition}
+      </:item>
+      <:item :if={@dashboard.valid?} title="Saldo do terreno a pagar">
+        {@dashboard.outstanding}
+      </:item>
       <:item :for={{label, value} <- @dashboard.rows} title={label}>{value}</:item>
     </.list>
     <p class="ui-caption mt-4">

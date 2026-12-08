@@ -16,6 +16,8 @@ defmodule CasaEmDia.Decisions.Comparison do
   @spec calculate(
           Decision.t(),
           %{
+            optional(:land_balance) => Money.t() | nil,
+            optional(:acquisition_status) => atom(),
             required(:area) => Decimal.t(),
             optional(:land_price) => Money.t() | nil,
             optional(:construction_budget) => Money.t()
@@ -24,11 +26,17 @@ defmodule CasaEmDia.Decisions.Comparison do
         ) :: t()
   def calculate(decision, references, project) do
     build =
-      construction(
-        Map.get(references, :construction_budget),
-        decision.has_land,
-        Map.get(references, :land_price)
-      )
+      if Map.get(references, :acquisition_status, :unknown) != :unknown do
+        with %Money{} = budget <- Map.get(references, :construction_budget),
+             %Money{} = balance <- references.land_balance,
+             do: Money.add(budget, balance)
+      else
+        construction(
+          Map.get(references, :construction_budget),
+          decision.has_land,
+          Map.get(references, :land_price)
+        )
+      end
 
     renovation = renovation(decision.has_property, references.area, project.construction_standard)
     purchase = multiply(decision.ready_price, "1.04")

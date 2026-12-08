@@ -5,6 +5,11 @@ defmodule CasaEmDia.Budgets.Estimate do
 
   @typedoc "Exact cent amounts and reference factors forming the full estimate. Capital-dependent results are nil when capital is absent."
   @type t :: %{
+          optional(:land_balance) => Money.t() | nil,
+          optional(:funding_total) => Decimal.t() | nil,
+          optional(:funding_difference) => Decimal.t() | nil,
+          mode: Budget.calculation_mode(),
+          reference_subtotal: Decimal.t(),
           area: Decimal.t(),
           cub: Money.t(),
           finish_factor: Decimal.t(),
@@ -36,12 +41,16 @@ defmodule CasaEmDia.Budgets.Estimate do
     foundation = percent(base, budget.foundation_percent)
     legal = percent(base, budget.legal_percent)
     subtotal = Enum.reduce([fees, foundation, legal], base, &Decimal.add/2)
-    reserve_percent = reserve_percent(budget, standard)
+    reference_subtotal = subtotal
+    subtotal = subtotal(budget, area, reference_subtotal)
+    reserve_percent = budget.reserve_override || reserve_percent(budget, standard)
     reserve = percent(subtotal, reserve_percent)
     total = Decimal.add(subtotal, reserve)
     difference = if capital, do: Decimal.sub(capital.amount, total)
 
     %{
+      mode: budget.calculation_mode,
+      reference_subtotal: reference_subtotal,
       area: area,
       cub: cub,
       finish_factor: finish,
@@ -62,6 +71,18 @@ defmodule CasaEmDia.Budgets.Estimate do
   @spec money(Decimal.t() | nil) :: Money.t() | nil
   def money(nil), do: nil
   def money(cents), do: cents |> Decimal.round(0, :half_up) |> Decimal.to_integer() |> Money.new()
+
+  @doc "Returns the displayed reserve as total minus base after rounding, so visible totals and cash flow reconcile to the cent."
+  @spec reserve_money(t()) :: Money.t()
+  def reserve_money(estimate), do: Money.subtract(money(estimate.total), money(estimate.subtotal))
+
+  defp subtotal(%Budget{calculation_mode: :reference}, _area, reference), do: reference
+
+  defp subtotal(%Budget{calculation_mode: :total, custom_amount: amount}, _area, _reference),
+    do: Decimal.new(amount.amount)
+
+  defp subtotal(%Budget{calculation_mode: :per_m2, custom_unit_amount: amount}, area, _reference),
+    do: Decimal.mult(area, amount.amount)
 
   defp cub("SP", :normal), do: Money.new(260_974)
   defp cub("SC", :normal), do: Money.new(336_602)

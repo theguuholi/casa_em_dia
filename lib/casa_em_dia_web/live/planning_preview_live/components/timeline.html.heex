@@ -25,8 +25,19 @@
       </p>
     </.form>
   </div>
-  <p id="preview-notice" class="mb-6 rounded-lg border border-line bg-accent p-4 text-sm">
+  <p
+    :if={is_nil(@project)}
+    id="preview-notice"
+    class="mb-6 rounded-lg border border-line bg-accent p-4 text-sm"
+  >
     Prévia visual com dados de demonstração. Os valores não pertencem ao seu projeto e não são salvos.
+  </p>
+  <p
+    :if={@project}
+    id="project-planning-notice"
+    class="mb-6 rounded-lg border border-line bg-accent p-4 text-sm"
+  >
+    Previsão calculada a partir do orçamento do projeto. Etapas e itens usam pesos proporcionais do modelo; não são cotações. Datas seguem o calendário de referência e precisam ser revisadas com os profissionais.
   </p>
   <dl class="ui-panel mb-8 grid divide-y divide-line overflow-hidden sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
     <.summary_metric
@@ -53,10 +64,18 @@
       description={@peak_period}
     />
   </dl>
+  <p :if={@project} id="planning-land-balance" class="mb-4 ui-help">
+    Terreno a pagar: {assigns[:land_balance] || "A informar"}. Recursos previstos com terreno: {Estimate.money(
+      assigns[:funding_total]
+    ) || "Aguardando dados do terreno"}.
+  </p>
   <p id="preview-completion-summary" class="mb-2 font-semibold" role="status">
     {length(@completed_ids)} de {length(@stages)} etapas concluídas
   </p>
-  <section class="ui-panel overflow-hidden" aria-label="Timeline de demonstração">
+  <section
+    class="ui-panel overflow-hidden"
+    aria-label={if @project, do: "Timeline do projeto", else: "Timeline de demonstração"}
+  >
     <div class="flex flex-wrap items-center justify-between gap-2 p-5">
       <h2 class="ui-heading">Linha do tempo</h2>
       <p class="ui-caption">{@duration_months} meses · Círculo = checklist</p>
@@ -226,7 +245,7 @@
         Os custos das frentes paralelas já compõem o total previsto; não são despesas adicionais.
       </p>
       <p id="preview-calendar-source" class="ui-caption mb-4">
-        O calendário acompanha a data escolhida. Sem data informada, começa no mês atual. Durações e valores ainda são exemplos; a data fica no endereço desta prévia, sem salvar no projeto.
+        O calendário acompanha a data escolhida. Sem data informada, começa no mês atual. Durações seguem o modelo de referência. Com projeto selecionado, os valores são calculados pelo orçamento; sem projeto, são exemplos. A data fica no endereço, sem salvar no projeto.
       </p>
       <p id="preview-completion-help" class="ui-caption mb-4">
         Abra uma etapa para marcar seu checklist. O círculo acompanha os itens concluídos e fica completo quando todos estiverem marcados.

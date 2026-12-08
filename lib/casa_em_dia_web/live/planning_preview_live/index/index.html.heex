@@ -1,5 +1,7 @@
 <.timeline
   project={@project}
+  land_balance={@land_balance}
+  funding_total={@funding_total}
   selected_stage={Enum.find(@stages, hd(@stages), &(to_string(&1.id) == @selected_id))}
   stage_progress={@stage_progress}
   completed_ids={@completed_ids}

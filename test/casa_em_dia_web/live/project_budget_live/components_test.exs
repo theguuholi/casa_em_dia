@@ -17,6 +17,7 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.ComponentsTest do
 
     # Deliberately supplied output values: these tests exercise rendering, not formulas.
     estimate = %{
+      mode: :reference,
       area: Decimal.new("161.00"),
       cub: Money.new(260_974),
       finish_factor: Decimal.new("1.2"),
@@ -133,7 +134,12 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.ComponentsTest do
                "Editar no projeto"
              )
 
-      assert has_element?(view, "dl > div:has(> #budget-cub) > dt", "CUB regional de referência")
+      assert has_element?(
+               view,
+               "dl > div:has(> #budget-cub) > dt",
+               "Referência da planilha (R$/m²)"
+             )
+
       assert has_element?(view, "dd#budget-cub", "R$2,609.74/m²")
       assert has_element?(view, "dl > div:has(> #budget-cub) > p", "Referência da planilha")
       assert has_element?(view, "dl > div:has(> #budget-finish) > dt", "Fator de acabamento")
@@ -182,8 +188,8 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.ComponentsTest do
             {"budget-fees", "Honorários de projeto", "R$12,880.00"},
             {"budget-foundation", "Fundação especial", "R$30,252.11"},
             {"budget-legal", "Taxas legais e regularização", "R$20,168.07"},
-            {"budget-subtotal", "Subtotal antes da reserva técnica", "R$567,501.94"},
-            {"budget-reserve", "Reserva técnica", "R$76,612.76"}
+            {"budget-subtotal", "Base da obra antes da reserva", "R$567,501.94"},
+            {"budget-reserve", "Reserva técnica", "R$76,612.77"}
           ] do
         assert has_element?(view, "dl > div:has(> dd##{id}) > dt", label)
         assert has_element?(view, "dl > div > dd##{id}", value)
@@ -301,6 +307,7 @@ defmodule CasaEmDiaWeb.ProjectBudgetLive.ComponentsTest do
 
   defp budget_form(overrides \\ %{}, errors \\ []) do
     %{
+      "calculation_mode" => "reference",
       "fee_per_m2" => "80.00",
       "foundation_percent" => "6",
       "legal_percent" => "4",
