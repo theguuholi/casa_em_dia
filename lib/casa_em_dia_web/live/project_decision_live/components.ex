@@ -88,7 +88,15 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
       </fieldset>
       <fieldset class="mt-6 space-y-4 border-t border-line pt-5">
         <legend class="pr-2 text-sm font-semibold">Seu ponto de partida</legend>
+        <p
+          :if={Map.get(@references, :acquisition_status, :unknown) != :unknown}
+          id="decision-land-balance"
+          class="ui-help"
+        >
+          Saldo do terreno: {Map.get(@references, :land_balance)}. Situação definida na ficha de Terreno.
+        </p>
         <.input
+          :if={Map.get(@references, :acquisition_status, :unknown) == :unknown}
           field={@form[:has_land]}
           id="decision-has-land"
           label="Já tem terreno?"
@@ -203,16 +211,24 @@ defmodule CasaEmDiaWeb.ProjectDecisionLive.Components do
               O que está incluído
             </summary>
             <p class="mt-2 ui-help">
-              Inclui reserva técnica e custos ocultos do CUB. Soma o terreno automaticamente se você ainda não tem.
+              Inclui a base escolhida no orçamento, a reserva técnica e somente o saldo do terreno a pagar.
             </p>
             <p id="land-ownership-note" class="mt-2 ui-help">
-              <%= case @decision.has_land do %>
-                <% true -> %>
-                  Você já tem terreno; seu valor não será somado ao custo de construir.
-                <% false -> %>
-                  O valor cadastrado em Terreno é somado ao Orçamento real.
-                <% nil -> %>
-                  Informe se já tem terreno para definir se o valor deve entrar na construção.
+              <%= case Map.get(@references, :acquisition_status, :unknown) do %>
+                <% status when status != :unknown -> %>
+                  Situação da aquisição informada em Terreno; saldo a pagar: {Map.get(
+                    @references,
+                    :land_balance
+                  )}.
+                <% _ -> %>
+                  <%= case @decision.has_land do %>
+                    <% true -> %>
+                      Você já tem terreno; seu valor não será somado ao custo de construir.
+                    <% false -> %>
+                      O valor cadastrado em Terreno é somado ao Orçamento real.
+                    <% nil -> %>
+                      Informe se já tem terreno para definir se o valor deve entrar na construção.
+                  <% end %>
               <% end %>
             </p>
           </details>

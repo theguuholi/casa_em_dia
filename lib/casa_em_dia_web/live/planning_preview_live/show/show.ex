@@ -1,12 +1,22 @@
 defmodule CasaEmDiaWeb.PlanningPreviewLive.Show do
   use CasaEmDiaWeb, :live_view
   import CasaEmDiaWeb.PlanningPreviewLive.Components
+  alias CasaEmDia.Planning
+  alias CasaEmDia.Planning.Schedule
   alias CasaEmDiaWeb.PlanningPreviewLive.Samples
 
   @impl true
   def handle_params(params, _url, socket) do
     {:ok, date} = params["start_date"] |> Samples.parse_start() |> valid_date()
-    timeline = Samples.timeline(date)
+
+    project =
+      if params["project_id"],
+        do: CasaEmDia.Projects.get_project!(socket.assigns.current_scope, params["project_id"])
+
+    timeline =
+      if project,
+        do: Planning.timeline(socket.assigns.current_scope, project, date),
+        else: Samples.timeline(date)
 
     stage =
       Enum.find(timeline.stages, hd(timeline.stages), &(to_string(&1.id) == params["stage"]))
@@ -14,7 +24,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Show do
     checklist = Samples.checklist(params["checked"])
 
     scenario =
-      if stage.id == 1,
+      if stage.id == 1 and is_nil(project),
         do: Samples.scenario(params["state"]),
         else: %{Samples.scenario("empty") | balance: stage.amount}
 
@@ -26,6 +36,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Show do
 
     {:noreply,
      assign(socket,
+       project: project,
        registration_projects: registration_projects,
        page_title: "#{stage.name} — prévia",
        stage: stage,
@@ -38,7 +49,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Show do
            do: Map.take(params, ["start_date", "checked", "project_id"]),
            else: Map.take(params, ["checked", "project_id"])
          ),
-       stage_months: timeline.stage_months,
+       stage_months: Schedule.stage_months(stage, timeline.months),
        scenario: scenario
      )}
   end

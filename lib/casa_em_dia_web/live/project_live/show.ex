@@ -3,6 +3,7 @@ defmodule CasaEmDiaWeb.ProjectLive.Show do
 
   import CasaEmDiaWeb.ProjectBudgetLive.Components, only: [budget_summary: 1, cost_breakdown: 1]
 
+  alias CasaEmDia.Budgets
   alias CasaEmDia.Budgets.{Budget, Estimate}
   alias CasaEmDia.Decisions.{Comparison, Decision}
   alias CasaEmDia.Lands.Presentation
@@ -21,18 +22,13 @@ defmodule CasaEmDiaWeb.ProjectLive.Show do
     land = project.land
     decision = project.decision || %Decision{project_id: project.id}
 
-    estimate =
-      Estimate.calculate(
-        budget,
-        Programs.built_area(program),
-        project.city.state.abbreviation,
-        project.construction_standard,
-        project.available_capital
-      )
+    estimate = Budgets.estimate(scope, project, budget)
 
     references = %{
       area: Programs.built_area(program),
       land_price: land && land.asking_price,
+      land_balance: estimate.land_balance,
+      acquisition_status: if(land, do: land.acquisition_status, else: :unknown),
       construction_budget: Estimate.money(estimate.total)
     }
 

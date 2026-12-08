@@ -3,7 +3,7 @@
   <.header title_id="budget-title" class="mt-6 mb-8">
     Orçamento real
     <:subtitle>
-      Veja quanto a obra exige, incluindo os custos que o CUB deixa de fora e a reserva para imprevistos.
+      Escolha a base da obra e acompanhe a reserva e o terreno separadamente.
     </:subtitle>
   </.header>
   <.budget_summary estimate={@estimate} project={@project} />
@@ -17,7 +17,7 @@
         class="ui-button mt-6"
       >Comparar os caminhos</.link>
       <p class="mt-3 ui-caption">
-        Este total é da obra. O terreno é considerado separadamente em Decisão de caminho, apenas se você ainda não tem.
+        O terreno não altera o custo da obra. Somente o valor ainda a pagar entra na necessidade de recursos.
       </p>
     </div>
     <.budget_form form={@form} estimate={@estimate} status={@status} />

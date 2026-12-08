@@ -9,6 +9,23 @@
   </p>
   <div class="ui-fields">
     <.input
+      id="land-acquisition-status"
+      field={@form[:acquisition_status]}
+      type="select"
+      label="Situação da aquisição"
+      options={Presentation.options(:acquisition_status)}
+    />
+    <.input
+      :if={@form[:acquisition_status].value in [:paying, "paying"]}
+      id="land-outstanding-balance"
+      field={@form[:outstanding_balance]}
+      label="Saldo do terreno a pagar (R$)"
+      inputmode="decimal"
+    />
+    <p class="ui-caption sm:col-span-2">
+      Terreno quitado entra com R$ 0 no desembolso futuro. O preço anunciado e o valor de mercado permanecem registrados.
+    </p>
+    <.input
       field={@form[:asking_price]}
       label="Preço anunciado do terreno (R$)"
       inputmode="decimal"

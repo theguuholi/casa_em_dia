@@ -11,8 +11,15 @@
     {@stage.name}
     <:subtitle>Etapa {@stage.id} de 7 · {@stage.period}</:subtitle>
   </.header>
-  <p id="preview-notice" class="rounded-lg border border-line bg-accent p-4 text-sm">
+  <p
+    :if={is_nil(assigns[:project])}
+    id="preview-notice"
+    class="rounded-lg border border-line bg-accent p-4 text-sm"
+  >
     Prévia visual. Todos os valores e lançamentos abaixo são exemplos, sem persistência.
+  </p>
+  <p :if={assigns[:project]} id="stage-project-notice" class="mt-4 ui-help">
+    Previsão derivada do orçamento do projeto, por rateio proporcional. O calendário é estimado; esta tela não registra pagamentos. Consulte Projetos e aprovações para os lançamentos reais daquela etapa.
   </p>
   <section class="ui-panel ui-panel-body my-6" aria-labelledby="stage-checklist-title">
     <h2 id="stage-checklist-title" class="ui-heading">Checklist da etapa</h2>
@@ -57,7 +64,11 @@
         class={["ui-stat mt-2", @scenario.actual.amount > @stage.amount.amount && "text-red-700"]}
       >
         {@scenario.actual}
-      </dd><dd class="ui-caption mt-2">Soma dos lançamentos de exemplo.</dd>
+      </dd><dd class="ui-caption mt-2">
+        {if assigns[:project],
+          do: "Sem lançamentos nesta prévia; não representa o gasto real.",
+          else: "Soma dos lançamentos de exemplo."}
+      </dd>
     </div><div class="min-w-0 p-5">
       <dt class="ui-caption">{@scenario.balance_label}</dt><dd
         id="stage-balance"

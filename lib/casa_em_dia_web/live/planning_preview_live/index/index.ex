@@ -1,6 +1,7 @@
 defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
   use CasaEmDiaWeb, :live_view
   import CasaEmDiaWeb.PlanningPreviewLive.Components
+  alias CasaEmDia.Planning
   alias CasaEmDiaWeb.PlanningPreviewLive.Samples
 
   @impl true
@@ -42,7 +43,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
       {:ok, date} ->
         {:noreply,
          socket
-         |> assign(Samples.timeline(date))
+         |> assign(timeline(socket.assigns.current_scope, project, date))
          |> assign(
            calendar_params: Map.take(params, ["start_date", "checked", "project_id"]),
            date_error: nil,
@@ -52,7 +53,7 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
       {:error, _} ->
         {:noreply,
          socket
-         |> assign(Samples.timeline(Date.utc_today()))
+         |> assign(timeline(socket.assigns.current_scope, project, Date.utc_today()))
          |> assign(
            calendar_params: Map.take(params, ["checked", "project_id"]),
            date_error: "Informe uma data válida.",
@@ -77,4 +78,9 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Index do
         {:noreply, assign(socket, date_error: "Informe uma data válida.")}
     end
   end
+
+  defp timeline(_scope, nil, date),
+    do: Map.merge(Samples.timeline(date), %{land_balance: nil, funding_total: nil})
+
+  defp timeline(scope, project, date), do: Planning.timeline(scope, project, date)
 end
