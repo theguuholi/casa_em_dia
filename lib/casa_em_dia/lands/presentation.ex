@@ -1,5 +1,6 @@
 defmodule CasaEmDia.Lands.Presentation do
   @moduledoc "Portuguese labels and decimal display for land forms and summaries, shared without duplicating calculations in LiveViews."
+  alias CasaEmDia.Lands.Acquisition
   alias CasaEmDia.Lands.Analysis
   alias CasaEmDia.Lands.ProjectLand
   alias Decimal, as: D
@@ -19,6 +20,14 @@ defmodule CasaEmDia.Lands.Presentation do
 
   @doc "Returns labeled choices for a dossier enum or checklist answer."
   @spec options(atom()) :: [{String.t(), atom()}]
+  def options(:acquisition_status),
+    do: [
+      {"Ainda não informado", :unknown},
+      {"Ainda vou comprar", :to_buy},
+      {"Comprado, com saldo a pagar", :paying},
+      {"Terreno quitado", :paid}
+    ]
+
   def options(:property_type),
     do: [
       {"", :unknown},
@@ -54,6 +63,8 @@ defmodule CasaEmDia.Lands.Presentation do
   @spec dashboard(ProjectLand.t() | Ecto.Changeset.t()) :: map()
   def dashboard(%Ecto.Changeset{valid?: false}) do
     %{
+      acquisition: "Aguardando informação",
+      outstanding: "Aguardando informação",
       valid?: false,
       tone: :pending,
       status: "Diagnóstico pendente",
@@ -79,6 +90,8 @@ defmodule CasaEmDia.Lands.Presentation do
     {difference, comparison, comparison_tone} = comparison(result.difference)
 
     %{
+      acquisition: label(:acquisition_status, land.acquisition_status),
+      outstanding: Acquisition.balance(land, nil) || "Aguardando informação",
       valid?: true,
       tone: tone,
       status: status,

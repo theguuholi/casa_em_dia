@@ -8,6 +8,12 @@ defmodule CasaEmDia.Lands.ProjectLand do
   @foreign_key_type :binary_id
   schema "project_lands" do
     field :project_id, :binary_id
+
+    field :acquisition_status, Ecto.Enum,
+      values: [:unknown, :to_buy, :paying, :paid],
+      default: :unknown
+
+    field :outstanding_balance, Money.Ecto.Amount.Type
     field :asking_price, Money.Ecto.Amount.Type
     field :market_reference_price, Money.Ecto.Amount.Type
     field :area_m2, :decimal
@@ -31,6 +37,10 @@ defmodule CasaEmDia.Lands.ProjectLand do
     timestamps(type: :utc_datetime)
   end
 
+  @typedoc "Acquisition state; unknown preserves existing unconfirmed records."
+  @type acquisition_status :: :unknown | :to_buy | :paying | :paid
+  @typedoc "Remaining acquisition payments, not the market value."
+  @type outstanding_balance :: Money.t() | nil
   @typedoc "Asking price in the land record."
   @type asking_price :: Money.t() | nil
 
@@ -75,6 +85,8 @@ defmodule CasaEmDia.Lands.ProjectLand do
 
   @typedoc "Persisted or newly built land dossier."
   @type t :: %__MODULE__{
+          acquisition_status: acquisition_status(),
+          outstanding_balance: outstanding_balance(),
           asking_price: asking_price(),
           market_reference_price: market_reference_price(),
           area_m2: area_m2(),
@@ -91,8 +103,8 @@ defmodule CasaEmDia.Lands.ProjectLand do
           updated_at: updated_at()
         }
 
-  @editable ~w(asking_price market_reference_price area_m2 slope_percent property_type solar_orientation network_available individual_registration infrastructure_estimate)a
-  @amounts ~w(asking_price market_reference_price infrastructure_estimate)a
+  @editable ~w(acquisition_status outstanding_balance asking_price market_reference_price area_m2 slope_percent property_type solar_orientation network_available individual_registration infrastructure_estimate)a
+  @amounts ~w(outstanding_balance asking_price market_reference_price infrastructure_estimate)a
 
   @doc "Validates the dossier and the complete fixed checklist, stamping changed answers with the trusted actor."
   @spec changeset(t(), map(), Ecto.UUID.t()) :: Ecto.Changeset.t()
@@ -110,12 +122,24 @@ defmodule CasaEmDia.Lands.ProjectLand do
     |> validate_number(:area_m2, greater_than: 0, less_than_or_equal_to: 1_000_000_000)
     |> validate_number(:slope_percent, greater_than_or_equal_to: 0, less_than_or_equal_to: 1_000)
     |> validate_amounts()
+    |> validate_acquisition()
+    |> check_constraint(:acquisition_status, name: :project_lands_valid_acquisition)
     |> validate_precision()
     |> cast_assoc(:checks, with: &LandCheck.changeset(&1, &2, actor_id), required: true)
     |> validate_checklist()
     |> unique_constraint(:project_id, message: "este projeto já possui uma ficha de terreno")
     |> foreign_key_constraint(:project_id)
     |> check_constraint(:area_m2, name: :project_lands_valid_numbers)
+  end
+
+  defp validate_acquisition(changeset) do
+    changeset = validate_required(changeset, [:acquisition_status])
+
+    case get_field(changeset, :acquisition_status) do
+      :paying -> validate_required(changeset, [:outstanding_balance])
+      :to_buy -> validate_required(changeset, [:asking_price])
+      _ -> changeset
+    end
   end
 
   defp prepare_checks(%{__meta__: %{state: :built}} = land, attrs) do

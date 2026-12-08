@@ -15,6 +15,8 @@ defmodule CasaEmDia.Decisions do
   @type references :: %{
           area: Decimal.t(),
           land_price: Money.t() | nil,
+          land_balance: Money.t() | nil,
+          acquisition_status: atom(),
           construction_budget: Money.t()
         }
 
@@ -37,6 +39,8 @@ defmodule CasaEmDia.Decisions do
     %{
       area: Programs.built_area(program),
       land_price: land && land.asking_price,
+      land_balance: estimate.land_balance,
+      acquisition_status: if(land, do: land.acquisition_status, else: :unknown),
       construction_budget: Estimate.money(estimate.total)
     }
   end

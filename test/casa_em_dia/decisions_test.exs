@@ -43,6 +43,8 @@ defmodule CasaEmDia.DecisionsTest do
     assert Decisions.references(scope, project) == %{
              area: Decimal.new("161.00"),
              land_price: nil,
+             land_balance: nil,
+             acquisition_status: :unknown,
              construction_budget: Money.new(64_411_471)
            }
 
@@ -60,7 +62,7 @@ defmodule CasaEmDia.DecisionsTest do
         has_land: false
       })
 
-    assert Decisions.references(scope, project) == refs
+    assert Decisions.references(scope, project) == %{refs | land_balance: land.asking_price}
   end
 
   test "rejects foreign and missing projects on read, references and write", %{

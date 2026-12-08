@@ -3,6 +3,7 @@ defmodule CasaEmDia.Budgets do
   import Ecto.Query
   alias CasaEmDia.Accounts.Scope
   alias CasaEmDia.Budgets.{Budget, Estimate}
+  alias CasaEmDia.Lands.Acquisition
   alias CasaEmDia.Programs
   alias CasaEmDia.Projects
   alias CasaEmDia.Projects.Project
@@ -18,16 +19,32 @@ defmodule CasaEmDia.Budgets do
   @doc "Calculates using current source area, state, standard and optional capital."
   @spec estimate(Scope.t(), Project.t(), Budget.t()) :: Estimate.t()
   def estimate(scope, project, budget) do
-    project = Projects.get_project!(scope, project.id)
+    project = Projects.get_project!(scope, project.id, [:land, :decision])
     program = Programs.get_program(scope, project)
 
-    Estimate.calculate(
-      budget,
-      Programs.built_area(program),
-      project.city.state.abbreviation,
-      project.construction_standard,
-      project.available_capital
-    )
+    estimate =
+      Estimate.calculate(
+        budget,
+        Programs.built_area(program),
+        project.city.state.abbreviation,
+        project.construction_standard,
+        project.available_capital
+      )
+
+    land_balance =
+      Acquisition.balance(project.land, project.decision && project.decision.has_land)
+
+    funding_total = if land_balance, do: Decimal.add(estimate.total, land_balance.amount)
+
+    funding_difference =
+      if funding_total && project.available_capital,
+        do: Decimal.sub(project.available_capital.amount, funding_total)
+
+    Map.merge(estimate, %{
+      land_balance: land_balance,
+      funding_total: funding_total,
+      funding_difference: funding_difference
+    })
   end
 
   @doc "Builds a changeset after rechecking project ownership and budget identity."
