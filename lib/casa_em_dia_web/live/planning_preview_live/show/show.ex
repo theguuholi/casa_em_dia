@@ -18,8 +18,15 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Show do
         do: Samples.scenario(params["state"]),
         else: %{Samples.scenario("empty") | balance: stage.amount}
 
+    registration_projects =
+      case params["project_id"] do
+        nil -> CasaEmDia.Projects.list_projects(socket.assigns.current_scope)
+        id -> [CasaEmDia.Projects.get_project!(socket.assigns.current_scope, id)]
+      end
+
     {:noreply,
      assign(socket,
+       registration_projects: registration_projects,
        page_title: "#{stage.name} — prévia",
        stage: stage,
        cost_items: Samples.cost_items(stage, scenario),
@@ -28,8 +35,8 @@ defmodule CasaEmDiaWeb.PlanningPreviewLive.Show do
        checklist_form: to_form(Map.new(checklist.checked_ids, &{&1, true}), as: :checklist),
        calendar_params:
          if(params["start_date"] == Date.to_iso8601(date),
-           do: Map.take(params, ["start_date", "checked"]),
-           else: Map.take(params, ["checked"])
+           do: Map.take(params, ["start_date", "checked", "project_id"]),
+           else: Map.take(params, ["checked", "project_id"])
          ),
        stage_months: timeline.stage_months,
        scenario: scenario

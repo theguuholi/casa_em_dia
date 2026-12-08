@@ -5,70 +5,73 @@ defmodule CasaEmDia.ReleaseTest do
     use Ecto.Repo, otp_app: :casa_em_dia, adapter: Ecto.Adapters.Postgres
   end
 
-  test "a fresh schema is migrated and subsequent startup is idempotent" do
-    prefix = "release_test_#{System.unique_integer([:positive])}"
-    repos = Application.fetch_env!(:casa_em_dia, :ecto_repos)
+  describe "migrate/0 - instalação e idempotência" do
+    test "a fresh schema is migrated and subsequent startup is idempotent" do
+      prefix = "release_test_#{System.unique_integer([:positive])}"
+      repos = Application.fetch_env!(:casa_em_dia, :ecto_repos)
 
-    config =
-      CasaEmDia.Repo.config()
-      |> Keyword.put(:pool, DBConnection.ConnectionPool)
-      |> Keyword.put(:pool_size, 2)
-      |> Keyword.put(:priv, "priv/repo")
-      |> Keyword.put(:migration_default_prefix, prefix)
-      |> Keyword.put(:migration_source, "#{prefix}_versions")
+      config =
+        CasaEmDia.Repo.config()
+        |> Keyword.put(:pool, DBConnection.ConnectionPool)
+        |> Keyword.put(:pool_size, 2)
+        |> Keyword.put(:priv, "priv/repo")
+        |> Keyword.put(:migration_default_prefix, prefix)
+        |> Keyword.put(:migration_source, "#{prefix}_versions")
 
-    Application.put_env(:casa_em_dia, MigrationRepo, config)
-    Application.put_env(:casa_em_dia, :ecto_repos, [MigrationRepo])
+      Application.put_env(:casa_em_dia, MigrationRepo, config)
+      Application.put_env(:casa_em_dia, :ecto_repos, [MigrationRepo])
 
-    on_exit(fn ->
-      Application.put_env(:casa_em_dia, :ecto_repos, repos)
-      Application.delete_env(:casa_em_dia, MigrationRepo)
-    end)
+      on_exit(fn ->
+        Application.put_env(:casa_em_dia, :ecto_repos, repos)
+        Application.delete_env(:casa_em_dia, MigrationRepo)
+      end)
 
-    start_supervised!(MigrationRepo)
-    Ecto.Adapters.SQL.query!(MigrationRepo, ~s(CREATE SCHEMA "#{prefix}"))
+      start_supervised!(MigrationRepo)
+      Ecto.Adapters.SQL.query!(MigrationRepo, ~s(CREATE SCHEMA "#{prefix}"))
 
-    try do
-      assert :ok = CasaEmDia.Release.migrate()
+      try do
+        assert :ok = CasaEmDia.Release.migrate()
 
-      assert %{
-               rows: [
-                 ["cities"],
-                 ["land_checks"],
-                 ["project_budgets"],
-                 ["project_decisions"],
-                 ["project_lands"],
-                 ["project_programs"],
-                 ["projects"],
-                 ["states"],
-                 ["users"],
-                 ["users_tokens"]
-               ]
-             } =
-               Ecto.Adapters.SQL.query!(
-                 MigrationRepo,
-                 "SELECT table_name FROM information_schema.tables " <>
-                   "WHERE table_schema = $1 AND table_name != '#{prefix}_versions' ORDER BY table_name",
-                 [prefix]
-               )
+        assert %{
+                 rows: [
+                   ["cities"],
+                   ["land_checks"],
+                   ["project_budgets"],
+                   ["project_decisions"],
+                   ["project_design_expenses"],
+                   ["project_lands"],
+                   ["project_programs"],
+                   ["projects"],
+                   ["states"],
+                   ["users"],
+                   ["users_tokens"]
+                 ]
+               } =
+                 Ecto.Adapters.SQL.query!(
+                   MigrationRepo,
+                   "SELECT table_name FROM information_schema.tables " <>
+                     "WHERE table_schema = $1 AND table_name != '#{prefix}_versions' ORDER BY table_name",
+                   [prefix]
+                 )
 
-      assert %{rows: [["integer"], ["integer"], ["integer"], ["integer"]]} =
-               Ecto.Adapters.SQL.query!(
-                 MigrationRepo,
-                 "SELECT data_type FROM information_schema.columns " <>
-                   "WHERE table_schema = $1 AND table_name = 'project_lands' " <>
-                   "AND column_name IN ('asking_price', 'market_reference_price', " <>
-                   "'infrastructure_estimate', 'construction_base_estimate') ORDER BY column_name",
-                 [prefix]
-               )
+        assert %{rows: [["integer"], ["integer"], ["integer"], ["integer"]]} =
+                 Ecto.Adapters.SQL.query!(
+                   MigrationRepo,
+                   "SELECT data_type FROM information_schema.columns " <>
+                     "WHERE table_schema = $1 AND table_name = 'project_lands' " <>
+                     "AND column_name IN ('asking_price', 'market_reference_price', " <>
+                     "'infrastructure_estimate', 'construction_base_estimate') ORDER BY column_name",
+                   [prefix]
+                 )
 
-      query = ~s(SELECT version FROM "#{prefix}_versions" ORDER BY version)
-      assert %{rows: [_ | _] = versions} = Ecto.Adapters.SQL.query!(MigrationRepo, query)
-      assert :ok = CasaEmDia.Release.migrate()
-      assert %{rows: ^versions} = Ecto.Adapters.SQL.query!(MigrationRepo, query)
-    after
-      Ecto.Adapters.SQL.query!(MigrationRepo, ~s(DROP TABLE IF EXISTS "#{prefix}_versions"))
-      Ecto.Adapters.SQL.query!(MigrationRepo, ~s(DROP SCHEMA "#{prefix}" CASCADE))
+        query = ~s(SELECT version FROM "#{prefix}_versions" ORDER BY version)
+        assert %{rows: [_ | _] = versions} = Ecto.Adapters.SQL.query!(MigrationRepo, query)
+        assert :ok = CasaEmDia.Release.migrate()
+        assert %{rows: ^versions} = Ecto.Adapters.SQL.query!(MigrationRepo, query)
+      after
+        Ecto.Adapters.SQL.query!(MigrationRepo, ~s(DROP TABLE IF EXISTS "#{prefix}_versions"))
+        Ecto.Adapters.SQL.query!(MigrationRepo, ~s(DROP SCHEMA "#{prefix}" CASCADE))
+      end
     end
   end
 end

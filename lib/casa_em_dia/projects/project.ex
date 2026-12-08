@@ -18,6 +18,8 @@ defmodule CasaEmDia.Projects.Project do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "projects" do
+    field :design_items, :map, default: %{}
+    field :design_checked_items, {:array, :string}, default: []
     field :name, :string
     field :address, :string
     field :address_key, :string
@@ -37,6 +39,12 @@ defmodule CasaEmDia.Projects.Project do
 
     timestamps(type: :utc_datetime)
   end
+
+  @typedoc "Per-discipline agreement and checklist state, maintained by DesignCosts."
+  @type design_items :: map()
+
+  @typedoc "Completed design checklist keys, maintained by DesignCosts independently of payments."
+  @type design_checked_items :: [String.t()]
 
   @typedoc "Project UUID, assigned on creation."
   @type id :: Ecto.UUID.t() | nil
@@ -103,6 +111,8 @@ defmodule CasaEmDia.Projects.Project do
   @typedoc "Persisted or newly built project record."
   @type t :: %__MODULE__{
           id: id(),
+          design_checked_items: design_checked_items(),
+          design_items: design_items(),
           name: name(),
           address: address(),
           address_key: address_key(),
